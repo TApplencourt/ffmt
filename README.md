@@ -222,17 +222,16 @@ DPC++ rejects unsupported features at compile time:
 ```
 error: static assertion failed:
   This format string uses features the specifiers path (DPC++, icpx OpenMP)
-  cannot express with printf: {:b}, low-precision hex float, {:^}, custom fill, {:x}/{:o} with
+  cannot express with printf: {:b}, {:a} except default float, {:^}, custom fill, {:x}/{:o} with
   signed int, {:#x}, dynamic width/precision.
 ```
 
 Features only available on the buffer path:
 - Binary format (`{:b}`, `{:B}`)
-- Hex float on `long double`, all fixed-precision `float` hex, and
-  fixed-precision `double` hex with fewer than 13 fractional digits.
-  Default-precision `float`/`double` and `double` precision of at least 13
-  fractional digits are supported on the specifiers path; shorter precision
-  can disagree with {fmt} on exact rounding ties.
+- Hex float except default-precision `float`, which is exactly promoted to a
+  normal `double` even for subnormal inputs. `double` is not portable because
+  libc implementations disagree on subnormal output; fixed precision can
+  disagree with {fmt} on exact rounding ties.
 - Center alignment (`{:^}`)
 - Custom fill characters (`{:*>10}`, or any UTF-8 code point: `{:─^10}`)
 - Signed integers with hex/oct (`{:x}` with `int`)
