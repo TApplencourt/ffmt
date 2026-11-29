@@ -222,8 +222,8 @@ DPC++ rejects unsupported features at compile time:
 ```
 error: static assertion failed:
   This format string uses features the specifiers path (DPC++, icpx OpenMP)
-  cannot express with printf: {:b}, {:a} except default float, {:^}, custom fill, {:x}/{:o} with
-  signed int, {:#x}, dynamic width/precision.
+  cannot express with printf: {:b}, {:a} except default float, {:^}, custom fill,
+  {:x}/{:o}/{:#x} with signed int, {:#x} with width/alignment, dynamic width/precision.
 ```
 
 Features only available on the buffer path:
@@ -235,7 +235,9 @@ Features only available on the buffer path:
 - Center alignment (`{:^}`)
 - Custom fill characters (`{:*>10}`, or any UTF-8 code point: `{:─^10}`)
 - Signed integers with hex/oct (`{:x}` with `int`)
-- Alternate hex (`{:#x}` with signed int)
+- Alternate hex with signed integers, width, or alignment. Unwidth/unaligned
+  unsigned values use an explicit `0x`/`0X` prefix so zero matches {fmt}'s
+  `0x0`/`0X0` rather than printf's unprefixed `%#x` output.
 - Dynamic width/precision (`{:{}}`, `{:.{}}`)
 - {fmt}'s shortest float form: on the specifiers path a float with no type
   (`{}`, `{:10}`, `{:+}`) prints like `{:g}` (6 significant digits), since

@@ -1,5 +1,6 @@
 {
-  "alternate": 20,
+  "alternate": 19,
+  "alternate_unsigned": 5,
   "binary": 30,
   "bools": 6,
   "buffer_cap": 6,
