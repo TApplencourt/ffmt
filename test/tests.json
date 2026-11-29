@@ -23,7 +23,7 @@
   "hexfloat_layout": 2,
   "hexfloat_rounding": 10,
   "hexfloat_sweep": 1,
-  "hexfloat_sweep_double": 1,
+  "hexfloat_sweep_float": 1,
   "hexfloat_sweep_rounding": 4,
   "integers": 31,
   "layout": 30,
