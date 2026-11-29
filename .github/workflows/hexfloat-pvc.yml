@@ -1,0 +1,28 @@
+name: Hexfloat PVC qualification builds
+
+on:
+  push:
+    branches: [qual/hexfloat-pvc-81a94a2]
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        id: [39, 40, 41, 42]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+      - run: test/run_id.sh ${{ matrix.id }} build
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: pvc-id-${{ matrix.id }}
+          path: |
+            build/id-${{ matrix.id }}/bin/
+            build/id-${{ matrix.id }}/extra/
+            results/id-${{ matrix.id }}/
+          if-no-files-found: error
