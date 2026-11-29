@@ -1,12 +1,13 @@
-// Default-precision float sweep. Double and fixed-precision sweeps remain
-// separate because printf is not portable for those arbitrary input values.
+// Arbitrary double values include subnormals, whose default %a representation
+// differs between libc implementations and {fmt}. Keep this as the first
+// sweep in its original file so resource comparison pairs the same kernel.
 #ifndef TEST_INC
 #define TEST_NAME hexfloat_sweep
 #define TEST_INC "test_hexfloat_sweep.cpp"
 #include "test_body.inc"
 #else
 #include "sweep_values.inc"
-SWEEP_FLOATS("{:a}");
+SWEEP_DOUBLES("{:a}");
 #undef SWEEP_FLOATS
 #undef SWEEP_DOUBLES
 #undef XORSHIFT
