@@ -1476,9 +1476,16 @@ template <typename U, format_spec Spec> struct conversion {
   }();
   static constexpr bool wide = sizeof(U) > 4;
   static constexpr auto format = build_printf_fmt<Spec, type, wide>();
+  // Default %a is exact for float/double (float is exactly promoted to
+  // double). Thirteen fractional hex digits cover every double significand;
+  // shorter precision can round halfway cases unlike {fmt}.
+  static constexpr bool supported_hex_float =
+      ((std::same_as<U, float> || std::same_as<U, double>) && Spec.precision < 0) ||
+      (std::same_as<U, double> && Spec.precision >= 13);
   // What printf cannot express (these need the buffer path).
   static constexpr bool supported =
-      type != 'b' && type != 'B' && type != 'a' && type != 'A' && Spec.align != '^' &&
+      type != 'b' && type != 'B' && Spec.align != '^' &&
+      ((type != 'a' && type != 'A') || supported_hex_float) &&
       Spec.fill.size == 1 && Spec.fill.data[0] == ' ' && Spec.width_arg < 0 && Spec.prec_arg < 0 &&
       !(std::signed_integral<U> && (type == 'x' || type == 'X' || type == 'o')) &&
       !(Spec.alt && (type == 'x' || type == 'X'));
@@ -1581,7 +1588,7 @@ inline void emit_printf(std::index_sequence<Is...>, const Tuple &args, std::inde
 template <fixed_string Fmt, typename... Args> inline void print(Args... args) {
   static_assert(supported<Fmt, 0, 0, Args...>(),
                 "This format string uses features the specifiers path (DPC++, "
-                "icpx OpenMP) cannot express with printf: {:b}, {:a}, {:^}, custom "
+                "icpx OpenMP) cannot express with printf: {:b}, low-precision hex float, {:^}, custom "
                 "fill, {:x}/{:o} with signed int, {:#x}, dynamic width/precision.");
   constexpr auto pf = printf_fmt<Fmt, Args...>();
   if constexpr (sizeof...(Args) == 0) {

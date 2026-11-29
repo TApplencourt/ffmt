@@ -1,6 +1,6 @@
-// Cases using {:a} / {:A}, hexadecimal floating point. The specifiers path cannot express these with printf.
-// A file of its own, so that an id that cannot compile it loses only these
-// tests (test/configs.json lists them under failed_to_compile).
+// Hexadecimal floating point that printf represents exactly: default precision
+// for float/double, or at least 13 fractional hex digits for double. Shorter
+// fixed precision and unsupported layout stay in their own translation units.
 #ifndef TEST_INC
 #define TEST_NAME hexfloat
 #define TEST_INC "test_hexfloat.cpp"
@@ -26,12 +26,9 @@ RUN(PRINT("{:+A}\n", 1.0));
 RUN(PRINT("{:a}\n", 0.0));
 RUN(PRINT("{:<20a}\n", 3.14));
 RUN(PRINT("{:>20a}\n", 3.14));
-RUN(PRINT("{:^20a}\n", 3.14));
-RUN(PRINT("{:*>20a}\n", 3.14));
-
 // ── Type-instantiation coverage ───────────────────────────────────────────────
-// {:a} on float (tests above only use double): widened exactly to double
-// (widen_exact), then hex_float_to_buf_rt.
+// {:a} on float (tests above only use double). The specifiers path promotes
+// float exactly to double for printf's default hexadecimal conversion.
 RUN(PRINT("{:a}\n", 3.14f));
 RUN(PRINT("{:A}\n", 3.14f));
 RUN(PRINT("{:a}\n", 0.0f));
@@ -45,25 +42,13 @@ RUN(PRINT("{}{:a}\n", FILL120, 1e300));                       // hex-float expon
 #undef FILL120
 
 // ── Float formatting fixes ────────────────────────────────────────────────────
-// Hex float: precision rounds half up like {fmt} (and may carry into the
-// leading digit); '0' pads after the "0x".
-RUN(PRINT("{:.0a}\n", 1.5));
-RUN(PRINT("{:.0a}\n", 1.96875));
-RUN(PRINT("{:.1a}\n", 1.03125));
-RUN(PRINT("{:.1a}\n", 1.09375));
-RUN(PRINT("{:.3a}\n", 1.0 / 3.0));
+// Thirteen fractional hex digits are exact for a double significand.
 RUN(PRINT("{:.20a}\n", 1.0 / 3.0));
-RUN(PRINT("{:.2a}\n", 0.0));
-RUN(PRINT("{:#.0a}\n", 1.0));
-RUN(PRINT("{:.3A}\n", -0.1f));
-// Subnormal hex, where the standard libraries disagree with each other and
-// with {fmt}: a float is printed as the equivalent double.
+// Default precision covers subnormals without rounding.
 RUN(PRINT("{:a}\n", 1e-45f));                           // FLT_TRUE_MIN
 RUN(PRINT("{:a}\n", 4.9406564584124654e-324));         // DBL_TRUE_MIN
 RUN(PRINT("{:a}\n", 1.1754942e-38f));                   // largest float subnormal
 RUN(PRINT("{:a}\n", -2.2250738585072009e-308));        // largest double subnormal
-RUN(PRINT("{:.3a}\n", 4.9406564584124654e-324));
-RUN(PRINT("{:.1a}\n", 1.3e-44f));
 RUN(PRINT("[{:012a}]\n", -1.0));
 RUN(PRINT("[{:+012a}]\n", 1.0));
 
