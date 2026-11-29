@@ -1,0 +1,22 @@
+name: Radix/alternate host qualification
+
+on:
+  push:
+    branches: [qual/radix-host-5060626]
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+      - run: test/run_id.sh 34
+      - run: python3 test/check_id.py 34
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: id-34
+          path: results/id-34/
+          if-no-files-found: error
