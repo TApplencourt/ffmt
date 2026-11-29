@@ -92,10 +92,9 @@ value to test both.
 
 A change must keep **both** paths building and matching {fmt}. A spec the
 specifiers path cannot express must be rejected there at compile time, not
-printed differently. The known exceptions are listed in the README:
-shortest float form and Unicode width on the specifiers path, and output
-truncated at `FFMT_BUFFER_SIZE` (default 128) on the buffer path. Do not
-introduce new differences.
+printed differently. The known exceptions are listed in the README: Unicode
+width on the specifiers path, and output truncated at `FFMT_BUFFER_SIZE`
+(default 128) on the buffer path. Do not introduce new differences.
 
 ## Tests
 

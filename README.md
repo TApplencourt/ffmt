@@ -215,7 +215,10 @@ Two emit paths share the same front-end:
   every {fmt} spec, including one inside a custom formatter's own string.
 - **Specifiers path** (DPC++, icpx-OMP-SPIR64) translates the format
   string into a `printf` format and lets the device runtime format
-  args directly. Atomic but limited to printf-compatible specs.
+  args directly. Atomic but limited to printf-compatible specs. Default
+  no-precision `float`/`double` formatting still uses {fmt}'s shortest form:
+  Dragonbox selects a fixed/scientific conversion and precision, then one
+  literal-format `printf` emits the complete call with its static layout.
 
 DPC++ rejects unsupported features at compile time:
 
@@ -239,11 +242,6 @@ Features only available on the buffer path:
   unsigned values use an explicit `0x`/`0X` prefix so zero matches {fmt}'s
   `0x0`/`0X0` rather than printf's unprefixed `%#x` output.
 - Dynamic width/precision (`{:{}}`, `{:.{}}`)
-- {fmt}'s shortest float form: on the specifiers path a float with no type
-  (`{}`, `{:10}`, `{:+}`) prints like `{:g}` (6 significant digits), since
-  printf has no shortest conversion and Intel GPU printf supports neither
-  `*` widths nor `%s` on computed strings. Explicit `{:g}`/`{:e}`/`{:f}`
-  match {fmt} on both paths.
 - Unicode-aware string width: the buffer path counts width and string
   precision in display columns like {fmt} (1 per code point, 2 for East
   Asian wide and emoji), so `{:^10}` with `"静夜思"` adds 4 fill. printf's
