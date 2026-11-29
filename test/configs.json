@@ -14,7 +14,7 @@
       "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22", "hexfloat_double:23", "hexfloat_double:24", "hexfloat_double:25",
       "hexfloat_layout:1", "hexfloat_layout:2",
       "hexfloat_rounding:1", "hexfloat_rounding:2", "hexfloat_rounding:3", "hexfloat_rounding:4", "hexfloat_rounding:5", "hexfloat_rounding:6", "hexfloat_rounding:7", "hexfloat_rounding:8", "hexfloat_rounding:9", "hexfloat_rounding:10",
-      "hexfloat_sweep_double:1",
+      "hexfloat_sweep:1",
       "hexfloat_sweep_rounding:1", "hexfloat_sweep_rounding:2", "hexfloat_sweep_rounding:3", "hexfloat_sweep_rounding:4",
       "signed_radix:1", "signed_radix:2", "signed_radix:3", "signed_radix:4", "signed_radix:5", "signed_radix:6", "signed_radix:7", "signed_radix:8", "signed_radix:9", "signed_radix:10", "signed_radix:11", "signed_radix:12", "signed_radix:13", "signed_radix:14", "signed_radix:15", "signed_radix:16", "signed_radix:17", "signed_radix:18", "signed_radix:19",
       "sycl_types:1", "sycl_types:2", "sycl_types:3", "sycl_types:4", "sycl_types:5", "sycl_types:6", "sycl_types:7", "sycl_types:8",
