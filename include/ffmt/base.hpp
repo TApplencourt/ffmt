@@ -601,45 +601,29 @@ template <typename T> FMT_HD inline auto format_shortest(char *buf, T value) -> 
   // too, so {} printed 5e-324 as "0" (#33).
   auto dec = to_decimal(value);
   auto significand = static_cast<uint64_t>(dec.significand);
-  int sig_size = count_digits(significand);
-  int exponent = dec.exponent + sig_size - 1;
+  int n = count_digits(significand);
+  int exponent = dec.exponent + n - 1;
+  bool fixed = exponent >= -4 && exponent < exp_upper<T>();
+  int point = fixed ? exponent + 1 : 1; // digits before the decimal point
 
   char *p = buf;
-
-  if (exponent >= -4 && exponent < exp_upper<T>()) {
-    if (exponent >= 0) {
-      int int_digits = exponent + 1;
-      if (int_digits >= sig_size) {
-        write_digits(p, significand, sig_size);
-        p += sig_size;
-        for (int i = 0; i < int_digits - sig_size; i++)
-          *p++ = '0';
-      } else {
-        write_digits(p, significand, sig_size);
-        for (int i = sig_size - 1; i >= int_digits; i--)
-          p[i + 1] = p[i];
-        p[int_digits] = '.';
-        p += sig_size + 1;
-      }
-    } else {
+  if (point <= 0) { // 0.000ddd
+    *p++ = '0';
+    *p++ = '.';
+    for (int i = point; i < 0; i++)
       *p++ = '0';
-      *p++ = '.';
-      int leading_zeros = -(exponent + 1);
-      for (int i = 0; i < leading_zeros; i++)
-        *p++ = '0';
-      write_digits(p, significand, sig_size);
-      p += sig_size;
-    }
-  } else {
-    write_digits(p, significand, sig_size);
-    if (sig_size > 1) {
-      for (int i = sig_size; i >= 2; i--)
-        p[i] = p[i - 1];
-      p[1] = '.';
-      p += sig_size + 1;
-    } else {
-      p += 1;
-    }
+  }
+  write_digits(p, significand, n);
+  if (point > 0 && point < n) { // dd.ddd
+    for (int i = n; i > point; i--)
+      p[i] = p[i - 1];
+    p[point] = '.';
+    p++;
+  }
+  p += n;
+  for (int i = n; i < point; i++) // ddd000
+    *p++ = '0';
+  if (!fixed) {
     *p++ = 'e';
     int abs_exp = exponent < 0 ? -exponent : exponent;
     *p++ = exponent < 0 ? '-' : '+';
@@ -677,27 +661,17 @@ template <size_t N> fixed_string(const char (&)[N]) -> fixed_string<N>;
 // Length without the terminator.
 template <size_t N> consteval size_t flen(const fixed_string<N> &) { return N - 1; }
 
-// ============================================================
-// placeholder_info — describes the first placeholder found
-// ============================================================
-
+// What find_placeholder finds, if found (if (ph) ...). Not std::optional:
+// libstdc++'s accessors assert through a host-only function
+// (__glibcxx_assert_fail), which clang-CUDA rejects in device code.
 struct placeholder_info {
   size_t open = 0;     // index of '{'
   size_t close = 0;    // index of '}'
   size_t spec_beg = 0; // index after ':' (or close if no spec)
   bool has_spec = false;
   int index = -1; // -1 = auto ({}), >=0 = positional ({N})
-};
-
-// find_placeholder's result, used like std::optional (if (ph), ph->...).
-// Not std::optional itself: libstdc++'s accessors assert through a
-// host-only function (__glibcxx_assert_fail), which clang-CUDA rejects in
-// device code.
-struct found_placeholder {
-  placeholder_info info; // default when !found
   bool found = false;
   constexpr explicit operator bool() const { return found; }
-  constexpr const placeholder_info *operator->() const { return &info; }
 };
 
 // ============================================================
@@ -905,7 +879,7 @@ constexpr int parse_dynamic_arg(const char *data, size_t len, size_t &i, int &au
 // custom formatters) and effective_type (write_arg_rt) also run on device.
 
 // Find the first {} or {:spec} or {N} or {N:spec} placeholder in s[from..len).
-constexpr found_placeholder find_placeholder(const char *s, int len, int from) {
+constexpr placeholder_info find_placeholder(const char *s, int len, int from) {
   for (int i = from; i < len; i++) {
     if (s[i] != '{') continue; // a '}' is never a placeholder, "}}" included
     if (i + 1 < len && s[i + 1] == '{') { i++; continue; }
@@ -918,9 +892,8 @@ constexpr found_placeholder find_placeholder(const char *s, int len, int from) {
     if (has_spec) // up to the '}' that closes it, past dynamic {}/{N}
       for (int depth = 0; j < len && !(s[j] == '}' && depth == 0); j++)
         depth += s[j] == '{' ? 1 : s[j] == '}' ? -1 : 0;
-    return {placeholder_info{static_cast<size_t>(i), static_cast<size_t>(j),
-                             static_cast<size_t>(spec_beg), has_spec, index},
-            true};
+    return {static_cast<size_t>(i), static_cast<size_t>(j), static_cast<size_t>(spec_beg),
+            has_spec, index, true};
   }
   return {};
 }
@@ -1042,7 +1015,7 @@ consteval void validate_format(const char *s, int len) {
     if (s[i] != '{' && s[i] != '}') continue;
     if (i + 1 < len && s[i + 1] == s[i]) { i++; continue; } // "{{" or "}}"
     if (s[i] == '}') consteval_error::unmatched_closing_brace();
-    auto ph = find_placeholder(s, len, i).info; // s[i] is an unescaped '{'
+    auto ph = find_placeholder(s, len, i); // s[i] is an unescaped '{'
     int close = static_cast<int>(ph.close);
     if (close >= len || s[close] != '}') consteval_error::invalid_placeholder();
     (ph.index < 0 ? automatic : manual) = true;
@@ -1313,12 +1286,11 @@ template <typename U, format_spec Spec> struct conversion {
 
 // The placeholder at or after Pos, resolved once for the walkers below.
 template <fixed_string Fmt, size_t Pos, size_t AutoIdx> struct placeholder {
-  static constexpr auto ph =
-      find_placeholder(Fmt.data, static_cast<int>(flen(Fmt)), static_cast<int>(Pos));
-  static constexpr bool found = ph.found;
   // A default info when !found keeps the members below well formed; the
   // walkers never use them then.
-  static constexpr placeholder_info info = ph.info;
+  static constexpr placeholder_info info =
+      find_placeholder(Fmt.data, static_cast<int>(flen(Fmt)), static_cast<int>(Pos));
+  static constexpr bool found = info.found;
   static constexpr size_t index = info.index < 0 ? AutoIdx : static_cast<size_t>(info.index);
   static constexpr format_spec spec =
       parse_spec(Fmt.data, static_cast<int>(info.spec_beg), static_cast<int>(info.close),
@@ -2120,8 +2092,8 @@ FMT_HD inline void format_rt(fmt_buf &out, const char *fmt, int fmt_len, Args &&
 consteval bool has_inner_specs(const char *fmt, int fmt_len) {
   int pos = 0;
   while (auto ph = find_placeholder(fmt, fmt_len, pos)) {
-    if (ph->has_spec && ph->close > ph->spec_beg) return true;
-    pos = static_cast<int>(ph->close) + 1;
+    if (ph.has_spec && ph.close > ph.spec_beg) return true;
+    pos = static_cast<int>(ph.close) + 1;
   }
   return false;
 }
@@ -2165,18 +2137,18 @@ FMT_HD inline void format_rt(fmt_buf &out, const char *fmt, int fmt_len, Args &&
   int pos = 0;
   int auto_idx = 0;
   while (auto ph = find_placeholder(fmt, fmt_len, pos)) {
-    write_literal_segment(out, fmt, pos, static_cast<int>(ph->open));
-    int idx = ph->index >= 0 ? ph->index : auto_idx;
+    write_literal_segment(out, fmt, pos, static_cast<int>(ph.open));
+    int idx = ph.index >= 0 ? ph.index : auto_idx;
     format_spec spec{};
     dyn_args dyn{0, -1};
     if constexpr (Specs) {
-      spec = parse_spec(fmt, static_cast<int>(ph->spec_beg), static_cast<int>(ph->close),
-                        ph->index < 0 ? auto_idx + 1 : -1);
+      spec = parse_spec(fmt, static_cast<int>(ph.spec_beg), static_cast<int>(ph.close),
+                        ph.index < 0 ? auto_idx + 1 : -1);
       dyn = resolve_dyn_args(spec, args...);
     }
-    if (ph->index < 0) auto_idx += 1 + spec.dyn_count;
-    dispatch_arg(out, idx, Specs && ph->has_spec && ph->close > ph->spec_beg, spec, dyn, args...);
-    pos = static_cast<int>(ph->close) + 1;
+    if (ph.index < 0) auto_idx += 1 + spec.dyn_count;
+    dispatch_arg(out, idx, Specs && ph.has_spec && ph.close > ph.spec_beg, spec, dyn, args...);
+    pos = static_cast<int>(ph.close) + 1;
   }
   write_literal_segment(out, fmt, pos, fmt_len);
 }
@@ -2282,10 +2254,10 @@ template <typename... Args> consteval size_t splice(char *out, const char *s, in
     int pos = 0, auto_idx = 0;
     for (auto ph = find_placeholder(t, n, 0); ph;
          ph = find_placeholder(t, n, pos)) {
-      copy(t + pos, t + ph->open);
-      on_arg(static_cast<size_t>(ph->index < 0 ? auto_idx++ : ph->index), base,
-             t + (ph->has_spec ? ph->spec_beg - 1 : ph->close), t + ph->close);
-      pos = static_cast<int>(ph->close) + 1;
+      copy(t + pos, t + ph.open);
+      on_arg(static_cast<size_t>(ph.index < 0 ? auto_idx++ : ph.index), base,
+             t + (ph.has_spec ? ph.spec_beg - 1 : ph.close), t + ph.close);
+      pos = static_cast<int>(ph.close) + 1;
     }
     copy(t + pos, t + n);
   };
