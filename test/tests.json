@@ -14,6 +14,7 @@
   "fill": 34,
   "float_fixed_extreme": 3,
   "float_precision": 5,
+  "float_shortest": 23,
   "float_sweep": 22,
   "float_tiny": 6,
   "float_zero": 12,

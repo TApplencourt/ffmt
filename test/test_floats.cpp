@@ -138,8 +138,7 @@ RUN(PRINT("{}\n", 0.001f));
 
 
 // Dragonbox paths that round numbers don't hit. These default `{}`
-// outputs use the shortest round-trip representation, which {fmt} matches
-// but printf("%g") on the specifiers path does not (6 significant digits).
+// outputs use the shortest round-trip representation, which {fmt} matches.
 //   - round-up fallback in shorter_interval_case<double> (large powers of 2)
 //   - small_divisor path → check_divisibility_and_divide_by_pow10
 //   - remove_trailing_zeros(uint64_t&): its loop (1234567.89); short
@@ -172,9 +171,7 @@ RUN(PRINT("{}\n", 1.4013e-45f));             // float denorm range
 
 // Fixed/scientific boundary of the shortest form. {fmt} prints fixed while
 // the decimal exponent is in [-4, 16) for a double; std::format instead
-// picks the shorter form (1e+06). The buffer path follows {fmt}
-// (format_shortest); the specifiers path prints %g
-// (exp < -4 || exp >= precision).
+// picks the shorter form (1e+06). Both ffmt paths follow {fmt}.
 RUN(PRINT("{}\n", 1000000.0));         // exp=6, sig=1 → fixed (std::format: 1e+06)
 RUN(PRINT("{}\n", 100000.0));          // exp=5, sig=1 → fixed (std::format: 1e+05)
 RUN(PRINT("{}\n", 10000.0));           // exp=4, sig=1 → fixed
@@ -221,10 +218,8 @@ RUN(PRINT("{:.12e}\n", 3.14159f));
 
 
 
-// A float with no type ("{}", "{:10}", "{:#}") gets {fmt}'s shortest form on
-// the buffer path. On the specifiers path it prints like {:g}: printf has no
-// shortest conversion and Intel GPU printf supports neither `*` widths nor %s
-// on computed strings (README, Backend differences).
+// A float with no type and no precision gets {fmt}'s shortest form on both
+// paths. No type with a precision remains general (`g`) formatting.
 RUN(PRINT("{}\n", 1152921504606846976.0));
 RUN(PRINT("{}\n", 123456789012345678.0));
 RUN(PRINT("{}\n", 9.223372036854775807e18));
