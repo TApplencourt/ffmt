@@ -14,13 +14,13 @@
 // std::format), and -0.0 as "0" (-fno-signed-zeros). Subnormal expectations are therefore literals, taken from
 // {fmt} built without -ffast-math.
 //
-// Values go through a volatile so the widening and zero tests happen at
-// run time; with plain literals the compiler folds them and DAZ never gets
-// a chance to flush anything.
+// The values reach the device through a volatile (test_arg, capture.hpp),
+// so the widening and zero tests happen at run time; with plain literals the
+// compiler folds them and DAZ never gets a chance to flush anything.
 #ifdef FFMT_STD_PATH
 #define EXPECT(want, fmt_str, v) printf("%s\n", want)
 #else
-#define EXPECT(want, fmt_str, v) PRINT(fmt_str "\n", opaque(v))
+#define EXPECT(want, fmt_str, v) PRINT(fmt_str "\n", v)
 #endif
 
 RUN(EXPECT("4.940656e-324", "{:e}", 4.9406564584124654e-324));
