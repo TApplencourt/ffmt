@@ -73,60 +73,6 @@
   #endif
 #endif
 
-// ── OpenMP-target-SPIR64 auto-install (icpx-only) ────────────────────────
-// When the TU is built with `icpx -fiopenmp -fopenmp-targets=spir64` (no
-// -fsycl), set up the SPIRV path pointed at __spirv_ocl_printf. The user
-// just `#include`s the header and uses FFMT_PRINTLN inside #pragma omp
-// target — no scaffolding required.
-//
-// Gated on __INTEL_LLVM_COMPILER because __spirv_ocl_printf is an icpx
-// builtin; nvc++/clang/gcc OpenMP backends use a different mechanism and
-// shouldn't get this code path. Also gated off when SYCL is in the same TU
-// (SYCL_LANGUAGE_VERSION) — there the SYCL printf wins. ACPP also takes
-// precedence; if you're mixing acpp with OpenMP, you probably wanted the
-// buffer path.
-#if defined(__INTEL_LLVM_COMPILER) && defined(_OPENMP) \
-    && !defined(SYCL_LANGUAGE_VERSION) && !FFMT_COMPILER_ACPP \
-    && !defined(FFMT_EMIT_PRINTF)
-  // __spirv_ocl_printf, declared as a template with both opencl_constant and
-  // plain overloads — overload resolution picks the right one based on the
-  // AS of our format string (always AS=2 thanks to FFMT_CONST_AS below).
-  #if defined(__SPIR__) || defined(__SPIRV__)
-    template <typename... Args>
-    extern int __spirv_ocl_printf(
-        const __attribute__((opencl_constant)) char* Format, Args... args);
-    template <typename... Args>
-    extern int __spirv_ocl_printf(const char* Format, Args... args);
-  #endif
-  // A macro, not a wrapper function: at -O0 icpx keeps a wrapper's format
-  // parameter in a private alloca, even when inlined, and the SPIR-V printf
-  // no longer sees the constant literal: every print crashes
-  // (toolchain_bugs/icpx_omp_O0_printf_wrapper.cpp).
-  #if defined(__SPIR__) || defined(__SPIRV__)
-    #define FFMT_EMIT_PRINTF(...) __spirv_ocl_printf(__VA_ARGS__)
-  #else
-    #define FFMT_EMIT_PRINTF(...) ::printf(__VA_ARGS__) // host pass of the TU
-  #endif
-#endif
-
-// ── printf auto-install: clang OpenMP, CUDA, HIP ────────────────────────
-// When the TU is built with clang -fopenmp (offloading or not), as CUDA
-// or as HIP, the buffer path's emit is printf("%s", buf). Unlike
-// icpx-SPIR64, NVPTX's printf accepts any pointer-to-char as the format
-// string (verified empirically — runtime buffers, static constexpr arrays,
-// all fine). The clang-OMP gate excludes __INTEL_LLVM_COMPILER (icpx
-// defines __clang__ too, but routes through the SPIR64 path above).
-// SYCL / ACPP / a user-defined hook all win over this.
-#if !defined(FFMT_EMIT_BUFFER) && !defined(SYCL_LANGUAGE_VERSION) \
-    && !FFMT_COMPILER_ACPP \
-    && ( (defined(__clang__) && defined(_OPENMP) && !defined(__INTEL_LLVM_COMPILER)) \
-         || defined(__CUDACC__) || defined(__HIPCC__) )
-  // printf("%s", buf) — literal format, buffer as %s arg. % chars in the
-  // buffer pass through verbatim (printf doesn't re-interpret %s args).
-  #define FFMT_EMIT_BUFFER(out, escape_pct) \
-    do { (void)(escape_pct); ::printf("%s", (out).data); } while (0)
-#endif
-
 // ── Address-space attribute for SPIRV-path format strings ───────────────
 // The SPIR backend's printf requires the format string to live in
 // address-space 2 (opencl_constant). SYCL has a clang pass
@@ -144,43 +90,43 @@
   #endif
 #endif
 
-// ── Emit hook defaults ──────────────────────────────────────────────────
-// FFMT_EMIT_BUFFER(out, escape_pct) — buffer path: emit out.data as a
-//   null-terminated char[]. `escape_pct` is a hint that the emit syscall
-//   treats % as a format specifier (CUDA vprintf via ACPP); verbatim
-//   writers ignore it.
-// FFMT_EMIT_PRINTF(fmt, ...) — SPIRV path: invoke a printf-like sink.
-// Either may be user-defined before include to plug in OpenMP, custom
-// streams, instrumented emit, etc.
-//
-// Defaults:
-//   ACPP buffer path: JIT-branch on device vs host backend (__acpp_sscp_print
-//     vs fputs), escaping % only on the device path.
-//   clang OpenMP, CUDA, HIP buffer path: printf("%s", buf) (installed above).
-//   Otherwise buffer: plain fputs (host test, g++ even with -fopenmp,
-//     clang without it).
-//   SPIRV with SYCL: sycl::ext::oneapi::experimental::printf.
-//   SPIRV with icpx OpenMP: __spirv_ocl_printf on the device, ::printf on
-//     the host pass (installed above).
-//   SPIRV otherwise: ::printf (host test, etc.).
+// ── Emit hooks ──────────────────────────────────────────────────────────
+// Either may be user-defined before include (custom streams, instrumented
+// emit, ...).
+// FFMT_EMIT_PRINTF(fmt, ...) — specifiers path: a printf-like sink.
 #if !defined(FFMT_EMIT_PRINTF)
   #if defined(SYCL_LANGUAGE_VERSION)
     #define FFMT_EMIT_PRINTF(...) ::sycl::ext::oneapi::experimental::printf(__VA_ARGS__)
+  #elif defined(__INTEL_LLVM_COMPILER) && defined(_OPENMP) && !FFMT_COMPILER_ACPP \
+      && (defined(__SPIR__) || defined(__SPIRV__))
+    // icpx OpenMP offload to SPIR-V (its host pass takes ::printf below).
+    // __spirv_ocl_printf is an icpx builtin; of its two overloads, the
+    // format's address space picks one (always 2, see FFMT_CONST_AS).
+    template <typename... Args>
+    extern int __spirv_ocl_printf(
+        const __attribute__((opencl_constant)) char* Format, Args... args);
+    template <typename... Args>
+    extern int __spirv_ocl_printf(const char* Format, Args... args);
+    // A macro, not a wrapper function: at -O0 icpx keeps a wrapper's format
+    // parameter in a private alloca, even when inlined, and the SPIR-V printf
+    // no longer sees the constant literal: every print crashes
+    // (toolchain_bugs/icpx_omp_O0_printf_wrapper.cpp).
+    #define FFMT_EMIT_PRINTF(...) __spirv_ocl_printf(__VA_ARGS__)
   #else
     #define FFMT_EMIT_PRINTF(...) ::printf(__VA_ARGS__)
   #endif
 #endif
 
-// Default FFMT_EMIT_BUFFER. Signature: (fmt_buf& out, bool escape_pct).
-// `out.data` is already null-terminated when this macro is expanded.
-// `escape_pct` is a hint that the backend's emit syscall treats % as a
-// format specifier (CUDA vprintf); ignore it if your emit is verbatim.
+// FFMT_EMIT_BUFFER(out, escape_pct) — buffer path: emit out.data, a
+// null-terminated char[]. `escape_pct` is a hint that the output may hold
+// a '%', which matters only to a sink that takes it as a printf format
+// (AdaptiveCpp's device print); verbatim writers ignore it.
 #if !defined(FFMT_EMIT_BUFFER)
   #if FFMT_COMPILER_ACPP
     // ACPP SSCP: JIT-branch on the actual backend.
     //   host SSCP: fputs (verbatim, no % escaping needed)
     //   device SSCP (PTX/CUDA): __acpp_sscp_print → vprintf, needs % escaping
-    #define FFMT_EMIT_BUFFER(out, escape_pct)                              \
+    #define FFMT_EMIT_BUFFER(out, escape_pct)                                  \
       __acpp_if_target_sscp(                                                   \
         ::sycl::AdaptiveCpp_jit::compile_if_else(                              \
           ::sycl::AdaptiveCpp_jit::reflect<                                    \
@@ -189,17 +135,22 @@
           [&](){ ::fputs((out).data, stdout); },                               \
           [&](){                                                               \
             if (escape_pct)                                                    \
-              ::ffmt::detail::buffer_path::                    \
-                escape_percent_inplace(out);                                   \
+              ::ffmt::detail::buffer_path::escape_percent_inplace(out);        \
             (out).data[(out).len] = '\0';                                      \
             __acpp_sscp_print((out).data);                                     \
           });                                                                  \
       )
+  #elif !defined(SYCL_LANGUAGE_VERSION) && (defined(__CUDACC__) || defined(__HIPCC__) \
+      || (defined(__clang__) && defined(_OPENMP) && !defined(__INTEL_LLVM_COMPILER)))
+    // clang OpenMP (not icpx, which defines __clang__ too), CUDA and HIP,
+    // host pass included: printf("%s", buf). The device printf takes any
+    // char pointer as a %s argument and prints it verbatim.
+    #define FFMT_EMIT_BUFFER(out, escape_pct) \
+      do { (void)(escape_pct); ::printf("%s", (out).data); } while (0)
   #else
-    // Everything else (g++ even with -fopenmp, clang without it, the host
-    // tests; DPC++ and icpx OpenMP too, unused on their specifiers path):
-    // verbatim fputs. clang OpenMP (not icpx), CUDA and HIP, host pass
-    // included, got printf("%s") above.
+    // Everything else (the host tests, g++ even with -fopenmp, clang without
+    // it; DPC++ and icpx OpenMP too, unused on their specifiers path):
+    // verbatim fputs.
     #define FFMT_EMIT_BUFFER(out, escape_pct) \
       do { (void)(escape_pct); ::fputs((out).data, stdout); } while (0)
   #endif
@@ -1186,29 +1137,24 @@ struct fmt_buf {
   }
 };
 
-// Write an unsigned integer in any base into raw (data, len, cap) right-to-left.
-// Digits that would land at or past `cap` are dropped (the low-order ones,
+// Write an unsigned integer in any base into out, right-to-left. Digits
+// that would land at or past `cap` are dropped (the low-order ones,
 // matching push()'s silent truncation) — never written out of bounds.
 template <int Base, bool Upper = false, typename U>
   requires (Base == 2 || Base == 8 || Base == 10 || Base == 16)
-FMT_HD inline void write_uint_raw(char *data, int &len, int cap, U val) {
-  if (val == 0) { if (len < cap) data[len++] = '0'; return; }
+FMT_HD inline void write_uint_raw(fmt_buf &out, U val) {
+  if (val == 0) { out.push('0'); return; }
   int n = 0;
   for (U t = val; t > 0; t /= U(Base)) n++;
-  int pos = len + n - 1;
+  int pos = out.len + n - 1;
   while (val > 0) {
     int d = static_cast<int>(val % U(Base));
-    if (pos < cap) data[pos] = Upper ? "0123456789ABCDEF"[d] : "0123456789abcdef"[d];
+    if (pos < fmt_buf::cap) out.data[pos] = Upper ? "0123456789ABCDEF"[d] : "0123456789abcdef"[d];
     pos--;
     val /= U(Base);
   }
-  len += n;
-  if (len > cap) len = cap;
-}
-
-template <int Base, bool Upper = false, typename U>
-FMT_HD inline void write_uint_direct(fmt_buf &buf, U val) {
-  write_uint_raw<Base, Upper>(buf.data, buf.len, fmt_buf::cap, val);
+  out.len += n;
+  if (out.len > fmt_buf::cap) out.len = fmt_buf::cap;
 }
 
 // Hex digit helper
@@ -1591,7 +1537,7 @@ template <typename T> FMT_HD inline void write_decimal(fmt_buf &out, T val) {
   } else {
     uval = static_cast<U>(val);
   }
-  write_uint_direct<10>(out, uval);
+  write_uint_raw<10>(out, uval);
 }
 
 
@@ -1895,7 +1841,6 @@ FMT_HD inline void trim_trailing_zeros(fmt_buf &buf, int start = 0) {
   for (int i = e_pos; i < buf.len; i++)
     buf.data[new_len++] = buf.data[i];
   buf.len = new_len;
-  buf.data[new_len] = '\0';
 }
 
 // g/G per [format.string.std]: with P = prec (0 → 1) and X the exponent the
@@ -1956,7 +1901,7 @@ FMT_HD inline void hex_float_to_buf_rt(fmt_buf &content, double val, int prec, b
   content.push(upper ? 'P' : 'p');
   if (exponent >= 0) content.push('+');
   else { content.push('-'); exponent = -exponent; }
-  write_uint_direct<10>(content, static_cast<unsigned>(exponent));
+  write_uint_raw<10>(content, static_cast<unsigned>(exponent));
 }
 
 // write_int with runtime spec and etype — writes directly to out (no stack temp).
@@ -1994,12 +1939,12 @@ FMT_HD inline void write_int_rt(fmt_buf &out, T arg, const format_spec &spec, ch
 
   int content_start = out.len;
   switch (base) {
-    case 2:  write_uint_raw<2,  false>(out.data, out.len, fmt_buf::cap, uval); break;
-    case 8:  write_uint_raw<8,  false>(out.data, out.len, fmt_buf::cap, uval); break;
-    case 16: if (upper) write_uint_raw<16, true>(out.data, out.len, fmt_buf::cap, uval);
-             else       write_uint_raw<16, false>(out.data, out.len, fmt_buf::cap, uval);
+    case 2:  write_uint_raw<2>(out, uval); break;
+    case 8:  write_uint_raw<8>(out, uval); break;
+    case 16: if (upper) write_uint_raw<16, true>(out, uval);
+             else       write_uint_raw<16>(out, uval);
              break;
-    default: write_uint_raw<10, false>(out.data, out.len, fmt_buf::cap, uval); break;
+    default: write_uint_raw<10>(out, uval); break;
   }
 
   int dlen = out.len - content_start;
@@ -2087,7 +2032,7 @@ template <typename T> FMT_HD inline void write_arg_default(fmt_buf &out, T arg) 
     out.push_str(arg ? arg : "(null)"); // as fmt::printf; fmt::format throws (README)
   } else {
     out.push_str("0x");
-    write_uint_direct<16>(out, reinterpret_cast<std::uintptr_t>(arg));
+    write_uint_raw<16>(out, reinterpret_cast<std::uintptr_t>(arg));
   }
 }
 
@@ -2131,8 +2076,7 @@ FMT_HD inline void write_arg_rt(fmt_buf &out, T arg, const format_spec &spec, co
   }
   if constexpr (std::is_pointer_v<U>) {
     int content_start = out.len;
-    write_uint_raw<16>(out.data, out.len, fmt_buf::cap,
-                       reinterpret_cast<std::uintptr_t>(arg));
+    write_uint_raw<16>(out, reinterpret_cast<std::uintptr_t>(arg));
     pad_in_place(out, content_start, '\0', "0x", 2, 0,
                  spec.fill, spec.align_or('>'), dyn_w);
   } else if constexpr (std::floating_point<U>) {
