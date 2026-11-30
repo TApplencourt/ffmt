@@ -210,7 +210,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <limits>
-#include <optional>
 #include <tuple>
 #include <type_traits>
 #include <utility> // std::index_sequence
@@ -2366,19 +2365,15 @@ template <typename T> consteval size_t n_values() {
   else return std::tuple_size_v<decltype(formatter<T>::format(std::declval<T>()).values)>;
 }
 
-struct inner_fmt {
-  const char *data;
-  int len;
-};
-
 struct splice_arg {
-  size_t base = 0;                 // index of its first value in the flattened list
-  std::optional<inner_fmt> inner;  // custom formatter's format string, if any
+  size_t base = 0;             // index of its first value in the flattened list
+  const char *inner = nullptr; // custom formatter's format string,
+  int len = -1;                // or len < 0 for a printable value
 };
 
 template <typename T> consteval splice_arg splice_arg_of(size_t base) {
-  if constexpr (sycl_printable<T>) return {base, std::nullopt};
-  else return {base, inner_fmt{inner_format_string<T>.data, static_cast<int>(flen(inner_format_string<T>))}};
+  if constexpr (sycl_printable<T>) return {base};
+  else return {base, inner_format_string<T>.data, static_cast<int>(flen(inner_format_string<T>))};
 }
 
 template <typename... Args> struct splice_table {
@@ -2418,10 +2413,10 @@ template <typename... Args> consteval size_t splice(char *out, const char *s, in
   };
   reindex(s, len, 0, [&](size_t i, size_t, const char *spec, const char *spec_end) {
     const splice_arg &a = tab.a[i];
-    // Not a null-pointer sentinel: GCC rejects comparing a variable
-    // template's address with null in a constant expression.
-    if (!a.inner) placeholder(0, a.base, spec, spec_end);
-    else reindex(a.inner->data, a.inner->len, a.base, placeholder);
+    // len, not a null test: GCC rejects comparing a variable template's
+    // address with null in a constant expression.
+    if (a.len < 0) placeholder(0, a.base, spec, spec_end);
+    else reindex(a.inner, a.len, a.base, placeholder);
   });
   return op;
 }
@@ -2437,29 +2432,16 @@ template <typename T> constexpr auto values_of(T arg) {
   else return formatter<T>::format(arg).values;
 }
 
-// Forward to the public print<Fmt>(args...) by unpacking a tuple of expanded args.
-// Kept as a free function (not a lambda) so Fmt2 can be used as an NTTP without
-// the C++ "captureless lambda + non-type template param" pitfall that clang flags.
-template <fixed_string Fmt2, typename Tup, size_t... Is>
-inline void apply_print(Tup &t, std::index_sequence<Is...>);
-
 } // namespace formatter_expand
-} // namespace detail
-#endif // !FFMT_BUFFER_PATH
-
-namespace detail {
 
 template <fixed_string Fmt> consteval auto append_newline() {
-  constexpr size_t len = flen(Fmt);
-  fixed_string<len + 2> result; // +1 for '\n', +1 for '\0'
-  for (size_t i = 0; i < len; ++i)
-    result.data[i] = Fmt[i];
-  result.data[len] = '\n';
-  result.data[len + 1] = '\0';
-  return result;
+  fixed_string<flen(Fmt) + 2> r;
+  for (size_t i = 0; i < flen(Fmt); i++) r.data[i] = Fmt[i];
+  r.data[flen(Fmt)] = '\n';
+  return r;
 }
-
 } // namespace detail
+#endif // !FFMT_BUFFER_PATH
 
 
 // ============================================================
@@ -2474,17 +2456,17 @@ template <fixed_string Fmt> consteval auto append_newline() {
 // FFMT_PRINT macro hides the angle-bracket call shape.
 template <detail::fixed_string Fmt, sycl_formattable... Args>
 inline void print(Args... args) {
+  // Validated first, so that a bad index fails here, not inside the splicer.
+  detail::validate_format<std::decay_t<Args>...>(Fmt.data, static_cast<int>(detail::flen(Fmt)));
   if constexpr ((detail::sycl_printable<std::decay_t<Args>> && ...)) {
-    detail::validate_format<std::decay_t<Args>...>(Fmt.data, static_cast<int>(detail::flen(Fmt)));
     detail::specifiers_path::print<Fmt>(args...);
-  } else {
-    // Splice the custom formatters in (compile time) and print the result;
-    // validated first so a bad index fails here, not inside the splicer.
-    detail::validate_format<std::decay_t<Args>...>(Fmt.data, static_cast<int>(detail::flen(Fmt)));
-    constexpr auto Fmt2 = detail::formatter_expand::splice_format<Fmt, std::decay_t<Args>...>();
+  } else { // splice the custom formatters in (compile time) and print that
     auto values = std::tuple_cat(detail::formatter_expand::values_of(args)...);
-    detail::formatter_expand::apply_print<Fmt2>(
-        values, std::make_index_sequence<std::tuple_size_v<decltype(values)>>{});
+    std::apply(
+        [](auto &...vs) {
+          print<detail::formatter_expand::splice_format<Fmt, std::decay_t<Args>...>()>(vs...);
+        },
+        values);
   }
 }
 
@@ -2521,18 +2503,6 @@ FMT_HD inline void println(const detail::print_string<std::type_identity_t<Args>
 #endif // FFMT_BUFFER_PATH
 
 } // namespace ffmt
-
-// Definition of the apply_print helper forward-declared above.
-// Lives outside the public API section because it calls back into
-// ffmt::print<Fmt2>(...) which must already be declared.
-#if !FFMT_BUFFER_PATH
-namespace ffmt::detail::formatter_expand {
-template <::ffmt::detail::fixed_string Fmt2, typename Tup, size_t... Is>
-inline void apply_print(Tup &t, std::index_sequence<Is...>) {
-  ::ffmt::print<Fmt2>(std::get<Is>(t)...);
-}
-} // namespace ffmt::detail::formatter_expand
-#endif // !FFMT_BUFFER_PATH
 
 // ============================================================
 // Built-in formatter specializations for SYCL types
