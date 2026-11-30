@@ -881,20 +881,42 @@ constexpr int parse_dynamic_arg(const char *data, size_t len, size_t &i, int &au
 
 // Find the first {} or {:spec} or {N} or {N:spec} placeholder in s[from..len).
 constexpr placeholder_info find_placeholder(const char *s, int len, int from) {
-  for (int i = from; i < len; i++) {
-    if (s[i] != '{') continue; // a '}' is never a placeholder, "}}" included
-    if (i + 1 < len && s[i + 1] == '{') { i++; continue; }
-    int j = i + 1;
-    int index = -1;
-    for (; j < len && s[j] >= '0' && s[j] <= '9'; j++)
-      index = (index < 0 ? 0 : index * 10) + (s[j] - '0');
-    bool has_spec = j < len && s[j] == ':';
-    int spec_beg = has_spec ? ++j : j;
-    if (has_spec) // up to the '}' that closes it, past dynamic {}/{N}
-      for (int depth = 0; j < len && !(s[j] == '}' && depth == 0); j++)
-        depth += s[j] == '{' ? 1 : s[j] == '}' ? -1 : 0;
-    return {static_cast<size_t>(i), static_cast<size_t>(j), static_cast<size_t>(spec_beg),
-            has_spec, index, true};
+  int i = from;
+  while (i < len) {
+    if (s[i] == '{') {
+      if (i + 1 < len && s[i + 1] == '{') { i += 2; continue; }
+      int j = i + 1;
+      int index = -1;
+      if (j < len && s[j] >= '0' && s[j] <= '9') {
+        index = 0;
+        while (j < len && s[j] >= '0' && s[j] <= '9') {
+          index = index * 10 + (s[j] - '0');
+          j++;
+        }
+      }
+      bool has_spec = false;
+      int spec_beg = j;
+      if (j < len && s[j] == ':') {
+        has_spec = true;
+        spec_beg = j + 1;
+        j++;
+        int depth = 0;
+        while (j < len) {
+          if (s[j] == '{') depth++;
+          else if (s[j] == '}') { if (depth == 0) break; depth--; }
+          j++;
+        }
+      }
+      int close = j;
+      if (!has_spec) spec_beg = close;
+      return {static_cast<size_t>(i), static_cast<size_t>(close), static_cast<size_t>(spec_beg),
+              has_spec, index, true};
+    } else if (s[i] == '}') { // codegen: keep this branch (NVPTX registers)
+      if (i + 1 < len && s[i + 1] == '}') { i += 2; continue; }
+      i++;
+    } else {
+      i++;
+    }
   }
   return {};
 }
