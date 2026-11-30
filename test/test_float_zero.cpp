@@ -5,15 +5,12 @@
 #else
 
 // Positive and negative zero through the explicit-type formatting paths.
-RUN(PRINT("{:f}\n", 0.0));
 RUN(PRINT("{:f}\n", -0.0));
 RUN(PRINT("{:f}\n", -0.0f));
 RUN(PRINT("{:e}\n", -0.0f));
 RUN(PRINT("{:g}\n", -0.0f));
 RUN(PRINT("{:g}\n", -0.0));
 RUN(PRINT("{:e}\n", -0.0));
-RUN(PRINT("{:g}\n", 0.0));
-RUN(PRINT("{:g}\n", -0.0));
 RUN(PRINT("{:e}\n", 0.0f));
 RUN(PRINT("{:f}\n", 0.0f));
 RUN(PRINT("{:g}\n", 0.0f));

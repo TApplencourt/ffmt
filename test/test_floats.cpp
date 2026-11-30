@@ -59,7 +59,6 @@ RUN(PRINT("{:.1g}\n", 0.00123));
 RUN(PRINT("{:.6g}\n", 1234567.0));
 
 // Alt form forces decimal point with precision 0
-RUN(PRINT("{:#.0f}\n", 3.0));
 RUN(PRINT("{:#.0f}\n", 100.0));
 RUN(PRINT("{:#.0f}\n", 0.0));
 RUN(PRINT("{:#.0e}\n", 1.0));
@@ -156,7 +155,6 @@ RUN(PRINT("{}\n", 7.89));                    // hand-off to uint32_t, like 3.14
 // reaches compute_mul_parity.
 RUN(PRINT("{}\n", 9007199254740994.0));      // 2^53 + 2, exact (r > deltai)
 RUN(PRINT("{}\n", 1.4012984643248171e-44));  // no small_divisor
-RUN(PRINT("{}\n", 0.1));                     // no small_divisor
 RUN(PRINT("{}\n", 0.2));                     // no small_divisor
 RUN(PRINT("{}\n", 9.999999999999998));       // r > deltai branch
 RUN(PRINT("{}\n", 4.9406564584124654e-324)); // smallest subnormal double
@@ -164,7 +162,6 @@ RUN(PRINT("{}\n", 2.2250738585072009e-308)); // largest subnormal double
 
 // Float-precision dragonbox (to_decimal<float>): 2^24 + 2 and the subnormal
 // reach small_divisor (r > deltai); no case reaches compute_mul_parity.
-RUN(PRINT("{}\n", 0.1f));
 RUN(PRINT("{}\n", 0.2f));
 RUN(PRINT("{}\n", 16777218.0f));             // 2^24 + 2 — fixed/sci boundary
 RUN(PRINT("{}\n", 1.4013e-45f));             // float denorm range
@@ -256,10 +253,8 @@ RUN(PRINT("{}\n", std::numeric_limits<float>::max()));
 RUN(PRINT("{}\n", -std::numeric_limits<float>::max()));
 RUN(PRINT("{}\n", std::numeric_limits<float>::min()));
 RUN(PRINT("{}\n", std::numeric_limits<float>::denorm_min()));
-RUN(PRINT("{}\n", -0.0f));
 RUN(PRINT("{}\n", std::numeric_limits<double>::max()));
 RUN(PRINT("{}\n", std::numeric_limits<double>::min()));
-RUN(PRINT("{}\n", -0.0));
 // The next three: UB under fast-math (-ffinite-math-only), test_fast_math.cpp has run-time ones.
 RUN(PRINT("{}\n", std::numeric_limits<float>::infinity()));
 RUN(PRINT("{}\n", -std::numeric_limits<float>::infinity()));

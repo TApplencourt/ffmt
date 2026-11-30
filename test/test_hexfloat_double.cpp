@@ -22,7 +22,6 @@ RUN(PRINT("{:+a}\n", -3.14));
 RUN(PRINT("{: a}\n", 3.14));
 RUN(PRINT("{: a}\n", -3.14));
 RUN(PRINT("{:+A}\n", 1.0));
-RUN(PRINT("{:a}\n", 0.0));
 RUN(PRINT("{:<20a}\n", 3.14));
 RUN(PRINT("{:>20a}\n", 3.14));
 

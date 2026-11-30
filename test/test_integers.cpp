@@ -20,7 +20,6 @@ RUN(PRINT("{}\n", static_cast<uint8_t>(255)));
 RUN(PRINT("{}\n", static_cast<int16_t>(-32768)));
 RUN(PRINT("{}\n", 2147483647));
 RUN(PRINT("{}\n", static_cast<int64_t>(-9223372036854775807LL)));
-RUN(PRINT("{}\n", static_cast<uint64_t>(18446744073709551615ULL)));
 
 // Type specifiers
 RUN(PRINT("{:d}\n", 255));

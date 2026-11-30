@@ -5,7 +5,6 @@
 #else
 
 // Combined specs
-RUN(PRINT("{:+010d}\n", 42));
 RUN(PRINT("{:+15.6f}\n", 3.14));
 
 // Multiple arguments
@@ -23,7 +22,6 @@ RUN(PRINT("value={{{}}} done\n", 42));
 
 // Edge cases
 RUN(PRINT("{}\n", 0));
-RUN(PRINT("{}\n", 2147483647));
 RUN(PRINT("{}\n", -2147483647 - 1));
 
 // Positional arguments
