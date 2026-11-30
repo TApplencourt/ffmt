@@ -2184,12 +2184,11 @@ FMT_HD inline void write_literal_segment(fmt_buf &out, const char *str, int from
   }
 }
 
-// Forward decl: the literal-walking format loop is needed by dispatch_arg
-// (for formatter inner sub-strings) but its definition wants dispatch_arg.
-template <sycl_formattable... Args>
-FMT_HD inline void format_lit_rt(fmt_buf &out, const char *fmt, int fmt_len, Args... args);
-template <sycl_formattable... Args>
-FMT_HD inline void format_lit_specs_rt(fmt_buf &out, const char *fmt, int fmt_len, Args... args);
+// The format loop, for print's string and for those of custom formatters.
+// Specs = false (a formatter string without specs) keeps the spec parser
+// and dynamic width/precision out of that loop's code.
+template <bool Specs, typename... Args>
+FMT_HD inline void format_rt(fmt_buf &out, const char *fmt, int fmt_len, Args &&...args);
 
 consteval bool has_inner_specs(const char *fmt, int fmt_len) {
   int pos = 0;
@@ -2201,7 +2200,7 @@ consteval bool has_inner_specs(const char *fmt, int fmt_len) {
 }
 
 // Per-arg dispatch. Primitives use the spec-aware writers; formatter args
-// recurse into format_lit_rt on the formatter's inner format string + values.
+// recurse into format_rt on the formatter's inner format string + values.
 // if constexpr: each arg instantiates only its branch (formatter<T> is
 // undefined for a primitive T).
 template <typename... Args>
@@ -2217,78 +2216,39 @@ FMT_HD inline void dispatch_arg(fmt_buf &out, int idx, bool has_spec,
         // has_formatter<T>: a spec on a custom arg is rejected at compile
         // time (spec_compatible_with_arg); walk the formatter's own string.
         auto inner = ::ffmt::formatter<std::decay_t<T>>::format(arg);
-        constexpr auto inner_fmt = decltype(inner)::format_string;
+        using I = decltype(inner);
+        constexpr auto inner_fmt = I::format_string;
         std::apply(
             [&](auto... vs) {
-              if constexpr (has_inner_specs(decltype(inner)::format_string.data,
-                                            static_cast<int>(flen(decltype(inner)::format_string)))) {
-                validate_format<std::decay_t<decltype(vs)>...>(
-                    decltype(inner)::format_string.data,
-                    static_cast<int>(flen(decltype(inner)::format_string)));
-                format_lit_specs_rt(out, inner_fmt.data, static_cast<int>(flen(inner_fmt)), vs...);
-              } else {
-                format_lit_rt(out, inner_fmt.data, static_cast<int>(flen(inner_fmt)), vs...);
-              }
+              constexpr int n = static_cast<int>(flen(I::format_string));
+              constexpr bool specs = has_inner_specs(I::format_string.data, n);
+              if constexpr (specs)
+                validate_format<std::decay_t<decltype(vs)>...>(I::format_string.data, n);
+              format_rt<specs>(out, inner_fmt.data, static_cast<int>(flen(inner_fmt)), vs...);
             },
             inner.values);
       }
     }, args...);
 }
 
-// Top-level walker: parses the (compile-time validated) format string at
-// run time and dispatches each placeholder to dispatch_arg.
-template <sycl_formattable... Args, typename... A2>
-FMT_HD inline void format_rt(fmt_buf &out, const print_string<Args...> &ps, A2&&... args) {
+// Parses the (compile-time validated) format string at run time and
+// dispatches each placeholder to dispatch_arg.
+template <bool Specs, typename... Args>
+FMT_HD inline void format_rt(fmt_buf &out, const char *fmt, int fmt_len, Args &&...args) {
   int pos = 0;
   int auto_idx = 0;
-  while (auto ph = find_placeholder(ps.str, ps.len, pos)) {
-    const placeholder_info &info = ph.info;
-    write_literal_segment(out, ps.str, pos, static_cast<int>(info.open));
-    int idx = info.index >= 0 ? info.index : auto_idx;
-    format_spec spec = parse_spec(ps.str, static_cast<int>(info.spec_beg),
-                                  static_cast<int>(info.close),
-                                  info.index < 0 ? auto_idx + 1 : -1);
-    if (info.index < 0) auto_idx += 1 + spec.dyn_count;
-    dyn_args dyn = resolve_dyn_args(spec, args...);
-    dispatch_arg(out, idx, info.has_spec && info.close > info.spec_beg, spec, dyn, args...);
-    pos = static_cast<int>(info.close) + 1;
-  }
-  write_literal_segment(out, ps.str, pos, ps.len);
-}
-
-// No-spec inner walker: keep its code generation independent of spec support.
-template <sycl_formattable... Args>
-FMT_HD inline void format_lit_rt(fmt_buf &out, const char *fmt, int fmt_len, Args... args) {
-  int pos = 0;
-  int auto_idx = 0;
-  format_spec empty{};
-  while (true) {
-    auto ph = find_placeholder(fmt, fmt_len, pos);
-    if (!ph) break;
+  while (auto ph = find_placeholder(fmt, fmt_len, pos)) {
     write_literal_segment(out, fmt, pos, static_cast<int>(ph->open));
-    int idx = (ph->index >= 0) ? ph->index : auto_idx++;
+    int idx = ph->index >= 0 ? ph->index : auto_idx;
+    format_spec spec{};
     dyn_args dyn{0, -1};
-    dispatch_arg(out, idx, /*has_spec*/ false, empty, dyn, args...);
-    pos = static_cast<int>(ph->close) + 1;
-  }
-  write_literal_segment(out, fmt, pos, fmt_len);
-}
-
-template <sycl_formattable... Args>
-FMT_HD inline void format_lit_specs_rt(fmt_buf &out, const char *fmt, int fmt_len, Args... args) {
-  int pos = 0;
-  int auto_idx = 0;
-  while (true) {
-    auto ph = find_placeholder(fmt, fmt_len, pos);
-    if (!ph) break;
-    write_literal_segment(out, fmt, pos, static_cast<int>(ph->open));
-    int idx = (ph->index >= 0) ? ph->index : auto_idx;
-    format_spec spec = parse_spec(fmt, static_cast<int>(ph->spec_beg),
-                                  static_cast<int>(ph->close),
-                                  ph->index < 0 ? auto_idx + 1 : -1);
+    if constexpr (Specs) {
+      spec = parse_spec(fmt, static_cast<int>(ph->spec_beg), static_cast<int>(ph->close),
+                        ph->index < 0 ? auto_idx + 1 : -1);
+      dyn = resolve_dyn_args(spec, args...);
+    }
     if (ph->index < 0) auto_idx += 1 + spec.dyn_count;
-    dyn_args dyn = resolve_dyn_args(spec, args...);
-    dispatch_arg(out, idx, ph->has_spec && ph->close > ph->spec_beg, spec, dyn, args...);
+    dispatch_arg(out, idx, Specs && ph->has_spec && ph->close > ph->spec_beg, spec, dyn, args...);
     pos = static_cast<int>(ph->close) + 1;
   }
   write_literal_segment(out, fmt, pos, fmt_len);
@@ -2486,14 +2446,14 @@ inline void println(Args... args) {
 template <sycl_formattable... Args>
 FMT_HD inline void print(const detail::print_string<std::type_identity_t<Args>...> &ps, Args... args) {
   detail::fmt_buf out;
-  detail::buffer_path::format_rt(out, ps, args...);
+  detail::buffer_path::format_rt<true>(out, ps.str, ps.len, args...);
   detail::buffer_path::flush_buf(out, ps.needs_pct_escape);
 }
 
 template <sycl_formattable... Args>
 FMT_HD inline void println(const detail::print_string<std::type_identity_t<Args>...> &ps, Args... args) {
   detail::fmt_buf out;
-  detail::buffer_path::format_rt(out, ps, args...);
+  detail::buffer_path::format_rt<true>(out, ps.str, ps.len, args...);
   // Not push(): a truncated line must still end in '\n', or the next print
   // gets glued onto it. data[] has 32 bytes past cap for this (fmt_buf).
   out.data[out.len++] = '\n';
