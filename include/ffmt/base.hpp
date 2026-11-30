@@ -595,6 +595,10 @@ template <typename T> constexpr auto exp_upper() -> int {
   return std::numeric_limits<T>::digits10 + 1 < 16 ? std::numeric_limits<T>::digits10 + 1 : 16;
 }
 
+// ── begin: written this way for GPU register pressure ─────────────────────
+// Shorter forms print the same but grew kernels in the CI resources check
+// (registers, private memory, spills; test/resource_usage.py). Measure
+// before changing.
 template <typename T> FMT_HD inline auto format_shortest(char *buf, T value) -> int {
   // No zero test here: to_decimal returns {0, 0} for a zero, which prints
   // "0" below. A test such as (bit_cast(value) << 1) == 0 is folded by clang
@@ -653,6 +657,7 @@ template <typename T> FMT_HD inline auto format_shortest(char *buf, T value) -> 
   }
   return static_cast<int>(p - buf);
 }
+// ── end: written this way for GPU register pressure ───────────────────────
 
 } // namespace dragonbox
 #ifdef _OPENMP
@@ -690,6 +695,10 @@ struct placeholder_info {
   int index = -1; // -1 = auto ({}), >=0 = positional ({N})
 };
 
+// ── begin: written this way for GPU register pressure ─────────────────────
+// Shorter forms print the same but grew kernels in the CI resources check
+// (registers, private memory, spills; test/resource_usage.py). Measure
+// before changing.
 // find_placeholder's result, used like std::optional (if (ph), ph->...).
 // Not std::optional itself: libstdc++'s accessors assert through a
 // host-only function (__glibcxx_assert_fail), which clang-CUDA rejects in
@@ -700,6 +709,7 @@ struct found_placeholder {
   constexpr explicit operator bool() const { return found; }
   constexpr const placeholder_info *operator->() const { return &info; }
 };
+// ── end: written this way for GPU register pressure ───────────────────────
 
 // ============================================================
 // Literal segment: unescape {{ → {, }} → } (and optionally % → %%)
@@ -905,6 +915,10 @@ constexpr int parse_dynamic_arg(const char *data, size_t len, size_t &i, int &au
 // specifiers walkers). On the buffer path, find_placeholder (strings of
 // custom formatters) and effective_type (write_arg_rt) also run on device.
 
+// ── begin: written this way for GPU register pressure ─────────────────────
+// Shorter forms print the same but grew kernels in the CI resources check
+// (registers, private memory, spills; test/resource_usage.py). Measure
+// before changing.
 // Find the first {} or {:spec} or {N} or {N:spec} placeholder in s[from..len).
 constexpr found_placeholder find_placeholder(const char *s, int len, int from) {
   int i = from;
@@ -938,7 +952,7 @@ constexpr found_placeholder find_placeholder(const char *s, int len, int from) {
       return {placeholder_info{static_cast<size_t>(i), static_cast<size_t>(close),
                                static_cast<size_t>(spec_beg), has_spec, index},
               true};
-    } else if (s[i] == '}') { // codegen: keep this branch (NVPTX registers)
+    } else if (s[i] == '}') {
       if (i + 1 < len && s[i + 1] == '}') { i += 2; continue; }
       i++;
     } else {
@@ -947,6 +961,7 @@ constexpr found_placeholder find_placeholder(const char *s, int len, int from) {
   }
   return {};
 }
+// ── end: written this way for GPU register pressure ───────────────────────
 
 // Parse data[begin, end). Validation runs it at compile time, so a malformed
 // spec fails the build like it does with {fmt}; the buffer path runs it again
@@ -1160,6 +1175,10 @@ struct fmt_buf {
   }
 };
 
+// ── begin: written this way for GPU register pressure ─────────────────────
+// Shorter forms print the same but grew kernels in the CI resources check
+// (registers, private memory, spills; test/resource_usage.py). Measure
+// before changing.
 // Write an unsigned integer in any base into raw (data, len, cap) right-to-left.
 // Digits that would land at or past `cap` are dropped (the low-order ones,
 // matching push()'s silent truncation) — never written out of bounds.
@@ -1184,6 +1203,7 @@ template <int Base, bool Upper = false, typename U>
 FMT_HD inline void write_uint_direct(fmt_buf &buf, U val) {
   write_uint_raw<Base, Upper>(buf.data, buf.len, fmt_buf::cap, val);
 }
+// ── end: written this way for GPU register pressure ───────────────────────
 
 // Hex digit helper
 FMT_HD inline char hex_digit(int d, bool upper) {
@@ -1604,6 +1624,10 @@ FMT_HD inline void apply_padding_data(fmt_buf &out, const char *data, int len, i
   else { out.push_n(fill, pad); out.push_data(data, len); }
 }
 
+// ── begin: written this way for GPU register pressure ─────────────────────
+// Shorter forms print the same but grew kernels in the CI resources check
+// (registers, private memory, spills; test/resource_usage.py). Measure
+// before changing.
 // Pad/sign/zfill content already at out.data[content_start..out.len) in place.
 // Final layout: [lpad fill][sign][prefix][zfill '0'][content][rpad fill].
 // Avoids a stack temporary by shifting the already-written content right by
@@ -1638,6 +1662,7 @@ FMT_HD inline void pad_in_place(fmt_buf &out, int content_start,
   }
   out.push_n(fill, rpad);
 }
+// ── end: written this way for GPU register pressure ───────────────────────
 
 // ── Float formatting helpers ──────────────────────────────────────────────────
 //
@@ -1932,6 +1957,10 @@ FMT_HD inline void hex_float_to_buf_rt(fmt_buf &content, double val, int prec, b
   write_uint_direct<10>(content, static_cast<unsigned>(exponent));
 }
 
+// ── begin: written this way for GPU register pressure ─────────────────────
+// Shorter forms print the same but grew kernels in the CI resources check
+// (registers, private memory, spills; test/resource_usage.py). Measure
+// before changing.
 // write_int with runtime spec and etype — writes directly to out (no stack temp).
 // Digits are written into out at content_start; pad_in_place then shifts them
 // right to make room for sign/prefix/zfill/lpad. Saves the 68 B `dgt[68]`.
@@ -2045,6 +2074,7 @@ FMT_HD inline void write_float_rt(fmt_buf &out, T arg, const format_spec &spec, 
   pad_in_place(out, content_start, sign_ch, prefix, prefix_n, zfill,
                spec.fill, spec.align_or(), dyn_w);
 }
+// ── end: written this way for GPU register pressure ───────────────────────
 
 template <typename T> FMT_HD inline void write_arg_default(fmt_buf &out, T arg) {
   using U = std::decay_t<T>;
@@ -2157,6 +2187,10 @@ FMT_HD inline void write_literal_segment(fmt_buf &out, const char *str, int from
   }
 }
 
+// ── begin: written this way for GPU register pressure ─────────────────────
+// Shorter forms print the same but grew kernels in the CI resources check
+// (registers, private memory, spills; test/resource_usage.py). Measure
+// before changing.
 // Forward decl: the literal-walking format loop is needed by dispatch_arg
 // (for formatter inner sub-strings) but its definition wants dispatch_arg.
 template <sycl_formattable... Args>
@@ -2266,6 +2300,7 @@ FMT_HD inline void format_lit_specs_rt(fmt_buf &out, const char *fmt, int fmt_le
   }
   write_literal_segment(out, fmt, pos, fmt_len);
 }
+// ── end: written this way for GPU register pressure ───────────────────────
 
 // Escape % → %% in place. Required for backends whose emit syscall is a
 // printf-family function (CUDA's vprintf interprets %); harmless to skip
