@@ -1447,15 +1447,19 @@ struct printf_fmt_buf {
 };
 
 // %[flags][width][.precision][ll]type
-template <format_spec Spec, char Type, bool Wide>
+template <format_spec Spec, char Type, bool Wide, typename U>
 consteval printf_fmt_buf build_printf_fmt() {
   printf_fmt_buf buf;
   constexpr bool pointer_as_hex = Type == 'p' && Spec.width == 0 && !Spec.align;
-  if (pointer_as_hex) { buf.push('0'); buf.push('x'); }
+  // Unlike %#x, {fmt} keeps the prefix for zero. Restrict this to unsigned
+  // unwidth output: signed values need a sign, and field widths include it.
+  constexpr bool explicit_hex_prefix =
+      Spec.alt && (Type == 'x' || Type == 'X') && !std::signed_integral<U>;
+  if (pointer_as_hex || explicit_hex_prefix) { buf.push('0'); buf.push(pointer_as_hex ? 'x' : Type); }
   buf.push('%');
   if (Spec.align == '<' || (!Spec.align && (Type == 'c' || Type == 's'))) buf.push('-');
   if (Spec.sign == '+' || Spec.sign == ' ') buf.push(Spec.sign);
-  if (Spec.alt) buf.push('#');
+  if (Spec.alt && !explicit_hex_prefix) buf.push('#');
   if (Spec.zero_pad && !Spec.align) buf.push('0'); // ignored once an alignment is given
   if (Spec.width > 0) buf.push_int(Spec.width);
   if (Spec.precision >= 0) { buf.push('.'); buf.push_int(Spec.precision); }
@@ -1475,13 +1479,20 @@ template <typename U, format_spec Spec> struct conversion {
     return std::unsigned_integral<U> && t == 'd' ? 'u' : t;
   }();
   static constexpr bool wide = sizeof(U) > 4;
-  static constexpr auto format = build_printf_fmt<Spec, type, wide>();
+  static constexpr auto format = build_printf_fmt<Spec, type, wide, U>();
+  // Float is exactly promoted to a normal double, even for subnormal inputs.
+  // Some libc implementations normalize subnormal doubles for %a, unlike
+  // {fmt}; fixed precision can also round halfway cases differently.
+  static constexpr bool supported_hex_float =
+      std::same_as<U, float> && Spec.precision < 0;
   // What printf cannot express (these need the buffer path).
   static constexpr bool supported =
-      type != 'b' && type != 'B' && type != 'a' && type != 'A' && Spec.align != '^' &&
+      type != 'b' && type != 'B' && Spec.align != '^' &&
+      ((type != 'a' && type != 'A') || supported_hex_float) &&
       Spec.fill.size == 1 && Spec.fill.data[0] == ' ' && Spec.width_arg < 0 && Spec.prec_arg < 0 &&
       !(std::signed_integral<U> && (type == 'x' || type == 'X' || type == 'o')) &&
-      !(Spec.alt && (type == 'x' || type == 'X'));
+      !(Spec.alt && (type == 'x' || type == 'X') &&
+        (std::signed_integral<U> || Spec.width != 0 || Spec.align));
   static auto arg(U v) {
     if constexpr (type == 'p' && Spec.width == 0 && !Spec.align)
       return static_cast<std::conditional_t<wide, unsigned long long, unsigned>>(
@@ -1581,8 +1592,9 @@ inline void emit_printf(std::index_sequence<Is...>, const Tuple &args, std::inde
 template <fixed_string Fmt, typename... Args> inline void print(Args... args) {
   static_assert(supported<Fmt, 0, 0, Args...>(),
                 "This format string uses features the specifiers path (DPC++, "
-                "icpx OpenMP) cannot express with printf: {:b}, {:a}, {:^}, custom "
-                "fill, {:x}/{:o} with signed int, {:#x}, dynamic width/precision.");
+                "icpx OpenMP) cannot express with printf: {:b}, {:a} except default float, {:^}, custom "
+                "fill, {:x}/{:o}/{:#x} with signed int, {:#x} with width/alignment, "
+                "dynamic width/precision.");
   constexpr auto pf = printf_fmt<Fmt, Args...>();
   if constexpr (sizeof...(Args) == 0) {
     constexpr auto lit = literal_text<Fmt>();

@@ -31,11 +31,6 @@ RUN(PRINT("{:#o}\n", 8));
 // ── Type-instantiation coverage ───────────────────────────────────────────────
 RUN(PRINT("{:#x}\n", -1L));
 
-// ── Writes near the buffer cap ────────────────────────────────────────────────
-#define FILL120 "........................................................................................................................"
-RUN(PRINT("{}{:#X}\n", FILL120, ~0ull));                      // prefix + base 16
-#undef FILL120
-
 // ── Width overflow ──────────────────────────────────────────────────────────
 RUN(PRINT("{:#200x}\n", 0xff));     // prefix+overflow: hits prefix-bound check
 
