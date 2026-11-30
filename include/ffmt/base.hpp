@@ -22,7 +22,7 @@
   #define FFMT_COMPILER_ACPP 0
 #endif
 
-// ── Knob 1: formatting path ─────────────────────────────────────────────
+// ── Formatting path ─────────────────────────────────────────────────────
 // 1 = buffer path      (build a char[] in fmt_buf, emit once via
 //                       FFMT_EMIT_BUFFER).
 // 0 = specifiers path  (compile-time printf format string, emit via
@@ -913,8 +913,8 @@ constexpr int parse_dynamic_arg(const char *data, size_t len, size_t &i, int &au
 // Placeholder + spec parsing
 // ============================================================
 // Used at compile time by both paths (validate_format, print_string, the
-// specifiers walkers). On the buffer path, find_placeholder (strings of
-// custom formatters) and effective_type (write_arg_rt) also run on device.
+// specifiers walkers). The buffer path also runs find_placeholder and
+// parse_spec on the device: format_rt parses the format string at run time.
 
 // ── begin: written this way for GPU register pressure ─────────────────────
 // Shorter forms print the same but grew kernels in the CI resources check
