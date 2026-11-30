@@ -1115,15 +1115,27 @@ consteval void validate_format(const char *s, int len) {
 // syntax. Only a pointer to the literal: format_rt parses it again at run
 // time, as {fmt} does. A pre-parsed copy would sit in local memory (stack)
 // on every call, ~600 bytes on NVPTX.
+// Whether any placeholder of a format string has a spec.
+consteval bool any_spec(const char *fmt, int fmt_len) {
+  int pos = 0;
+  while (auto ph = find_placeholder(fmt, fmt_len, pos)) {
+    if (ph->has_spec && ph->close > ph->spec_beg) return true;
+    pos = static_cast<int>(ph->close) + 1;
+  }
+  return false;
+}
+
 template <sycl_formattable... Args>
 struct print_string {
   const char *str;
   int len;
   bool needs_pct_escape = false;
+  bool has_specs = false; // see the buffer path's print/println
 
   template <size_t N>
   consteval print_string(const char (&s)[N]) : str(s), len(static_cast<int>(N - 1)) {
     validate_format<Args...>(s, len);
+    has_specs = any_spec(s, len);
     needs_pct_escape = (type_can_produce_pct<Args>() || ...);
     for (int i = 0; i < len && !needs_pct_escape; i++)
       needs_pct_escape = s[i] == '%';
@@ -2078,7 +2090,27 @@ FMT_HD inline void write_float_rt(fmt_buf &out, T arg, const format_spec &spec, 
 }
 // ── end: written this way for GPU register pressure ───────────────────────
 
-template <typename T> FMT_HD inline void write_arg_default(fmt_buf &out, T arg) {
+// Plain {} of a float: sign, then inf/nan or the shortest round-trip form.
+// Not write_float_rt with an empty spec: where that is not inlined (NVPTX),
+// its precision branch and its exact_decimal array came along.
+template <typename T> FMT_HD inline void write_float_default(fmt_buf &out, T arg) {
+  using bits_t = std::conditional_t<sizeof(T) == 4, uint32_t, uint64_t>;
+  constexpr bits_t sign_bit = bits_t(1) << (sizeof(T) * 8 - 1);
+  constexpr bits_t mant_mask = (bits_t(1) << (std::numeric_limits<T>::digits - 1)) - 1;
+  constexpr bits_t exp_mask = ~sign_bit & ~mant_mask;
+  bits_t bits = __builtin_bit_cast(bits_t, arg);
+  if (bits & sign_bit) out.push('-');
+  if ((bits & exp_mask) == exp_mask) {
+    out.push_str((bits & mant_mask) ? "nan" : "inf");
+  } else {
+    out.len += dragonbox::format_shortest(out.data + out.len,
+                                          __builtin_bit_cast(T, static_cast<bits_t>(bits & ~sign_bit)));
+    if (out.len > fmt_buf::cap) out.len = fmt_buf::cap;
+  }
+}
+
+// Specs: the print also has spec'd args, whose floats share write_float_rt.
+template <bool Specs, typename T> FMT_HD inline void write_arg_default(fmt_buf &out, T arg) {
   using U = std::decay_t<T>;
   if constexpr (std::same_as<U, bool>) {
     out.push_str(arg ? "true" : "false");
@@ -2087,7 +2119,8 @@ template <typename T> FMT_HD inline void write_arg_default(fmt_buf &out, T arg) 
   } else if constexpr (std::integral<U>) {
     write_decimal(out, arg);
   } else if constexpr (std::floating_point<U>) {
-    write_float_rt(out, arg, format_spec{}, 'g', 0, -1); // shortest round-trip
+    if constexpr (Specs) write_float_rt(out, arg, format_spec{}, 'g', 0, -1); // shortest round-trip
+    else write_float_default(out, arg);
   } else if constexpr (c_string<U>) {
     out.push_str(arg ? arg : "(null)"); // as fmt::printf; fmt::format throws (README)
   } else {
@@ -2200,28 +2233,23 @@ FMT_HD inline void format_lit_rt(fmt_buf &out, const char *fmt, int fmt_len, Arg
 template <sycl_formattable... Args>
 FMT_HD inline void format_lit_specs_rt(fmt_buf &out, const char *fmt, int fmt_len, Args... args);
 
-consteval bool has_inner_specs(const char *fmt, int fmt_len) {
-  int pos = 0;
-  while (auto ph = find_placeholder(fmt, fmt_len, pos)) {
-    if (ph->has_spec && ph->close > ph->spec_beg) return true;
-    pos = static_cast<int>(ph->close) + 1;
-  }
-  return false;
-}
-
 // Per-arg dispatch. Primitives use the spec-aware writers; formatter args
 // recurse into format_lit_rt on the formatter's inner format string + values.
 // if constexpr: each arg instantiates only its branch (formatter<T> is
 // undefined for a primitive T).
-template <typename... Args>
+template <bool Specs, typename... Args>
 FMT_HD inline void dispatch_arg(fmt_buf &out, int idx, bool has_spec,
                          const format_spec &spec, const dyn_args &dyn,
                          Args&&... args) {
   dispatch_pack(idx,
     [&]<typename T>(T arg) {
       if constexpr (sycl_printable<std::decay_t<T>>) {
-        if (has_spec) write_arg_rt(out, arg, spec, dyn);
-        else write_arg_default(out, arg);
+        if constexpr (Specs) {
+          if (has_spec) write_arg_rt(out, arg, spec, dyn);
+          else write_arg_default<true>(out, arg);
+        } else {
+          write_arg_default<false>(out, arg); // never instantiates write_arg_rt
+        }
       } else {
         // has_formatter<T>: a spec on a custom arg is rejected at compile
         // time (spec_compatible_with_arg); walk the formatter's own string.
@@ -2229,7 +2257,7 @@ FMT_HD inline void dispatch_arg(fmt_buf &out, int idx, bool has_spec,
         constexpr auto inner_fmt = decltype(inner)::format_string;
         std::apply(
             [&](auto... vs) {
-              if constexpr (has_inner_specs(decltype(inner)::format_string.data,
+              if constexpr (any_spec(decltype(inner)::format_string.data,
                                             static_cast<int>(flen(decltype(inner)::format_string)))) {
                 validate_format<std::decay_t<decltype(vs)>...>(
                     decltype(inner)::format_string.data,
@@ -2259,7 +2287,7 @@ FMT_HD inline void format_rt(fmt_buf &out, const print_string<Args...> &ps, A2&&
                                   info.index < 0 ? auto_idx + 1 : -1);
     if (info.index < 0) auto_idx += 1 + spec.dyn_count;
     dyn_args dyn = resolve_dyn_args(spec, args...);
-    dispatch_arg(out, idx, info.has_spec && info.close > info.spec_beg, spec, dyn, args...);
+    dispatch_arg<true>(out, idx, info.has_spec && info.close > info.spec_beg, spec, dyn, args...);
     pos = static_cast<int>(info.close) + 1;
   }
   write_literal_segment(out, ps.str, pos, ps.len);
@@ -2277,7 +2305,7 @@ FMT_HD inline void format_lit_rt(fmt_buf &out, const char *fmt, int fmt_len, Arg
     write_literal_segment(out, fmt, pos, static_cast<int>(ph->open));
     int idx = (ph->index >= 0) ? ph->index : auto_idx++;
     dyn_args dyn{0, -1};
-    dispatch_arg(out, idx, /*has_spec*/ false, empty, dyn, args...);
+    dispatch_arg<false>(out, idx, /*has_spec*/ false, empty, dyn, args...);
     pos = static_cast<int>(ph->close) + 1;
   }
   write_literal_segment(out, fmt, pos, fmt_len);
@@ -2297,7 +2325,7 @@ FMT_HD inline void format_lit_specs_rt(fmt_buf &out, const char *fmt, int fmt_le
                                   ph->index < 0 ? auto_idx + 1 : -1);
     if (ph->index < 0) auto_idx += 1 + spec.dyn_count;
     dyn_args dyn = resolve_dyn_args(spec, args...);
-    dispatch_arg(out, idx, ph->has_spec && ph->close > ph->spec_beg, spec, dyn, args...);
+    dispatch_arg<true>(out, idx, ph->has_spec && ph->close > ph->spec_beg, spec, dyn, args...);
     pos = static_cast<int>(ph->close) + 1;
   }
   write_literal_segment(out, fmt, pos, fmt_len);
@@ -2341,6 +2369,22 @@ FMT_HD inline void escape_percent_inplace(fmt_buf &out) {
 FMT_HD inline void flush_buf(fmt_buf &out, bool escape_pct = true) {
   out.data[out.len] = '\0';
   FFMT_EMIT_BUFFER(out, escape_pct);
+}
+
+// One print: the buffer, format_rt for a format string with specs or the
+// spec-less format_lit_rt, '\n' for println, the emit. Out of line, the
+// arguments by value: inlined, its buffer joined the caller's frame (OpenMP
+// regions: +32 bytes of private memory); by reference, the caller kept the
+// arguments in memory.
+template <bool Newline, bool Specs, sycl_formattable... Args>
+FMT_HD inline void print_rt(const print_string<std::type_identity_t<Args>...> &ps, Args... args) {
+  fmt_buf out;
+  if constexpr (Specs) format_rt(out, ps, args...);
+  else format_lit_rt(out, ps.str, ps.len, args...);
+  // Not push(): a truncated line must still end in '\n', or the next print
+  // gets glued onto it. data[] has 32 bytes past cap for this (fmt_buf).
+  if constexpr (Newline) out.data[out.len++] = '\n';
+  flush_buf(out, ps.needs_pct_escape);
 }
 } // namespace buffer_path
 
@@ -2493,21 +2537,19 @@ inline void println(Args... args) {
 // print_string's consteval ctor (so no NTTP at the call site). format_rt
 // dispatches primitive args to the spec-aware writers; formatter args
 // recurse into the inner walker on the formatter's sub-format-string.
+// Always inlined, so that ps.has_specs folds where ps is a constant: a
+// print<double> function would be shared by every print with one double
+// argument, and a print without specs would bring format_rt along.
 template <sycl_formattable... Args>
-FMT_HD inline void print(const detail::print_string<std::type_identity_t<Args>...> &ps, Args... args) {
-  detail::fmt_buf out;
-  detail::buffer_path::format_rt(out, ps, args...);
-  detail::buffer_path::flush_buf(out, ps.needs_pct_escape);
+FMT_HD [[gnu::always_inline]] inline void print(const detail::print_string<std::type_identity_t<Args>...> &ps, Args... args) {
+  if (ps.has_specs) detail::buffer_path::print_rt<false, true, Args...>(ps, args...);
+  else detail::buffer_path::print_rt<false, false, Args...>(ps, args...);
 }
 
 template <sycl_formattable... Args>
-FMT_HD inline void println(const detail::print_string<std::type_identity_t<Args>...> &ps, Args... args) {
-  detail::fmt_buf out;
-  detail::buffer_path::format_rt(out, ps, args...);
-  // Not push(): a truncated line must still end in '\n', or the next print
-  // gets glued onto it. data[] has 32 bytes past cap for this (fmt_buf).
-  out.data[out.len++] = '\n';
-  detail::buffer_path::flush_buf(out, ps.needs_pct_escape);
+FMT_HD [[gnu::always_inline]] inline void println(const detail::print_string<std::type_identity_t<Args>...> &ps, Args... args) {
+  if (ps.has_specs) detail::buffer_path::print_rt<true, true, Args...>(ps, args...);
+  else detail::buffer_path::print_rt<true, false, Args...>(ps, args...);
 }
 
 #endif // FFMT_BUFFER_PATH
