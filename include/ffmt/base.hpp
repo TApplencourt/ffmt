@@ -2475,61 +2475,34 @@ FMT_HD inline void println(const detail::print_string<std::type_identity_t<Args>
 namespace ffmt {
 namespace detail {
 
-// Build "{}", "{}x{}", "{}x{}x{}", ... with a chosen separator.
-template <int N, char Sep> consteval auto make_sep_fmt() {
-  static_assert(N >= 1, "make_sep_fmt requires N >= 1");
-  // Output size: N copies of "{}" + (N-1) separators + '\0'
-  constexpr size_t Sz = static_cast<size_t>(N) * 2 + (N - 1) + 1;
-  fixed_string<Sz> r{};
-  size_t p = 0;
-  for (int i = 0; i < N; i++) {
-    if (i > 0) r.data[p++] = Sep;
-    r.data[p++] = '{';
-    r.data[p++] = '}';
-  }
-  r.data[p] = '\0';
+// The format of a sycl::range ("{}x{}") or sycl::id ("({}, {})") of N <= 3
+// dimensions, and its formatted value.
+template <int N, bool Id> consteval auto dims_fmt() {
+  constexpr int n = Id ? 4 * N - 1 : 3 * N - 1; // a prefix, then for an id ')'
+  fixed_string<n + 1 + Id> r{};
+  for (int i = 0; i < n; i++) r.data[i] = (Id ? "({}, {}, {}" : "{}x{}x{}")[i];
+  if (Id) r.data[n] = ')';
   return r;
 }
 
-// Build "({})", "({}, {})", "({}, {}, {})", ...
-template <int N> consteval auto make_id_fmt() {
-  static_assert(N >= 1, "make_id_fmt requires N >= 1");
-  // "(" + N×"{}" + (N-1)×", " + ")" + '\0'
-  constexpr size_t Sz = 1 + static_cast<size_t>(N) * 2 + (N - 1) * 2 + 1 + 1;
-  fixed_string<Sz> r{};
-  size_t p = 0;
-  r.data[p++] = '(';
-  for (int i = 0; i < N; i++) {
-    if (i > 0) { r.data[p++] = ','; r.data[p++] = ' '; }
-    r.data[p++] = '{';
-    r.data[p++] = '}';
-  }
-  r.data[p++] = ')';
-  r.data[p] = '\0';
-  return r;
+template <bool Id, typename V, size_t... Is>
+constexpr auto format_dims(const V &v, std::index_sequence<Is...>) {
+  return formatted<dims_fmt<static_cast<int>(sizeof...(Is)), Id>(), std::decay_t<decltype(v[Is])>...>{{v[Is]...}};
 }
 
 } // namespace detail
 
 // sycl::range<N> -> "AxBxC"
-template <int N>
-struct formatter<::sycl::range<N>> {
+template <int N> struct formatter<::sycl::range<N>> {
   static constexpr auto format(::sycl::range<N> r) {
-    return [&]<size_t... Is>(std::index_sequence<Is...>) {
-      return formatted<detail::make_sep_fmt<N, 'x'>(),
-                       std::decay_t<decltype(r[Is])>...>{ {r[Is]...} };
-    }(std::make_index_sequence<N>{});
+    return detail::format_dims<false>(r, std::make_index_sequence<N>{});
   }
 };
 
 // sycl::id<N> -> "(A, B, C)"
-template <int N>
-struct formatter<::sycl::id<N>> {
+template <int N> struct formatter<::sycl::id<N>> {
   static constexpr auto format(::sycl::id<N> id) {
-    return [&]<size_t... Is>(std::index_sequence<Is...>) {
-      return formatted<detail::make_id_fmt<N>(),
-                       std::decay_t<decltype(id[Is])>...>{ {id[Is]...} };
-    }(std::make_index_sequence<N>{});
+    return detail::format_dims<true>(id, std::make_index_sequence<N>{});
   }
 };
 
