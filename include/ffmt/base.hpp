@@ -447,8 +447,9 @@ template <typename U> FMT_HD inline auto remove_trailing_zeros(U &n, int s = 0) 
       return s;
     }
   }
-  constexpr U mod_inv_5 = static_cast<U>(sizeof(U) == 8 ? 0xcccccccccccccccdull : 0xcccccccdu);
-  constexpr U mod_inv_25 = static_cast<U>(sizeof(U) == 8 ? 0x8f5c28f5c28f5c29ull : 0xc28f5c29u);
+  // Inverses of 5 and 25 mod 2^64; their low halves are those mod 2^32.
+  constexpr U mod_inv_5 = static_cast<U>(0xcccccccccccccccdull);
+  constexpr U mod_inv_25 = static_cast<U>(0x8f5c28f5c28f5c29ull);
   constexpr U max = ~U(0);
   while (true) {
     auto q = rotr(n * mod_inv_25, 2);
@@ -1879,6 +1880,9 @@ FMT_HD inline void hex_float_to_buf_rt(fmt_buf &content, double val, int prec, b
   write_uint_raw<10>(content, static_cast<unsigned>(exponent));
 }
 
+// The sign to print: '-' for a negative value, else '+' or ' ' if the spec asks.
+FMT_HD inline char sign_char(bool neg, char sign) { return neg ? '-' : sign != '-' ? sign : '\0'; }
+
 // write_int with runtime spec and etype — writes directly to out (no stack temp).
 // Digits are written into out at content_start; pad_in_place then shifts them
 // right to make room for sign/prefix/zfill/lpad. Saves the 68 B `dgt[68]`.
@@ -1892,7 +1896,7 @@ FMT_HD inline void write_int_rt(fmt_buf &out, T arg, const format_spec &spec, ch
   if constexpr (std::signed_integral<U>) {
     if (arg < 0) { neg = true; uval = Uns(0) - uval; }
   }
-  char sc = neg ? '-' : spec.sign != '-' ? spec.sign : '\0';
+  char sc = sign_char(neg, spec.sign);
 
   int base = (etype == 'b' || etype == 'B') ? 2 : (etype == 'o') ? 8
              : (etype == 'x' || etype == 'X') ? 16 : 10;
@@ -1932,7 +1936,7 @@ FMT_HD inline void write_float_rt(fmt_buf &out, T arg, const format_spec &spec, 
   bool neg = (bits & sign_bit) != 0;
   bool finite = (bits & exp_mask) != exp_mask;
   T val = __builtin_bit_cast(T, static_cast<bits_t>(bits & ~sign_bit));
-  char sign_ch = neg ? '-' : spec.sign != '-' ? spec.sign : '\0';
+  char sign_ch = sign_char(neg, spec.sign);
 
   const char *prefix = nullptr;
   int prefix_n = 0;
