@@ -1644,6 +1644,12 @@ inline void emit_printf(std::index_sequence<Is...>, const Tuple &args, std::inde
   FFMT_EMIT_PRINTF(s, std::get<Js>(args)...);
 }
 
+template <fixed_string PrintfFmt, size_t... Is>
+inline const FFMT_CONST_AS char *printf_fmt_ptr(std::index_sequence<Is...>) {
+  static constexpr FFMT_CONST_AS char s[] = {PrintfFmt.data[Is]..., '\0'};
+  return s;
+}
+
 template <auto Choices, int Choice> consteval auto append_choice() {
   std::array<int, Choices.size() + 1> result{};
   for (size_t index = 0; index < Choices.size(); ++index) result[index] = Choices[index];
@@ -1651,39 +1657,54 @@ template <auto Choices, int Choice> consteval auto append_choice() {
   return result;
 }
 
-template <fixed_string Fmt, size_t Pos, size_t AutoIdx, auto Choices, typename Tuple,
-          typename... Args>
-inline void emit_selected(const std::tuple<Args...> &original, const Tuple &converted);
-
-template <fixed_string Fmt, typename P, auto Choices, int Choice, typename Tuple,
-          typename... Args>
-inline void select_shortest(int selected, const std::tuple<Args...> &original,
-                            const Tuple &converted) {
-  using U = arg_t<P, Args...>;
-  if constexpr (Choice < shortest_choice_count<U>) {
-    if (selected == Choice) {
-      constexpr auto choices = append_choice<Choices, Choice>();
-      emit_selected<Fmt, P::info.close + 1, P::next_auto, choices>(original, converted);
-    } else {
-      select_shortest<Fmt, P, Choices, Choice + 1>(selected, original, converted);
-    }
-  }
+template <fixed_string Fmt, size_t Pos, size_t AutoIdx, typename... Args>
+consteval bool any_shortest() {
+  using P = placeholder<Fmt, Pos, AutoIdx>;
+  if constexpr (!P::found) return false;
+  else return conversion<arg_t<P, Args...>, P::spec>::shortest ||
+              any_shortest<Fmt, P::info.close + 1, P::next_auto, Args...>();
 }
 
-template <fixed_string Fmt, size_t Pos, size_t AutoIdx, auto Choices, typename Tuple,
-          typename... Args>
-inline void emit_selected(const std::tuple<Args...> &original, const Tuple &converted) {
+template <fixed_string Fmt, size_t Pos, size_t AutoIdx, auto Choices, typename... Args>
+inline const FFMT_CONST_AS char *select_fmt(const std::tuple<Args...> &original);
+
+// The printf format of one choice per default float, picked at run time: a
+// ?: chain, not a table (Intel's SPIR-V printf rejects a format loaded from
+// a table of pointers), so that the print has one printf call, not one per
+// combination of choices.
+template <fixed_string Fmt, typename P, auto Choices, int Choice, typename... Args>
+inline const FFMT_CONST_AS char *select_shortest(int selected,
+                                                 const std::tuple<Args...> &original) {
+  constexpr auto choices = append_choice<Choices, Choice>();
+  if constexpr (Choice + 1 == shortest_choice_count<arg_t<P, Args...>>)
+    return select_fmt<Fmt, P::info.close + 1, P::next_auto, choices>(original);
+  else
+    return selected == Choice
+               ? select_fmt<Fmt, P::info.close + 1, P::next_auto, choices>(original)
+               : select_shortest<Fmt, P, Choices, Choice + 1>(selected, original);
+}
+
+template <fixed_string Fmt, size_t Pos, size_t AutoIdx, auto Choices, typename... Args>
+inline const FFMT_CONST_AS char *select_fmt(const std::tuple<Args...> &original) {
   using P = placeholder<Fmt, Pos, AutoIdx>;
   if constexpr (!P::found) {
     constexpr auto pf = printf_fmt<Fmt, Choices, Args...>();
-    emit_printf<pf>(std::make_index_sequence<flen(pf)>{}, converted,
-                    std::make_index_sequence<std::tuple_size_v<Tuple>>{});
+    return printf_fmt_ptr<pf>(std::make_index_sequence<flen(pf)>{});
   } else if constexpr (!conversion<arg_t<P, Args...>, P::spec>::shortest) {
-    emit_selected<Fmt, P::info.close + 1, P::next_auto, Choices>(original, converted);
+    return select_fmt<Fmt, P::info.close + 1, P::next_auto, Choices>(original);
   } else {
-    int selected = shortest_choice(std::get<P::index>(original));
-    select_shortest<Fmt, P, Choices, 0>(selected, original, converted);
+    return select_shortest<Fmt, P, Choices, 0>(shortest_choice(std::get<P::index>(original)),
+                                               original);
   }
+}
+
+// select_fmt's result goes straight into the call: Intel's SPIR-V printf at
+// -O0 faults on a format held in a variable or parameter.
+template <fixed_string Fmt, typename Tuple, size_t... Js, typename... Args>
+inline void emit_selected(const std::tuple<Args...> &original, const Tuple &args,
+                          std::index_sequence<Js...>) {
+  FFMT_EMIT_PRINTF(select_fmt<Fmt, 0, 0, std::array<int, 0>{}>(original),
+                   std::get<Js>(args)...);
 }
 
 template <fixed_string Fmt, typename... Args> inline void print(Args... args) {
@@ -1698,7 +1719,13 @@ template <fixed_string Fmt, typename... Args> inline void print(Args... args) {
   } else {
     auto original = std::tuple<Args...>(args...);
     auto converted = printf_args<Fmt, 0, 0>(original);
-    emit_selected<Fmt, 0, 0, std::array<int, 0>{}>(original, converted);
+    constexpr auto js = std::make_index_sequence<std::tuple_size_v<decltype(converted)>>{};
+    if constexpr (!any_shortest<Fmt, 0, 0, Args...>()) {
+      constexpr auto pf = printf_fmt<Fmt, std::array<int, 0>{}, Args...>();
+      emit_printf<pf>(std::make_index_sequence<flen(pf)>{}, converted, js);
+    } else {
+      emit_selected<Fmt>(original, converted, js);
+    }
   }
 }
 } // namespace specifiers_path
