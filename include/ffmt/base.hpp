@@ -678,17 +678,27 @@ template <size_t N> fixed_string(const char (&)[N]) -> fixed_string<N>;
 // Length without the terminator.
 template <size_t N> consteval size_t flen(const fixed_string<N> &) { return N - 1; }
 
-// What find_placeholder finds, if found (if (ph) ...). Not std::optional:
-// libstdc++'s accessors assert through a host-only function
-// (__glibcxx_assert_fail), which clang-CUDA rejects in device code.
+// ============================================================
+// placeholder_info — describes the first placeholder found
+// ============================================================
+
 struct placeholder_info {
   size_t open = 0;     // index of '{'
   size_t close = 0;    // index of '}'
   size_t spec_beg = 0; // index after ':' (or close if no spec)
   bool has_spec = false;
   int index = -1; // -1 = auto ({}), >=0 = positional ({N})
+};
+
+// find_placeholder's result, used like std::optional (if (ph), ph->...).
+// Not std::optional itself: libstdc++'s accessors assert through a
+// host-only function (__glibcxx_assert_fail), which clang-CUDA rejects in
+// device code.
+struct found_placeholder {
+  placeholder_info info; // default when !found
   bool found = false;
   constexpr explicit operator bool() const { return found; }
+  constexpr const placeholder_info *operator->() const { return &info; }
 };
 
 // ============================================================
@@ -896,7 +906,7 @@ constexpr int parse_dynamic_arg(const char *data, size_t len, size_t &i, int &au
 // custom formatters) and effective_type (write_arg_rt) also run on device.
 
 // Find the first {} or {:spec} or {N} or {N:spec} placeholder in s[from..len).
-constexpr placeholder_info find_placeholder(const char *s, int len, int from) {
+constexpr found_placeholder find_placeholder(const char *s, int len, int from) {
   int i = from;
   while (i < len) {
     if (s[i] == '{') {
@@ -925,8 +935,9 @@ constexpr placeholder_info find_placeholder(const char *s, int len, int from) {
       }
       int close = j;
       if (!has_spec) spec_beg = close;
-      return {static_cast<size_t>(i), static_cast<size_t>(close), static_cast<size_t>(spec_beg),
-              has_spec, index, true};
+      return {placeholder_info{static_cast<size_t>(i), static_cast<size_t>(close),
+                               static_cast<size_t>(spec_beg), has_spec, index},
+              true};
     } else if (s[i] == '}') { // codegen: keep this branch (NVPTX registers)
       if (i + 1 < len && s[i + 1] == '}') { i += 2; continue; }
       i++;
@@ -1054,7 +1065,7 @@ consteval void validate_format(const char *s, int len) {
     if (s[i] != '{' && s[i] != '}') continue;
     if (i + 1 < len && s[i + 1] == s[i]) { i++; continue; } // "{{" or "}}"
     if (s[i] == '}') consteval_error::unmatched_closing_brace();
-    auto ph = find_placeholder(s, len, i); // s[i] is an unescaped '{'
+    auto ph = find_placeholder(s, len, i).info; // s[i] is an unescaped '{'
     int close = static_cast<int>(ph.close);
     if (close >= len || s[close] != '}') consteval_error::invalid_placeholder();
     (ph.index < 0 ? automatic : manual) = true;
@@ -1149,24 +1160,29 @@ struct fmt_buf {
   }
 };
 
-// Write an unsigned integer in any base into out, right-to-left. Digits
-// that would land at or past `cap` are dropped (the low-order ones,
+// Write an unsigned integer in any base into raw (data, len, cap) right-to-left.
+// Digits that would land at or past `cap` are dropped (the low-order ones,
 // matching push()'s silent truncation) — never written out of bounds.
 template <int Base, bool Upper = false, typename U>
   requires (Base == 2 || Base == 8 || Base == 10 || Base == 16)
-FMT_HD inline void write_uint_raw(fmt_buf &out, U val) {
-  if (val == 0) { out.push('0'); return; }
+FMT_HD inline void write_uint_raw(char *data, int &len, int cap, U val) {
+  if (val == 0) { if (len < cap) data[len++] = '0'; return; }
   int n = 0;
   for (U t = val; t > 0; t /= U(Base)) n++;
-  int pos = out.len + n - 1;
+  int pos = len + n - 1;
   while (val > 0) {
     int d = static_cast<int>(val % U(Base));
-    if (pos < fmt_buf::cap) out.data[pos] = Upper ? "0123456789ABCDEF"[d] : "0123456789abcdef"[d];
+    if (pos < cap) data[pos] = Upper ? "0123456789ABCDEF"[d] : "0123456789abcdef"[d];
     pos--;
     val /= U(Base);
   }
-  out.len += n;
-  if (out.len > fmt_buf::cap) out.len = fmt_buf::cap;
+  len += n;
+  if (len > cap) len = cap;
+}
+
+template <int Base, bool Upper = false, typename U>
+FMT_HD inline void write_uint_direct(fmt_buf &buf, U val) {
+  write_uint_raw<Base, Upper>(buf.data, buf.len, fmt_buf::cap, val);
 }
 
 // Hex digit helper
@@ -1325,11 +1341,12 @@ template <typename U, format_spec Spec> struct conversion {
 
 // The placeholder at or after Pos, resolved once for the walkers below.
 template <fixed_string Fmt, size_t Pos, size_t AutoIdx> struct placeholder {
+  static constexpr auto ph =
+      find_placeholder(Fmt.data, static_cast<int>(flen(Fmt)), static_cast<int>(Pos));
+  static constexpr bool found = ph.found;
   // A default info when !found keeps the members below well formed; the
   // walkers never use them then.
-  static constexpr placeholder_info info =
-      find_placeholder(Fmt.data, static_cast<int>(flen(Fmt)), static_cast<int>(Pos));
-  static constexpr bool found = info.found;
+  static constexpr placeholder_info info = ph.info;
   static constexpr size_t index = info.index < 0 ? AutoIdx : static_cast<size_t>(info.index);
   static constexpr format_spec spec =
       parse_spec(Fmt.data, static_cast<int>(info.spec_beg), static_cast<int>(info.close),
@@ -1548,7 +1565,7 @@ template <typename T> FMT_HD inline void write_decimal(fmt_buf &out, T val) {
   } else {
     uval = static_cast<U>(val);
   }
-  write_uint_raw<10>(out, uval);
+  write_uint_direct<10>(out, uval);
 }
 
 
@@ -1912,7 +1929,7 @@ FMT_HD inline void hex_float_to_buf_rt(fmt_buf &content, double val, int prec, b
   content.push(upper ? 'P' : 'p');
   if (exponent >= 0) content.push('+');
   else { content.push('-'); exponent = -exponent; }
-  write_uint_raw<10>(content, static_cast<unsigned>(exponent));
+  write_uint_direct<10>(content, static_cast<unsigned>(exponent));
 }
 
 // write_int with runtime spec and etype — writes directly to out (no stack temp).
@@ -1950,12 +1967,12 @@ FMT_HD inline void write_int_rt(fmt_buf &out, T arg, const format_spec &spec, ch
 
   int content_start = out.len;
   switch (base) {
-    case 2:  write_uint_raw<2, false>(out, uval); break;
-    case 8:  write_uint_raw<8, false>(out, uval); break;
-    case 16: if (upper) write_uint_raw<16, true>(out, uval);
-             else       write_uint_raw<16, false>(out, uval);
+    case 2:  write_uint_raw<2, false>(out.data, out.len, fmt_buf::cap, uval); break;
+    case 8:  write_uint_raw<8, false>(out.data, out.len, fmt_buf::cap, uval); break;
+    case 16: if (upper) write_uint_raw<16, true>(out.data, out.len, fmt_buf::cap, uval);
+             else       write_uint_raw<16, false>(out.data, out.len, fmt_buf::cap, uval);
              break;
-    default: write_uint_raw<10, false>(out, uval); break;
+    default: write_uint_raw<10, false>(out.data, out.len, fmt_buf::cap, uval); break;
   }
 
   int dlen = out.len - content_start;
@@ -2043,7 +2060,7 @@ template <typename T> FMT_HD inline void write_arg_default(fmt_buf &out, T arg) 
     out.push_str(arg ? arg : "(null)"); // as fmt::printf; fmt::format throws (README)
   } else {
     out.push_str("0x");
-    write_uint_raw<16>(out, reinterpret_cast<std::uintptr_t>(arg));
+    write_uint_direct<16>(out, reinterpret_cast<std::uintptr_t>(arg));
   }
 }
 
@@ -2087,7 +2104,8 @@ FMT_HD inline void write_arg_rt(fmt_buf &out, T arg, const format_spec &spec, co
   }
   if constexpr (std::is_pointer_v<U>) {
     int content_start = out.len;
-    write_uint_raw<16>(out, reinterpret_cast<std::uintptr_t>(arg));
+    write_uint_raw<16>(out.data, out.len, fmt_buf::cap,
+                       reinterpret_cast<std::uintptr_t>(arg));
     pad_in_place(out, content_start, '\0', "0x", 2, 0,
                  spec.fill, spec.align_or('>'), dyn_w);
   } else if constexpr (std::floating_point<U>) {
@@ -2149,8 +2167,8 @@ FMT_HD inline void format_lit_specs_rt(fmt_buf &out, const char *fmt, int fmt_le
 consteval bool has_inner_specs(const char *fmt, int fmt_len) {
   int pos = 0;
   while (auto ph = find_placeholder(fmt, fmt_len, pos)) {
-    if (ph.has_spec && ph.close > ph.spec_beg) return true;
-    pos = static_cast<int>(ph.close) + 1;
+    if (ph->has_spec && ph->close > ph->spec_beg) return true;
+    pos = static_cast<int>(ph->close) + 1;
   }
   return false;
 }
@@ -2197,7 +2215,7 @@ FMT_HD inline void format_rt(fmt_buf &out, const print_string<Args...> &ps, A2&&
   int pos = 0;
   int auto_idx = 0;
   while (auto ph = find_placeholder(ps.str, ps.len, pos)) {
-    const placeholder_info &info = ph;
+    const placeholder_info &info = ph.info;
     write_literal_segment(out, ps.str, pos, static_cast<int>(info.open));
     int idx = info.index >= 0 ? info.index : auto_idx;
     format_spec spec = parse_spec(ps.str, static_cast<int>(info.spec_beg),
@@ -2220,11 +2238,11 @@ FMT_HD inline void format_lit_rt(fmt_buf &out, const char *fmt, int fmt_len, Arg
   while (true) {
     auto ph = find_placeholder(fmt, fmt_len, pos);
     if (!ph) break;
-    write_literal_segment(out, fmt, pos, static_cast<int>(ph.open));
-    int idx = (ph.index >= 0) ? ph.index : auto_idx++;
+    write_literal_segment(out, fmt, pos, static_cast<int>(ph->open));
+    int idx = (ph->index >= 0) ? ph->index : auto_idx++;
     dyn_args dyn{0, -1};
     dispatch_arg(out, idx, /*has_spec*/ false, empty, dyn, args...);
-    pos = static_cast<int>(ph.close) + 1;
+    pos = static_cast<int>(ph->close) + 1;
   }
   write_literal_segment(out, fmt, pos, fmt_len);
 }
@@ -2236,15 +2254,15 @@ FMT_HD inline void format_lit_specs_rt(fmt_buf &out, const char *fmt, int fmt_le
   while (true) {
     auto ph = find_placeholder(fmt, fmt_len, pos);
     if (!ph) break;
-    write_literal_segment(out, fmt, pos, static_cast<int>(ph.open));
-    int idx = (ph.index >= 0) ? ph.index : auto_idx;
-    format_spec spec = parse_spec(fmt, static_cast<int>(ph.spec_beg),
-                                  static_cast<int>(ph.close),
-                                  ph.index < 0 ? auto_idx + 1 : -1);
-    if (ph.index < 0) auto_idx += 1 + spec.dyn_count;
+    write_literal_segment(out, fmt, pos, static_cast<int>(ph->open));
+    int idx = (ph->index >= 0) ? ph->index : auto_idx;
+    format_spec spec = parse_spec(fmt, static_cast<int>(ph->spec_beg),
+                                  static_cast<int>(ph->close),
+                                  ph->index < 0 ? auto_idx + 1 : -1);
+    if (ph->index < 0) auto_idx += 1 + spec.dyn_count;
     dyn_args dyn = resolve_dyn_args(spec, args...);
-    dispatch_arg(out, idx, ph.has_spec && ph.close > ph.spec_beg, spec, dyn, args...);
-    pos = static_cast<int>(ph.close) + 1;
+    dispatch_arg(out, idx, ph->has_spec && ph->close > ph->spec_beg, spec, dyn, args...);
+    pos = static_cast<int>(ph->close) + 1;
   }
   write_literal_segment(out, fmt, pos, fmt_len);
 }
@@ -2350,10 +2368,10 @@ template <typename... Args> consteval size_t splice(char *out, const char *s, in
     int pos = 0, auto_idx = 0;
     for (auto ph = find_placeholder(t, n, 0); ph;
          ph = find_placeholder(t, n, pos)) {
-      copy(t + pos, t + ph.open);
-      on_arg(static_cast<size_t>(ph.index < 0 ? auto_idx++ : ph.index), base,
-             t + (ph.has_spec ? ph.spec_beg - 1 : ph.close), t + ph.close);
-      pos = static_cast<int>(ph.close) + 1;
+      copy(t + pos, t + ph->open);
+      on_arg(static_cast<size_t>(ph->index < 0 ? auto_idx++ : ph->index), base,
+             t + (ph->has_spec ? ph->spec_beg - 1 : ph->close), t + ph->close);
+      pos = static_cast<int>(ph->close) + 1;
     }
     copy(t + pos, t + n);
   };
