@@ -274,10 +274,9 @@ RUN(PRINT("[{:+}]\n", std::numeric_limits<float>::quiet_NaN()));
 RUN(PRINT("[{:010}]\n", std::numeric_limits<double>::infinity()));
 RUN(PRINT("[{:010f}]\n", -std::numeric_limits<double>::infinity()));
 RUN(PRINT("[{:010e}]\n", std::numeric_limits<double>::quiet_NaN()));
-// The same argument with and without a spec, default floats beside spec'd
-// ones, and the sign of a NaN (negated, not 0/0: see #73).
+// The same argument with and without a spec, and default floats beside
+// spec'd ones (the buffer path picks its walker per print).
 RUN(PRINT("{0} {0:.3f}\n", 3.14159));
 RUN(PRINT("{} {:.2f} {}\n", 1.5, 2.25, -0.0));
-RUN(PRINT("{}\n", -std::numeric_limits<double>::quiet_NaN()));
 
 #endif

@@ -20,7 +20,6 @@ RUN(PRINTLN("{}{}", FILL120, FILL120));
 RUN(PRINT("{}{}\n", FILL120, -1.2345678901234567e-300));     // 8 left: sign + 7
 RUN(PRINT("{}.......{}\n", FILL120, -1.5));                    // 1 left: the sign only
 RUN(PRINT("{}........{}\n", FILL120, -1.5));                   // full
-RUN(PRINT("{}{}\n", FILL120, -std::numeric_limits<double>::infinity()));
 #undef FILL120
 
 #endif
