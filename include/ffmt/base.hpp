@@ -876,6 +876,10 @@ FMT_HD inline void dynamic_width_or_precision_must_be_an_integer() {}
 struct fill_char {
   char data[4] = {' '};
   uint8_t size = 1;
+  // Constant indices only: a byte read or written at a run-time index keeps
+  // the whole spec in memory, which AMDGPU then moves to local memory
+  // (18 KiB per work-group).
+  constexpr char at(int k) const { return k == 0 ? data[0] : k == 1 ? data[1] : k == 2 ? data[2] : data[3]; }
 };
 
 // Parsed format spec: [[fill]align][sign][#][0][width][.precision][type]
@@ -994,7 +998,7 @@ constexpr format_spec parse_spec(const char *data, int begin, int end,
   if (n && i + n < e && is_align_char(data[i + n])) {
     if (data[i] == '{' || data[i] == '}')
       consteval_error::invalid_format_spec();
-    for (size_t k = 0; k < n; k++) s.fill.data[k] = data[i + k];
+    for (size_t k = 0; k < 4; k++) s.fill.data[k] = k < n ? data[i + k] : '\0'; // see fill_char
     s.fill.size = static_cast<uint8_t>(n);
     s.align = data[i + n]; i += n + 1;
   } else if (i < e && is_align_char(data[i])) {
@@ -1165,7 +1169,7 @@ struct fmt_buf {
   // Whole code points only, so truncation never splits a multi-byte fill.
   FMT_HD void push_n(const fill_char &f, int n) {
     for (int i = 0; i < n && len + f.size <= cap; i++)
-      push_data(f.data, f.size);
+      for (int k = 0; k < f.size; k++) data[len++] = f.at(k);
   }
   FMT_HD void push_data(const char *s, int n) {
     for (int i = 0; i < n && len < cap; i++)
@@ -1656,7 +1660,7 @@ FMT_HD inline void pad_in_place(fmt_buf &out, int content_start,
       out.data[content_start + prepend + i] = out.data[content_start + i];
     int p = content_start;
     for (int i = 0; i < lpad && p + fill.size <= end; i++)
-      for (int k = 0; k < fill.size; k++) out.data[p++] = fill.data[k];
+      for (int k = 0; k < fill.size; k++) out.data[p++] = fill.at(k);
     if (sign_ch && p < end) out.data[p++] = sign_ch;
     for (int i = 0; i < prefix_n && p < end; i++) out.data[p++] = prefix[i];
     for (int i = 0; i < zfill && p < end; i++) out.data[p++] = '0';
