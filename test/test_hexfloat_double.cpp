@@ -14,8 +14,8 @@ RUN(PRINT("{:a}\n", 1.0));
 RUN(PRINT("{:#a}\n", 3.14159));
 
 // ── Misc ──────────────────────────────────────────────────────────────────────
-RUN(PRINT("{:a}\n", 1.0 / 0.0));
-RUN(PRINT("{:A}\n", 0.0 / 0.0));
+RUN(PRINT("{:a}\n", from_bits<double>(0x7ff0000000000000)));
+RUN(PRINT("{:A}\n", from_bits<double>(0x7ff8000000000000)));
 RUN(PRINT("{:a}\n", 0.125));
 RUN(PRINT("{:+a}\n", 3.14));
 RUN(PRINT("{:+a}\n", -3.14));
