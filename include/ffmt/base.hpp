@@ -2544,13 +2544,14 @@ FMT_HD inline void flush_buf(fmt_buf &out, bool escape_pct = true) {
 }
 
 // A print with specs: one function per argument types holding the buffer
-// and format_rt, called from print/println. Not forced inline: inlining it
+// and format_rt, called from print/println, with the arguments by value as
+// before (by reference, the caller had to keep them in memory). Not forced inline: inlining it
 // moved the buffer into OpenMP's outlined regions next to format_rt's own
 // frame (+32 B of private memory per work-item on NVPTX).
-template <bool Newline, sycl_formattable... Args, typename... A2>
-FMT_HD inline void print_specs(const print_string<Args...> &ps, A2&&... args) {
+template <bool Newline, sycl_formattable... Args>
+FMT_HD inline void print_specs(const print_string<std::type_identity_t<Args>...> &ps, Args... args) {
   fmt_buf out;
-  format_rt(out, ps, std::forward<A2>(args)...);
+  format_rt(out, ps, args...);
   // Not push(): a truncated line must still end in '\n', or the next print
   // gets glued onto it. data[] has 32 bytes past cap for this (fmt_buf).
   if constexpr (Newline) out.data[out.len++] = '\n';
