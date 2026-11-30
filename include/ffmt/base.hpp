@@ -98,27 +98,15 @@
     template <typename... Args>
     extern int __spirv_ocl_printf(const char* Format, Args... args);
   #endif
-  namespace ffmt { namespace detail {
+  // A macro, not a wrapper function: at -O0 icpx keeps a wrapper's format
+  // parameter in a private alloca, even when inlined, and the SPIR-V printf
+  // no longer sees the constant literal: every print crashes
+  // (toolchain_bugs/icpx_omp_O0_printf_wrapper.cpp).
   #if defined(__SPIR__) || defined(__SPIRV__)
-    template <typename... Args>
-    inline int omp_printf(const __attribute__((opencl_constant)) char* fmt,
-                          Args... args) {
-      return __spirv_ocl_printf(fmt, args...);
-    }
-    template <typename... Args>
-    inline int omp_printf(const char* fmt, Args... args) {
-      return __spirv_ocl_printf(fmt, args...);
-    }
+    #define FFMT_EMIT_PRINTF(...) __spirv_ocl_printf(__VA_ARGS__)
   #else
-    // Host pass of the same TU: forward to libc printf.
-    template <typename... Args>
-    inline int omp_printf(const char* fmt, Args... args) {
-      return ::printf(fmt, args...);
-    }
+    #define FFMT_EMIT_PRINTF(...) ::printf(__VA_ARGS__) // host pass of the TU
   #endif
-  }} // namespace ffmt::detail
-  #define FFMT_EMIT_PRINTF(...) \
-    ::ffmt::detail::omp_printf(__VA_ARGS__)
 #endif
 
 // ── printf auto-install: clang OpenMP, CUDA, HIP ────────────────────────
@@ -172,8 +160,8 @@
 //   Otherwise buffer: plain fputs (host test, g++ even with -fopenmp,
 //     clang without it).
 //   SPIRV with SYCL: sycl::ext::oneapi::experimental::printf.
-//   SPIRV with icpx OpenMP: omp_printf (installed above), i.e.
-//     __spirv_ocl_printf on the device, ::printf on the host pass.
+//   SPIRV with icpx OpenMP: __spirv_ocl_printf on the device, ::printf on
+//     the host pass (installed above).
 //   SPIRV otherwise: ::printf (host test, etc.).
 #if !defined(FFMT_EMIT_PRINTF)
   #if defined(SYCL_LANGUAGE_VERSION)
