@@ -1577,17 +1577,20 @@ FMT_HD inline void apply_padding_data(fmt_buf &out, const char *data, int len, i
 }
 
 // Pad/sign/zfill content already at out.data[content_start..out.len) in place.
-// Final layout: [lpad fill][sign][prefix][zfill '0'][content][rpad fill].
+// Final layout: [lpad fill][sign][prefix][zfill '0'][content][rpad fill];
+// with zero_pad, '0's take the place of all the fill.
 // Avoids a stack temporary by shifting the already-written content right by
 // `prepend` bytes, then filling the gap. Per-write `p < end` checks let the
 // loops keep running past the buffer cap (matching push_n's silent-truncate).
 FMT_HD inline void pad_in_place(fmt_buf &out, int content_start,
-                         char sign_ch, const char *prefix, int prefix_n, int zfill,
+                         char sign_ch, const char *prefix, int prefix_n, bool zero_pad,
                          const fill_char &fill, char align, int width) {
   int content_len = out.len - content_start;
   int sign_n = sign_ch ? 1 : 0;
-  int total = sign_n + prefix_n + zfill + content_len;
+  int total = sign_n + prefix_n + content_len;
   int pad = width > total ? width - total : 0;
+  int zfill = zero_pad ? pad : 0;
+  pad -= zfill;
   int lpad = (align == '>') ? pad : (align == '^') ? pad / 2 : 0;
   int rpad = pad - lpad;
   int prepend = lpad * fill.size + sign_n + prefix_n + zfill;
@@ -1913,29 +1916,18 @@ FMT_HD inline void write_int_rt(fmt_buf &out, T arg, const format_spec &spec, ch
   using Uns = std::conditional_t<(sizeof(U) <= 4), unsigned, unsigned long long>;
 
   bool neg = false;
-  Uns uval;
-  if constexpr (std::same_as<U, bool>) {
-    uval = static_cast<Uns>(arg);
-  } else if constexpr (std::signed_integral<U>) {
-    if (arg < 0) { neg = true; uval = Uns(0) - static_cast<Uns>(arg); }
-    else uval = static_cast<Uns>(arg);
-  } else {
-    uval = static_cast<Uns>(arg);
+  Uns uval = static_cast<Uns>(arg);
+  if constexpr (std::signed_integral<U>) {
+    if (arg < 0) { neg = true; uval = Uns(0) - uval; }
   }
-
-  char sc = neg ? '-' : (spec.sign == '+') ? '+' : (spec.sign == ' ') ? ' ' : '\0';
+  char sc = neg ? '-' : spec.sign != '-' ? spec.sign : '\0';
 
   int base = (etype == 'b' || etype == 'B') ? 2 : (etype == 'o') ? 8
              : (etype == 'x' || etype == 'X') ? 16 : 10;
   bool upper = (etype == 'X' || etype == 'B');
-
-  char pfx[3] = {};
-  int pfx_n = 0;
-  if (spec.alt) {
-    if (base == 2)       { pfx[0] = '0'; pfx[1] = upper ? 'B' : 'b'; pfx_n = 2; }
-    else if (base == 16) { pfx[0] = '0'; pfx[1] = upper ? 'X' : 'x'; pfx_n = 2; }
-    else if (base == 8 && uval != 0) { pfx[0] = '0'; pfx_n = 1; }
-  }
+  // '#': "0b", "0x" (the type letter, in its case), or '0' before octal != 0.
+  const char pfx[2] = {'0', etype};
+  int pfx_n = !spec.alt || base == 10 ? 0 : base == 8 ? (uval != 0) : 2;
 
   int content_start = out.len;
   switch (base) {
@@ -1947,12 +1939,8 @@ FMT_HD inline void write_int_rt(fmt_buf &out, T arg, const format_spec &spec, ch
     default: write_uint_raw<10>(out, uval); break;
   }
 
-  int dlen = out.len - content_start;
-  int content_w = (sc ? 1 : 0) + pfx_n + dlen;
-  bool zpad = spec.zero_pad && !spec.align;
-  int zfill = (zpad && width > content_w) ? width - content_w : 0;
-
-  pad_in_place(out, content_start, sc, pfx, pfx_n, zfill,
+  // '0' is ignored whenever an alignment is given.
+  pad_in_place(out, content_start, sc, pfx, pfx_n, spec.zero_pad && !spec.align,
                spec.fill, spec.align_or(), width);
 }
 
@@ -1972,7 +1960,7 @@ FMT_HD inline void write_float_rt(fmt_buf &out, T arg, const format_spec &spec, 
   bool neg = (bits & sign_bit) != 0;
   bool finite = (bits & exp_mask) != exp_mask;
   T val = __builtin_bit_cast(T, static_cast<bits_t>(bits & ~sign_bit));
-  char sign_ch = neg ? '-' : (spec.sign == '+') ? '+' : (spec.sign == ' ') ? ' ' : '\0';
+  char sign_ch = neg ? '-' : spec.sign != '-' ? spec.sign : '\0';
 
   const char *prefix = nullptr;
   int prefix_n = 0;
@@ -2008,13 +1996,8 @@ FMT_HD inline void write_float_rt(fmt_buf &out, T arg, const format_spec &spec, 
     else fmt_g(out, x, dv, prec, upper, spec.alt); // g, G, or none + precision
   }
 
-  int dlen = out.len - content_start;
-  int content_w = (sign_ch ? 1 : 0) + prefix_n + dlen;
   // '0' is ignored for inf/nan (and whenever an alignment is given).
-  bool zpad = spec.zero_pad && !spec.align && finite;
-  int zfill = (zpad && dyn_w > content_w) ? dyn_w - content_w : 0;
-
-  pad_in_place(out, content_start, sign_ch, prefix, prefix_n, zfill,
+  pad_in_place(out, content_start, sign_ch, prefix, prefix_n, spec.zero_pad && !spec.align && finite,
                spec.fill, spec.align_or(), dyn_w);
 }
 
@@ -2077,7 +2060,7 @@ FMT_HD inline void write_arg_rt(fmt_buf &out, T arg, const format_spec &spec, co
   if constexpr (std::is_pointer_v<U>) {
     int content_start = out.len;
     write_uint_raw<16>(out, reinterpret_cast<std::uintptr_t>(arg));
-    pad_in_place(out, content_start, '\0', "0x", 2, 0,
+    pad_in_place(out, content_start, '\0', "0x", 2, false,
                  spec.fill, spec.align_or('>'), dyn_w);
   } else if constexpr (std::floating_point<U>) {
     write_float_rt(out, arg, spec, effective_type<U>(spec.type), dyn_w, dyn_p);
