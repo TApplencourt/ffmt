@@ -3,7 +3,7 @@
     "id": 0,
     "notes": "host g++ 13 (ubuntu-24.04), specifiers path, -O2, no fast-math",
     "ci": "github:ubuntu-24.04",
-    "previous_main_commit": "e4be59c18a34f56b8f92645171f4f4f6fa4a67be",
+    "previous_main_commit": "4f07ddd7acad97714c904332cf1150cca945cde0",
     "device": "host",
     "failed_to_compile": [
       "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18", "alternate:19",
@@ -22,9 +22,6 @@
       "to_underlying:1", "to_underlying:2"
     ],
     "failed_to_run": [
-      "fast_math:8", "fast_math:9", "fast_math:10", "fast_math:11",
-      "float_sweep:1", "float_sweep:14", "float_sweep:15", "float_sweep:17", "float_sweep:18", "float_sweep:22",
-      "floats:90", "floats:91", "floats:92", "floats:93", "floats:96", "floats:97", "floats:100", "floats:101", "floats:102", "floats:105", "floats:106", "floats:107", "floats:110", "floats:111", "floats:112", "floats:139", "floats:140", "floats:141", "floats:142", "floats:143", "floats:144", "floats:145", "floats:147", "floats:148", "floats:153", "floats:154", "floats:155", "floats:158", "floats:166", "floats:167", "floats:168", "floats:169", "floats:171", "floats:172",
       "strings:11"
     ],
     "compiled_but_not_run": []
@@ -76,6 +73,7 @@
       "fast_math:1",
       "float_fixed_extreme:1",
       "float_precision:1",
+      "float_shortest:1",
       "float_sweep:1",
       "float_tiny:1",
       "float_zero:1",
@@ -102,6 +100,7 @@
       "fast_math:2", "fast_math:3", "fast_math:4", "fast_math:5", "fast_math:6", "fast_math:7", "fast_math:8", "fast_math:9", "fast_math:10", "fast_math:11", "fast_math:12", "fast_math:13", "fast_math:14", "fast_math:15", "fast_math:16", "fast_math:17", "fast_math:18", "fast_math:19", "fast_math:20", "fast_math:21", "fast_math:22", "fast_math:23", "fast_math:24", "fast_math:25", "fast_math:26", "fast_math:27", "fast_math:28", "fast_math:29", "fast_math:30", "fast_math:31", "fast_math:32", "fast_math:33", "fast_math:34",
       "float_fixed_extreme:2", "float_fixed_extreme:3",
       "float_precision:2", "float_precision:3", "float_precision:4", "float_precision:5",
+      "float_shortest:2", "float_shortest:3", "float_shortest:4", "float_shortest:5", "float_shortest:6", "float_shortest:7", "float_shortest:8", "float_shortest:9", "float_shortest:10", "float_shortest:11", "float_shortest:12", "float_shortest:13", "float_shortest:14", "float_shortest:15", "float_shortest:16", "float_shortest:17", "float_shortest:18", "float_shortest:19", "float_shortest:20", "float_shortest:21", "float_shortest:22", "float_shortest:23",
       "float_sweep:2", "float_sweep:3", "float_sweep:4", "float_sweep:5", "float_sweep:6", "float_sweep:7", "float_sweep:8", "float_sweep:9", "float_sweep:10", "float_sweep:11", "float_sweep:12", "float_sweep:13", "float_sweep:14", "float_sweep:15", "float_sweep:16", "float_sweep:17", "float_sweep:18", "float_sweep:19", "float_sweep:20", "float_sweep:21", "float_sweep:22",
       "float_tiny:2", "float_tiny:3", "float_tiny:4", "float_tiny:5", "float_tiny:6",
       "float_zero:2", "float_zero:3", "float_zero:4", "float_zero:5", "float_zero:6", "float_zero:7", "float_zero:8", "float_zero:9", "float_zero:10", "float_zero:11", "float_zero:12",
@@ -143,9 +142,6 @@
       "alternate_unsigned:5",
       "buffer_cap:1",
       "extra:readme1_omp",
-      "fast_math:8", "fast_math:9", "fast_math:10", "fast_math:11",
-      "float_sweep:1", "float_sweep:14", "float_sweep:15", "float_sweep:17", "float_sweep:18", "float_sweep:22",
-      "floats:90", "floats:91", "floats:92", "floats:93", "floats:96", "floats:97", "floats:100", "floats:101", "floats:102", "floats:105", "floats:106", "floats:107", "floats:110", "floats:111", "floats:112", "floats:139", "floats:140", "floats:141", "floats:142", "floats:143", "floats:144", "floats:145", "floats:147", "floats:148", "floats:153", "floats:154", "floats:155", "floats:158", "floats:166", "floats:167", "floats:168", "floats:169", "floats:171", "floats:172",
       "nvptx_o2_ice:1",
       "strings:1"
     ],
@@ -264,9 +260,6 @@
       "bools:1",
       "buffer_cap:1",
       "extra:readme1_sycl",
-      "fast_math:8", "fast_math:9", "fast_math:10", "fast_math:11",
-      "float_sweep:1", "float_sweep:14", "float_sweep:15", "float_sweep:17", "float_sweep:18", "float_sweep:22",
-      "floats:90", "floats:91", "floats:92", "floats:93", "floats:96", "floats:97", "floats:100", "floats:101", "floats:102", "floats:105", "floats:106", "floats:107", "floats:110", "floats:111", "floats:112", "floats:139", "floats:140", "floats:141", "floats:142", "floats:143", "floats:144", "floats:145", "floats:147", "floats:148", "floats:153", "floats:154", "floats:155", "floats:158", "floats:166", "floats:167", "floats:168", "floats:169", "floats:171", "floats:172",
       "null_string:1",
       "nvptx_o2_ice:1",
       "strings:1"
@@ -303,9 +296,6 @@
       "alternate_unsigned:5",
       "buffer_cap:1",
       "extra:readme1_sycl",
-      "fast_math:8", "fast_math:9", "fast_math:10", "fast_math:11",
-      "float_sweep:1", "float_sweep:14", "float_sweep:15", "float_sweep:17", "float_sweep:18", "float_sweep:22",
-      "floats:90", "floats:91", "floats:92", "floats:93", "floats:96", "floats:97", "floats:100", "floats:101", "floats:102", "floats:105", "floats:106", "floats:107", "floats:110", "floats:111", "floats:112", "floats:139", "floats:140", "floats:141", "floats:142", "floats:143", "floats:144", "floats:145", "floats:147", "floats:148", "floats:153", "floats:154", "floats:155", "floats:158", "floats:166", "floats:167", "floats:168", "floats:169", "floats:171", "floats:172",
       "nvptx_o2_ice:1",
       "strings:1"
     ],
@@ -319,7 +309,7 @@
     "id": 12,
     "notes": "host g++ 13 (ubuntu-24.04), specifiers path, -O2, fast-math",
     "ci": "github:ubuntu-24.04",
-    "previous_main_commit": "e4be59c18a34f56b8f92645171f4f4f6fa4a67be",
+    "previous_main_commit": "4f07ddd7acad97714c904332cf1150cca945cde0",
     "device": "host",
     "failed_to_compile": [
       "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18", "alternate:19",
@@ -338,9 +328,6 @@
       "to_underlying:1", "to_underlying:2"
     ],
     "failed_to_run": [
-      "fast_math:8", "fast_math:9", "fast_math:10", "fast_math:11",
-      "float_sweep:1", "float_sweep:14", "float_sweep:15", "float_sweep:17", "float_sweep:18", "float_sweep:22",
-      "floats:90", "floats:91", "floats:92", "floats:93", "floats:96", "floats:97", "floats:100", "floats:101", "floats:102", "floats:105", "floats:106", "floats:107", "floats:110", "floats:111", "floats:112", "floats:139", "floats:140", "floats:141", "floats:142", "floats:143", "floats:144", "floats:145", "floats:147", "floats:148", "floats:153", "floats:154", "floats:155", "floats:158", "floats:166", "floats:167", "floats:168", "floats:169", "floats:171", "floats:172",
       "strings:11"
     ],
     "compiled_but_not_run": []
@@ -384,9 +371,6 @@
       "bools:1",
       "buffer_cap:1",
       "extra:readme1_sycl",
-      "fast_math:8", "fast_math:9", "fast_math:10", "fast_math:11",
-      "float_sweep:1", "float_sweep:14", "float_sweep:15", "float_sweep:17", "float_sweep:18", "float_sweep:22",
-      "floats:90", "floats:91", "floats:92", "floats:93", "floats:96", "floats:97", "floats:100", "floats:101", "floats:102", "floats:105", "floats:106", "floats:107", "floats:110", "floats:111", "floats:112", "floats:139", "floats:140", "floats:141", "floats:142", "floats:143", "floats:144", "floats:145", "floats:147", "floats:148", "floats:153", "floats:154", "floats:155", "floats:158", "floats:166", "floats:167", "floats:168", "floats:169", "floats:171", "floats:172",
       "null_string:1",
       "nvptx_o2_ice:1",
       "strings:1"
@@ -423,9 +407,6 @@
       "alternate_unsigned:5",
       "buffer_cap:1",
       "extra:readme1_sycl",
-      "fast_math:8", "fast_math:9", "fast_math:10", "fast_math:11",
-      "float_sweep:1", "float_sweep:14", "float_sweep:15", "float_sweep:17", "float_sweep:18", "float_sweep:22",
-      "floats:90", "floats:91", "floats:92", "floats:93", "floats:96", "floats:97", "floats:100", "floats:101", "floats:102", "floats:105", "floats:106", "floats:107", "floats:110", "floats:111", "floats:112", "floats:139", "floats:140", "floats:141", "floats:142", "floats:143", "floats:144", "floats:145", "floats:147", "floats:148", "floats:153", "floats:154", "floats:155", "floats:158", "floats:166", "floats:167", "floats:168", "floats:169", "floats:171", "floats:172",
       "nvptx_o2_ice:1",
       "strings:1"
     ],
@@ -468,6 +449,7 @@
       "fast_math:1",
       "float_fixed_extreme:1",
       "float_precision:1",
+      "float_shortest:1",
       "float_sweep:1",
       "float_tiny:1",
       "float_zero:1",
@@ -494,6 +476,7 @@
       "fast_math:2", "fast_math:3", "fast_math:4", "fast_math:5", "fast_math:6", "fast_math:7", "fast_math:8", "fast_math:9", "fast_math:10", "fast_math:11", "fast_math:12", "fast_math:13", "fast_math:14", "fast_math:15", "fast_math:16", "fast_math:17", "fast_math:18", "fast_math:19", "fast_math:20", "fast_math:21", "fast_math:22", "fast_math:23", "fast_math:24", "fast_math:25", "fast_math:26", "fast_math:27", "fast_math:28", "fast_math:29", "fast_math:30", "fast_math:31", "fast_math:32", "fast_math:33", "fast_math:34",
       "float_fixed_extreme:2", "float_fixed_extreme:3",
       "float_precision:2", "float_precision:3", "float_precision:4", "float_precision:5",
+      "float_shortest:2", "float_shortest:3", "float_shortest:4", "float_shortest:5", "float_shortest:6", "float_shortest:7", "float_shortest:8", "float_shortest:9", "float_shortest:10", "float_shortest:11", "float_shortest:12", "float_shortest:13", "float_shortest:14", "float_shortest:15", "float_shortest:16", "float_shortest:17", "float_shortest:18", "float_shortest:19", "float_shortest:20", "float_shortest:21", "float_shortest:22", "float_shortest:23",
       "float_sweep:2", "float_sweep:3", "float_sweep:4", "float_sweep:5", "float_sweep:6", "float_sweep:7", "float_sweep:8", "float_sweep:9", "float_sweep:10", "float_sweep:11", "float_sweep:12", "float_sweep:13", "float_sweep:14", "float_sweep:15", "float_sweep:16", "float_sweep:17", "float_sweep:18", "float_sweep:19", "float_sweep:20", "float_sweep:21", "float_sweep:22",
       "float_tiny:2", "float_tiny:3", "float_tiny:4", "float_tiny:5", "float_tiny:6",
       "float_zero:2", "float_zero:3", "float_zero:4", "float_zero:5", "float_zero:6", "float_zero:7", "float_zero:8", "float_zero:9", "float_zero:10", "float_zero:11", "float_zero:12",
@@ -535,9 +518,6 @@
       "alternate_unsigned:5",
       "buffer_cap:1",
       "extra:readme1_omp",
-      "fast_math:8", "fast_math:9", "fast_math:10", "fast_math:11",
-      "float_sweep:1", "float_sweep:14", "float_sweep:15", "float_sweep:17", "float_sweep:18", "float_sweep:22",
-      "floats:90", "floats:91", "floats:92", "floats:93", "floats:96", "floats:97", "floats:100", "floats:101", "floats:102", "floats:105", "floats:106", "floats:107", "floats:110", "floats:111", "floats:112", "floats:139", "floats:140", "floats:141", "floats:142", "floats:143", "floats:144", "floats:145", "floats:147", "floats:148", "floats:153", "floats:154", "floats:155", "floats:158", "floats:166", "floats:167", "floats:168", "floats:169", "floats:171", "floats:172",
       "nvptx_o2_ice:1",
       "strings:1"
     ],
@@ -657,7 +637,7 @@
     "id": 24,
     "notes": "host g++ 13 (ubuntu-24.04), specifiers path, ASan+UBSan, -O0, no fast-math",
     "ci": "github:ubuntu-24.04",
-    "previous_main_commit": "e4be59c18a34f56b8f92645171f4f4f6fa4a67be",
+    "previous_main_commit": "4f07ddd7acad97714c904332cf1150cca945cde0",
     "device": "host",
     "failed_to_compile": [
       "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18", "alternate:19",
@@ -676,9 +656,6 @@
       "to_underlying:1", "to_underlying:2"
     ],
     "failed_to_run": [
-      "fast_math:8", "fast_math:9", "fast_math:10", "fast_math:11",
-      "float_sweep:1", "float_sweep:14", "float_sweep:15", "float_sweep:17", "float_sweep:18", "float_sweep:22",
-      "floats:90", "floats:91", "floats:92", "floats:93", "floats:96", "floats:97", "floats:100", "floats:101", "floats:102", "floats:105", "floats:106", "floats:107", "floats:110", "floats:111", "floats:112", "floats:139", "floats:140", "floats:141", "floats:142", "floats:143", "floats:144", "floats:145", "floats:147", "floats:148", "floats:153", "floats:154", "floats:155", "floats:158", "floats:166", "floats:167", "floats:168", "floats:169", "floats:171", "floats:172",
       "strings:11"
     ],
     "compiled_but_not_run": []
@@ -701,7 +678,7 @@
     "id": 26,
     "notes": "host g++ 13 (ubuntu-24.04), specifiers path, ASan+UBSan, -O2, no fast-math",
     "ci": "github:ubuntu-24.04",
-    "previous_main_commit": "e4be59c18a34f56b8f92645171f4f4f6fa4a67be",
+    "previous_main_commit": "4f07ddd7acad97714c904332cf1150cca945cde0",
     "device": "host",
     "failed_to_compile": [
       "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18", "alternate:19",
@@ -720,9 +697,6 @@
       "to_underlying:1", "to_underlying:2"
     ],
     "failed_to_run": [
-      "fast_math:8", "fast_math:9", "fast_math:10", "fast_math:11",
-      "float_sweep:1", "float_sweep:14", "float_sweep:15", "float_sweep:17", "float_sweep:18", "float_sweep:22",
-      "floats:90", "floats:91", "floats:92", "floats:93", "floats:96", "floats:97", "floats:100", "floats:101", "floats:102", "floats:105", "floats:106", "floats:107", "floats:110", "floats:111", "floats:112", "floats:139", "floats:140", "floats:141", "floats:142", "floats:143", "floats:144", "floats:145", "floats:147", "floats:148", "floats:153", "floats:154", "floats:155", "floats:158", "floats:166", "floats:167", "floats:168", "floats:169", "floats:171", "floats:172",
       "strings:11"
     ],
     "compiled_but_not_run": []
@@ -745,7 +719,7 @@
     "id": 28,
     "notes": "host clang++ 18 (ubuntu-24.04), specifiers path, ASan+UBSan, -O0, no fast-math",
     "ci": "github:ubuntu-24.04",
-    "previous_main_commit": "e4be59c18a34f56b8f92645171f4f4f6fa4a67be",
+    "previous_main_commit": "4f07ddd7acad97714c904332cf1150cca945cde0",
     "device": "host",
     "failed_to_compile": [
       "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18", "alternate:19",
@@ -764,9 +738,6 @@
       "to_underlying:1", "to_underlying:2"
     ],
     "failed_to_run": [
-      "fast_math:8", "fast_math:9", "fast_math:10", "fast_math:11",
-      "float_sweep:1", "float_sweep:14", "float_sweep:15", "float_sweep:17", "float_sweep:18", "float_sweep:22",
-      "floats:90", "floats:91", "floats:92", "floats:93", "floats:96", "floats:97", "floats:100", "floats:101", "floats:102", "floats:105", "floats:106", "floats:107", "floats:110", "floats:111", "floats:112", "floats:139", "floats:140", "floats:141", "floats:142", "floats:143", "floats:144", "floats:145", "floats:147", "floats:148", "floats:153", "floats:154", "floats:155", "floats:158", "floats:166", "floats:167", "floats:168", "floats:169", "floats:171", "floats:172",
       "strings:11"
     ],
     "compiled_but_not_run": []
@@ -789,7 +760,7 @@
     "id": 30,
     "notes": "host clang++ 18 (ubuntu-24.04), specifiers path, ASan+UBSan, -O2, no fast-math",
     "ci": "github:ubuntu-24.04",
-    "previous_main_commit": "e4be59c18a34f56b8f92645171f4f4f6fa4a67be",
+    "previous_main_commit": "4f07ddd7acad97714c904332cf1150cca945cde0",
     "device": "host",
     "failed_to_compile": [
       "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18", "alternate:19",
@@ -808,9 +779,6 @@
       "to_underlying:1", "to_underlying:2"
     ],
     "failed_to_run": [
-      "fast_math:8", "fast_math:9", "fast_math:10", "fast_math:11",
-      "float_sweep:1", "float_sweep:14", "float_sweep:15", "float_sweep:17", "float_sweep:18", "float_sweep:22",
-      "floats:90", "floats:91", "floats:92", "floats:93", "floats:96", "floats:97", "floats:100", "floats:101", "floats:102", "floats:105", "floats:106", "floats:107", "floats:110", "floats:111", "floats:112", "floats:139", "floats:140", "floats:141", "floats:142", "floats:143", "floats:144", "floats:145", "floats:147", "floats:148", "floats:153", "floats:154", "floats:155", "floats:158", "floats:166", "floats:167", "floats:168", "floats:169", "floats:171", "floats:172",
       "strings:11"
     ],
     "compiled_but_not_run": []
@@ -833,7 +801,7 @@
     "id": 32,
     "notes": "macOS Apple clang (libc++), specifiers path, -O2, no fast-math",
     "ci": "github:macos-latest",
-    "previous_main_commit": "e4be59c18a34f56b8f92645171f4f4f6fa4a67be",
+    "previous_main_commit": "4f07ddd7acad97714c904332cf1150cca945cde0",
     "device": "host",
     "failed_to_compile": [
       "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18", "alternate:19",
@@ -852,9 +820,8 @@
       "to_underlying:1", "to_underlying:2"
     ],
     "failed_to_run": [
-      "fast_math:8", "fast_math:9", "fast_math:10", "fast_math:11", "fast_math:18", "fast_math:30",
-      "float_sweep:1", "float_sweep:14", "float_sweep:15", "float_sweep:17", "float_sweep:18", "float_sweep:22",
-      "floats:90", "floats:91", "floats:92", "floats:93", "floats:96", "floats:97", "floats:100", "floats:101", "floats:102", "floats:105", "floats:106", "floats:107", "floats:110", "floats:111", "floats:112", "floats:139", "floats:140", "floats:141", "floats:142", "floats:143", "floats:144", "floats:145", "floats:147", "floats:148", "floats:153", "floats:154", "floats:155", "floats:158", "floats:166", "floats:167", "floats:168", "floats:169", "floats:171", "floats:172", "floats:177",
+      "fast_math:18", "fast_math:30",
+      "floats:177",
       "strings:11"
     ],
     "compiled_but_not_run": []
@@ -1382,9 +1349,6 @@
       "to_underlying:1", "to_underlying:2"
     ],
     "failed_to_run": [
-      "fast_math:8", "fast_math:9", "fast_math:10", "fast_math:11",
-      "float_sweep:1", "float_sweep:14", "float_sweep:15", "float_sweep:17", "float_sweep:18", "float_sweep:22",
-      "floats:90", "floats:91", "floats:92", "floats:93", "floats:96", "floats:97", "floats:100", "floats:101", "floats:102", "floats:105", "floats:106", "floats:107", "floats:110", "floats:111", "floats:112", "floats:139", "floats:140", "floats:141", "floats:142", "floats:143", "floats:144", "floats:145", "floats:147", "floats:148", "floats:153", "floats:154", "floats:155", "floats:158", "floats:166", "floats:167", "floats:168", "floats:169", "floats:171", "floats:172",
       "strings:11"
     ],
     "compiled_but_not_run": []
@@ -1426,9 +1390,6 @@
       "to_underlying:1", "to_underlying:2"
     ],
     "failed_to_run": [
-      "fast_math:8", "fast_math:9", "fast_math:10", "fast_math:11",
-      "float_sweep:1", "float_sweep:14", "float_sweep:15", "float_sweep:17", "float_sweep:18", "float_sweep:22",
-      "floats:90", "floats:91", "floats:92", "floats:93", "floats:96", "floats:97", "floats:100", "floats:101", "floats:102", "floats:105", "floats:106", "floats:107", "floats:110", "floats:111", "floats:112", "floats:139", "floats:140", "floats:141", "floats:142", "floats:143", "floats:144", "floats:145", "floats:147", "floats:148", "floats:153", "floats:154", "floats:155", "floats:158", "floats:166", "floats:167", "floats:168", "floats:169", "floats:171", "floats:172",
       "strings:11"
     ],
     "compiled_but_not_run": []
@@ -1472,9 +1433,6 @@
       "bools:1",
       "buffer_cap:1",
       "extra:readme1_sycl",
-      "fast_math:8", "fast_math:9", "fast_math:10", "fast_math:11",
-      "float_sweep:1", "float_sweep:14", "float_sweep:15", "float_sweep:17", "float_sweep:18", "float_sweep:22",
-      "floats:90", "floats:91", "floats:92", "floats:93", "floats:96", "floats:97", "floats:100", "floats:101", "floats:102", "floats:105", "floats:106", "floats:107", "floats:110", "floats:111", "floats:112", "floats:139", "floats:140", "floats:141", "floats:142", "floats:143", "floats:144", "floats:145", "floats:147", "floats:148", "floats:153", "floats:154", "floats:155", "floats:158", "floats:166", "floats:167", "floats:168", "floats:169", "floats:171", "floats:172",
       "null_string:1",
       "nvptx_o2_ice:1",
       "strings:1"
@@ -1511,9 +1469,6 @@
       "alternate_unsigned:5",
       "buffer_cap:1",
       "extra:readme1_sycl",
-      "fast_math:8", "fast_math:9", "fast_math:10", "fast_math:11",
-      "float_sweep:1", "float_sweep:14", "float_sweep:15", "float_sweep:17", "float_sweep:18", "float_sweep:22",
-      "floats:90", "floats:91", "floats:92", "floats:93", "floats:96", "floats:97", "floats:100", "floats:101", "floats:102", "floats:105", "floats:106", "floats:107", "floats:110", "floats:111", "floats:112", "floats:139", "floats:140", "floats:141", "floats:142", "floats:143", "floats:144", "floats:145", "floats:147", "floats:148", "floats:153", "floats:154", "floats:155", "floats:158", "floats:166", "floats:167", "floats:168", "floats:169", "floats:171", "floats:172",
       "nvptx_o2_ice:1",
       "strings:1"
     ],
@@ -1546,9 +1501,6 @@
       "to_underlying:1", "to_underlying:2"
     ],
     "failed_to_run": [
-      "fast_math:8", "fast_math:9", "fast_math:10", "fast_math:11",
-      "float_sweep:1", "float_sweep:14", "float_sweep:15", "float_sweep:17", "float_sweep:18", "float_sweep:22",
-      "floats:90", "floats:91", "floats:92", "floats:93", "floats:96", "floats:97", "floats:100", "floats:101", "floats:102", "floats:105", "floats:106", "floats:107", "floats:110", "floats:111", "floats:112", "floats:139", "floats:140", "floats:141", "floats:142", "floats:143", "floats:144", "floats:145", "floats:147", "floats:148", "floats:153", "floats:154", "floats:155", "floats:158", "floats:166", "floats:167", "floats:168", "floats:169", "floats:171", "floats:172",
       "strings:11"
     ],
     "compiled_but_not_run": []
@@ -1590,9 +1542,6 @@
       "to_underlying:1", "to_underlying:2"
     ],
     "failed_to_run": [
-      "fast_math:8", "fast_math:9", "fast_math:10", "fast_math:11",
-      "float_sweep:1", "float_sweep:14", "float_sweep:15", "float_sweep:17", "float_sweep:18", "float_sweep:22",
-      "floats:90", "floats:91", "floats:92", "floats:93", "floats:96", "floats:97", "floats:100", "floats:101", "floats:102", "floats:105", "floats:106", "floats:107", "floats:110", "floats:111", "floats:112", "floats:139", "floats:140", "floats:141", "floats:142", "floats:143", "floats:144", "floats:145", "floats:147", "floats:148", "floats:153", "floats:154", "floats:155", "floats:158", "floats:166", "floats:167", "floats:168", "floats:169", "floats:171", "floats:172",
       "strings:11"
     ],
     "compiled_but_not_run": []
@@ -1687,6 +1636,7 @@
       "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32", "fill:33", "fill:34",
       "float_fixed_extreme:1", "float_fixed_extreme:2", "float_fixed_extreme:3",
       "float_precision:1", "float_precision:2", "float_precision:3", "float_precision:4", "float_precision:5",
+      "float_shortest:1", "float_shortest:2", "float_shortest:3", "float_shortest:4", "float_shortest:5", "float_shortest:6", "float_shortest:7", "float_shortest:8", "float_shortest:9", "float_shortest:10", "float_shortest:11", "float_shortest:12", "float_shortest:13", "float_shortest:14", "float_shortest:15", "float_shortest:16", "float_shortest:17", "float_shortest:18", "float_shortest:19", "float_shortest:20", "float_shortest:21", "float_shortest:22", "float_shortest:23",
       "float_sweep:1", "float_sweep:2", "float_sweep:3", "float_sweep:4", "float_sweep:5", "float_sweep:6", "float_sweep:7", "float_sweep:8", "float_sweep:9", "float_sweep:10", "float_sweep:11", "float_sweep:12", "float_sweep:13", "float_sweep:14", "float_sweep:15", "float_sweep:16", "float_sweep:17", "float_sweep:18", "float_sweep:19", "float_sweep:20", "float_sweep:21", "float_sweep:22",
       "float_tiny:1", "float_tiny:2", "float_tiny:3", "float_tiny:4", "float_tiny:5", "float_tiny:6",
       "float_zero:1", "float_zero:2", "float_zero:3", "float_zero:4", "float_zero:5", "float_zero:6", "float_zero:7", "float_zero:8", "float_zero:9", "float_zero:10", "float_zero:11", "float_zero:12",
@@ -1817,9 +1767,6 @@
       "bools:1",
       "buffer_cap:1",
       "extra:readme1_sycl",
-      "fast_math:8", "fast_math:9", "fast_math:10", "fast_math:11",
-      "float_sweep:1", "float_sweep:14", "float_sweep:15", "float_sweep:17", "float_sweep:18", "float_sweep:22",
-      "floats:90", "floats:91", "floats:92", "floats:93", "floats:96", "floats:97", "floats:100", "floats:101", "floats:102", "floats:105", "floats:106", "floats:107", "floats:110", "floats:111", "floats:112", "floats:139", "floats:140", "floats:141", "floats:142", "floats:143", "floats:144", "floats:145", "floats:147", "floats:148", "floats:153", "floats:154", "floats:155", "floats:158", "floats:166", "floats:167", "floats:168", "floats:169", "floats:171", "floats:172",
       "null_string:1",
       "nvptx_o2_ice:1",
       "strings:1"
@@ -1857,9 +1804,6 @@
       "alternate_unsigned:5",
       "buffer_cap:1",
       "extra:readme1_sycl",
-      "fast_math:8", "fast_math:9", "fast_math:10", "fast_math:11",
-      "float_sweep:1", "float_sweep:14", "float_sweep:15", "float_sweep:17", "float_sweep:18", "float_sweep:22",
-      "floats:90", "floats:91", "floats:92", "floats:93", "floats:96", "floats:97", "floats:100", "floats:101", "floats:102", "floats:105", "floats:106", "floats:107", "floats:110", "floats:111", "floats:112", "floats:139", "floats:140", "floats:141", "floats:142", "floats:143", "floats:144", "floats:145", "floats:147", "floats:148", "floats:153", "floats:154", "floats:155", "floats:158", "floats:166", "floats:167", "floats:168", "floats:169", "floats:171", "floats:172",
       "nvptx_o2_ice:1",
       "strings:1"
     ],
