@@ -602,29 +602,45 @@ template <typename T> FMT_HD inline auto format_shortest(char *buf, T value) -> 
   // too, so {} printed 5e-324 as "0" (#33).
   auto dec = to_decimal(value);
   auto significand = static_cast<uint64_t>(dec.significand);
-  int n = count_digits(significand);
-  int exponent = dec.exponent + n - 1;
-  bool fixed = exponent >= -4 && exponent < exp_upper<T>();
-  int point = fixed ? exponent + 1 : 1; // digits before the decimal point
+  int sig_size = count_digits(significand);
+  int exponent = dec.exponent + sig_size - 1;
 
   char *p = buf;
-  if (point <= 0) { // 0.000ddd
-    *p++ = '0';
-    *p++ = '.';
-    for (int i = point; i < 0; i++)
+
+  if (exponent >= -4 && exponent < exp_upper<T>()) {
+    if (exponent >= 0) {
+      int int_digits = exponent + 1;
+      if (int_digits >= sig_size) {
+        write_digits(p, significand, sig_size);
+        p += sig_size;
+        for (int i = 0; i < int_digits - sig_size; i++)
+          *p++ = '0';
+      } else {
+        write_digits(p, significand, sig_size);
+        for (int i = sig_size - 1; i >= int_digits; i--)
+          p[i + 1] = p[i];
+        p[int_digits] = '.';
+        p += sig_size + 1;
+      }
+    } else {
       *p++ = '0';
-  }
-  write_digits(p, significand, n);
-  if (point > 0 && point < n) { // dd.ddd
-    for (int i = n; i > point; i--)
-      p[i] = p[i - 1];
-    p[point] = '.';
-    p++;
-  }
-  p += n;
-  for (int i = n; i < point; i++) // ddd000
-    *p++ = '0';
-  if (!fixed) {
+      *p++ = '.';
+      int leading_zeros = -(exponent + 1);
+      for (int i = 0; i < leading_zeros; i++)
+        *p++ = '0';
+      write_digits(p, significand, sig_size);
+      p += sig_size;
+    }
+  } else {
+    write_digits(p, significand, sig_size);
+    if (sig_size > 1) {
+      for (int i = sig_size; i >= 2; i--)
+        p[i] = p[i - 1];
+      p[1] = '.';
+      p += sig_size + 1;
+    } else {
+      p += 1;
+    }
     *p++ = 'e';
     int abs_exp = exponent < 0 ? -exponent : exponent;
     *p++ = exponent < 0 ? '-' : '+';
@@ -1572,20 +1588,17 @@ FMT_HD inline void apply_padding_data(fmt_buf &out, const char *data, int len, i
 }
 
 // Pad/sign/zfill content already at out.data[content_start..out.len) in place.
-// Final layout: [lpad fill][sign][prefix][zfill '0'][content][rpad fill];
-// with zero_pad, '0's take the place of all the fill.
+// Final layout: [lpad fill][sign][prefix][zfill '0'][content][rpad fill].
 // Avoids a stack temporary by shifting the already-written content right by
 // `prepend` bytes, then filling the gap. Per-write `p < end` checks let the
 // loops keep running past the buffer cap (matching push_n's silent-truncate).
 FMT_HD inline void pad_in_place(fmt_buf &out, int content_start,
-                         char sign_ch, const char *prefix, int prefix_n, bool zero_pad,
+                         char sign_ch, const char *prefix, int prefix_n, int zfill,
                          const fill_char &fill, char align, int width) {
   int content_len = out.len - content_start;
   int sign_n = sign_ch ? 1 : 0;
-  int total = sign_n + prefix_n + content_len;
+  int total = sign_n + prefix_n + zfill + content_len;
   int pad = width > total ? width - total : 0;
-  int zfill = zero_pad ? pad : 0;
-  pad -= zfill;
   int lpad = (align == '>') ? pad : (align == '^') ? pad / 2 : 0;
   int rpad = pad - lpad;
   int prepend = lpad * fill.size + sign_n + prefix_n + zfill;
@@ -1902,9 +1915,6 @@ FMT_HD inline void hex_float_to_buf_rt(fmt_buf &content, double val, int prec, b
   write_uint_raw<10>(content, static_cast<unsigned>(exponent));
 }
 
-// The sign to print: '-' for a negative value, else '+' or ' ' if the spec asks.
-FMT_HD inline char sign_char(bool neg, char sign) { return neg ? '-' : sign != '-' ? sign : '\0'; }
-
 // write_int with runtime spec and etype — writes directly to out (no stack temp).
 // Digits are written into out at content_start; pad_in_place then shifts them
 // right to make room for sign/prefix/zfill/lpad. Saves the 68 B `dgt[68]`.
@@ -1914,31 +1924,46 @@ FMT_HD inline void write_int_rt(fmt_buf &out, T arg, const format_spec &spec, ch
   using Uns = std::conditional_t<(sizeof(U) <= 4), unsigned, unsigned long long>;
 
   bool neg = false;
-  Uns uval = static_cast<Uns>(arg);
-  if constexpr (std::signed_integral<U>) {
-    if (arg < 0) { neg = true; uval = Uns(0) - uval; }
+  Uns uval;
+  if constexpr (std::same_as<U, bool>) {
+    uval = static_cast<Uns>(arg);
+  } else if constexpr (std::signed_integral<U>) {
+    if (arg < 0) { neg = true; uval = Uns(0) - static_cast<Uns>(arg); }
+    else uval = static_cast<Uns>(arg);
+  } else {
+    uval = static_cast<Uns>(arg);
   }
-  char sc = sign_char(neg, spec.sign);
+
+  char sc = neg ? '-' : (spec.sign == '+') ? '+' : (spec.sign == ' ') ? ' ' : '\0';
 
   int base = (etype == 'b' || etype == 'B') ? 2 : (etype == 'o') ? 8
              : (etype == 'x' || etype == 'X') ? 16 : 10;
   bool upper = (etype == 'X' || etype == 'B');
-  // '#': "0b", "0x" (the type letter, in its case), or '0' before octal != 0.
-  const char pfx[2] = {'0', etype};
-  int pfx_n = !spec.alt || base == 10 ? 0 : base == 8 ? (uval != 0) : 2;
+
+  char pfx[3] = {};
+  int pfx_n = 0;
+  if (spec.alt) {
+    if (base == 2)       { pfx[0] = '0'; pfx[1] = upper ? 'B' : 'b'; pfx_n = 2; }
+    else if (base == 16) { pfx[0] = '0'; pfx[1] = upper ? 'X' : 'x'; pfx_n = 2; }
+    else if (base == 8 && uval != 0) { pfx[0] = '0'; pfx_n = 1; }
+  }
 
   int content_start = out.len;
   switch (base) {
-    case 2:  write_uint_raw<2>(out, uval); break;
-    case 8:  write_uint_raw<8>(out, uval); break;
+    case 2:  write_uint_raw<2, false>(out, uval); break;
+    case 8:  write_uint_raw<8, false>(out, uval); break;
     case 16: if (upper) write_uint_raw<16, true>(out, uval);
-             else       write_uint_raw<16>(out, uval);
+             else       write_uint_raw<16, false>(out, uval);
              break;
-    default: write_uint_raw<10>(out, uval); break;
+    default: write_uint_raw<10, false>(out, uval); break;
   }
 
-  // '0' is ignored whenever an alignment is given.
-  pad_in_place(out, content_start, sc, pfx, pfx_n, spec.zero_pad && !spec.align,
+  int dlen = out.len - content_start;
+  int content_w = (sc ? 1 : 0) + pfx_n + dlen;
+  bool zpad = spec.zero_pad && !spec.align;
+  int zfill = (zpad && width > content_w) ? width - content_w : 0;
+
+  pad_in_place(out, content_start, sc, pfx, pfx_n, zfill,
                spec.fill, spec.align_or(), width);
 }
 
@@ -1958,7 +1983,7 @@ FMT_HD inline void write_float_rt(fmt_buf &out, T arg, const format_spec &spec, 
   bool neg = (bits & sign_bit) != 0;
   bool finite = (bits & exp_mask) != exp_mask;
   T val = __builtin_bit_cast(T, static_cast<bits_t>(bits & ~sign_bit));
-  char sign_ch = sign_char(neg, spec.sign);
+  char sign_ch = neg ? '-' : (spec.sign == '+') ? '+' : (spec.sign == ' ') ? ' ' : '\0';
 
   const char *prefix = nullptr;
   int prefix_n = 0;
@@ -1994,8 +2019,13 @@ FMT_HD inline void write_float_rt(fmt_buf &out, T arg, const format_spec &spec, 
     else fmt_g(out, x, dv, prec, upper, spec.alt); // g, G, or none + precision
   }
 
+  int dlen = out.len - content_start;
+  int content_w = (sign_ch ? 1 : 0) + prefix_n + dlen;
   // '0' is ignored for inf/nan (and whenever an alignment is given).
-  pad_in_place(out, content_start, sign_ch, prefix, prefix_n, spec.zero_pad && !spec.align && finite,
+  bool zpad = spec.zero_pad && !spec.align && finite;
+  int zfill = (zpad && dyn_w > content_w) ? dyn_w - content_w : 0;
+
+  pad_in_place(out, content_start, sign_ch, prefix, prefix_n, zfill,
                spec.fill, spec.align_or(), dyn_w);
 }
 
@@ -2058,7 +2088,7 @@ FMT_HD inline void write_arg_rt(fmt_buf &out, T arg, const format_spec &spec, co
   if constexpr (std::is_pointer_v<U>) {
     int content_start = out.len;
     write_uint_raw<16>(out, reinterpret_cast<std::uintptr_t>(arg));
-    pad_in_place(out, content_start, '\0', "0x", 2, false,
+    pad_in_place(out, content_start, '\0', "0x", 2, 0,
                  spec.fill, spec.align_or('>'), dyn_w);
   } else if constexpr (std::floating_point<U>) {
     write_float_rt(out, arg, spec, effective_type<U>(spec.type), dyn_w, dyn_p);
@@ -2109,11 +2139,12 @@ FMT_HD inline void write_literal_segment(fmt_buf &out, const char *str, int from
   }
 }
 
-// The format loop, for print's string and for those of custom formatters.
-// Specs = false (a formatter string without specs) keeps the spec parser
-// and dynamic width/precision out of that loop's code.
-template <bool Specs, typename... Args>
-FMT_HD inline void format_rt(fmt_buf &out, const char *fmt, int fmt_len, Args &&...args);
+// Forward decl: the literal-walking format loop is needed by dispatch_arg
+// (for formatter inner sub-strings) but its definition wants dispatch_arg.
+template <sycl_formattable... Args>
+FMT_HD inline void format_lit_rt(fmt_buf &out, const char *fmt, int fmt_len, Args... args);
+template <sycl_formattable... Args>
+FMT_HD inline void format_lit_specs_rt(fmt_buf &out, const char *fmt, int fmt_len, Args... args);
 
 consteval bool has_inner_specs(const char *fmt, int fmt_len) {
   int pos = 0;
@@ -2125,7 +2156,7 @@ consteval bool has_inner_specs(const char *fmt, int fmt_len) {
 }
 
 // Per-arg dispatch. Primitives use the spec-aware writers; formatter args
-// recurse into format_rt on the formatter's inner format string + values.
+// recurse into format_lit_rt on the formatter's inner format string + values.
 // if constexpr: each arg instantiates only its branch (formatter<T> is
 // undefined for a primitive T).
 template <typename... Args>
@@ -2141,39 +2172,78 @@ FMT_HD inline void dispatch_arg(fmt_buf &out, int idx, bool has_spec,
         // has_formatter<T>: a spec on a custom arg is rejected at compile
         // time (spec_compatible_with_arg); walk the formatter's own string.
         auto inner = ::ffmt::formatter<std::decay_t<T>>::format(arg);
-        using I = decltype(inner);
-        constexpr auto inner_fmt = I::format_string;
+        constexpr auto inner_fmt = decltype(inner)::format_string;
         std::apply(
             [&](auto... vs) {
-              constexpr int n = static_cast<int>(flen(I::format_string));
-              constexpr bool specs = has_inner_specs(I::format_string.data, n);
-              if constexpr (specs)
-                validate_format<std::decay_t<decltype(vs)>...>(I::format_string.data, n);
-              format_rt<specs>(out, inner_fmt.data, static_cast<int>(flen(inner_fmt)), vs...);
+              if constexpr (has_inner_specs(decltype(inner)::format_string.data,
+                                            static_cast<int>(flen(decltype(inner)::format_string)))) {
+                validate_format<std::decay_t<decltype(vs)>...>(
+                    decltype(inner)::format_string.data,
+                    static_cast<int>(flen(decltype(inner)::format_string)));
+                format_lit_specs_rt(out, inner_fmt.data, static_cast<int>(flen(inner_fmt)), vs...);
+              } else {
+                format_lit_rt(out, inner_fmt.data, static_cast<int>(flen(inner_fmt)), vs...);
+              }
             },
             inner.values);
       }
     }, args...);
 }
 
-// Parses the (compile-time validated) format string at run time and
-// dispatches each placeholder to dispatch_arg.
-template <bool Specs, typename... Args>
-FMT_HD inline void format_rt(fmt_buf &out, const char *fmt, int fmt_len, Args &&...args) {
+// Top-level walker: parses the (compile-time validated) format string at
+// run time and dispatches each placeholder to dispatch_arg.
+template <sycl_formattable... Args, typename... A2>
+FMT_HD inline void format_rt(fmt_buf &out, const print_string<Args...> &ps, A2&&... args) {
   int pos = 0;
   int auto_idx = 0;
-  while (auto ph = find_placeholder(fmt, fmt_len, pos)) {
+  while (auto ph = find_placeholder(ps.str, ps.len, pos)) {
+    const placeholder_info &info = ph;
+    write_literal_segment(out, ps.str, pos, static_cast<int>(info.open));
+    int idx = info.index >= 0 ? info.index : auto_idx;
+    format_spec spec = parse_spec(ps.str, static_cast<int>(info.spec_beg),
+                                  static_cast<int>(info.close),
+                                  info.index < 0 ? auto_idx + 1 : -1);
+    if (info.index < 0) auto_idx += 1 + spec.dyn_count;
+    dyn_args dyn = resolve_dyn_args(spec, args...);
+    dispatch_arg(out, idx, info.has_spec && info.close > info.spec_beg, spec, dyn, args...);
+    pos = static_cast<int>(info.close) + 1;
+  }
+  write_literal_segment(out, ps.str, pos, ps.len);
+}
+
+// No-spec inner walker: keep its code generation independent of spec support.
+template <sycl_formattable... Args>
+FMT_HD inline void format_lit_rt(fmt_buf &out, const char *fmt, int fmt_len, Args... args) {
+  int pos = 0;
+  int auto_idx = 0;
+  format_spec empty{};
+  while (true) {
+    auto ph = find_placeholder(fmt, fmt_len, pos);
+    if (!ph) break;
     write_literal_segment(out, fmt, pos, static_cast<int>(ph.open));
-    int idx = ph.index >= 0 ? ph.index : auto_idx;
-    format_spec spec{};
+    int idx = (ph.index >= 0) ? ph.index : auto_idx++;
     dyn_args dyn{0, -1};
-    if constexpr (Specs) {
-      spec = parse_spec(fmt, static_cast<int>(ph.spec_beg), static_cast<int>(ph.close),
-                        ph.index < 0 ? auto_idx + 1 : -1);
-      dyn = resolve_dyn_args(spec, args...);
-    }
+    dispatch_arg(out, idx, /*has_spec*/ false, empty, dyn, args...);
+    pos = static_cast<int>(ph.close) + 1;
+  }
+  write_literal_segment(out, fmt, pos, fmt_len);
+}
+
+template <sycl_formattable... Args>
+FMT_HD inline void format_lit_specs_rt(fmt_buf &out, const char *fmt, int fmt_len, Args... args) {
+  int pos = 0;
+  int auto_idx = 0;
+  while (true) {
+    auto ph = find_placeholder(fmt, fmt_len, pos);
+    if (!ph) break;
+    write_literal_segment(out, fmt, pos, static_cast<int>(ph.open));
+    int idx = (ph.index >= 0) ? ph.index : auto_idx;
+    format_spec spec = parse_spec(fmt, static_cast<int>(ph.spec_beg),
+                                  static_cast<int>(ph.close),
+                                  ph.index < 0 ? auto_idx + 1 : -1);
     if (ph.index < 0) auto_idx += 1 + spec.dyn_count;
-    dispatch_arg(out, idx, Specs && ph.has_spec && ph.close > ph.spec_beg, spec, dyn, args...);
+    dyn_args dyn = resolve_dyn_args(spec, args...);
+    dispatch_arg(out, idx, ph.has_spec && ph.close > ph.spec_beg, spec, dyn, args...);
     pos = static_cast<int>(ph.close) + 1;
   }
   write_literal_segment(out, fmt, pos, fmt_len);
@@ -2371,14 +2441,14 @@ inline void println(Args... args) {
 template <sycl_formattable... Args>
 FMT_HD inline void print(const detail::print_string<std::type_identity_t<Args>...> &ps, Args... args) {
   detail::fmt_buf out;
-  detail::buffer_path::format_rt<true>(out, ps.str, ps.len, args...);
+  detail::buffer_path::format_rt(out, ps, args...);
   detail::buffer_path::flush_buf(out, ps.needs_pct_escape);
 }
 
 template <sycl_formattable... Args>
 FMT_HD inline void println(const detail::print_string<std::type_identity_t<Args>...> &ps, Args... args) {
   detail::fmt_buf out;
-  detail::buffer_path::format_rt<true>(out, ps.str, ps.len, args...);
+  detail::buffer_path::format_rt(out, ps, args...);
   // Not push(): a truncated line must still end in '\n', or the next print
   // gets glued onto it. data[] has 32 bytes past cap for this (fmt_buf).
   out.data[out.len++] = '\n';
