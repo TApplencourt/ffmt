@@ -205,7 +205,6 @@
   #endif
 #endif
 
-#include <algorithm> // std::copy_n
 #include <array>
 #include <concepts>
 #include <cstddef>
@@ -716,20 +715,17 @@ template <size_t N> struct fixed_string {
   char data[N]{};
 
   constexpr fixed_string() = default;
-  constexpr fixed_string(const char (&s)[N]) { std::copy_n(s, N, data); }
+  constexpr fixed_string(const char (&s)[N]) {
+    for (size_t i = 0; i < N; i++) data[i] = s[i];
+  }
 
   constexpr char operator[](size_t i) const { return data[i]; }
 };
 
 template <size_t N> fixed_string(const char (&)[N]) -> fixed_string<N>;
 
-// Length of a fixed_string (excluding null terminator)
-template <size_t N> consteval size_t flen(const fixed_string<N> &) {
-  static_assert(
-      N >= 1,
-      "Implementation Error: fixed_string must include null terminator. Something did go wrong");
-  return N - 1;
-}
+// Length without the terminator.
+template <size_t N> consteval size_t flen(const fixed_string<N> &) { return N - 1; }
 
 // ============================================================
 // placeholder_info — describes the first placeholder found
@@ -762,39 +758,23 @@ struct found_placeholder {
 // format string "%" → "%%". out == nullptr only measures it.
 template <fixed_string Fmt, size_t Begin, size_t End, bool EscapePercent = true>
 consteval size_t walk_literal(char *out, size_t pos = 0) {
-  size_t i = Begin;
-  while (i < End) {
-    if (i + 1 < End && Fmt[i] == '{' && Fmt[i + 1] == '{') {
-      if (out)
-        out[pos] = '{';
-      pos++;
-      i += 2;
-    } else if (i + 1 < End && Fmt[i] == '}' && Fmt[i + 1] == '}') {
-      if (out)
-        out[pos] = '}';
-      pos++;
-      i += 2;
-    } else if (EscapePercent && Fmt[i] == '%') {
-      if (out) {
-        out[pos] = '%';
-        out[pos + 1] = '%';
-      }
-      pos += 2;
-      i++;
-    } else {
-      if (out)
-        out[pos] = Fmt[i];
-      pos++;
-      i++;
-    }
+  auto put = [&](char c) { if (out) out[pos] = c; pos++; };
+  for (size_t i = Begin; i < End; i++) {
+    char c = Fmt[i];
+    if ((c == '{' || c == '}') && i + 1 < End && Fmt[i + 1] == c) i++;
+    else if (EscapePercent && c == '%') put('%');
+    put(c);
   }
   return pos;
 }
 
-// Types supported by ffmt::print
+// Types ffmt prints itself (bool and char are integral).
 template <typename T>
-concept sycl_printable = std::same_as<T, bool> || std::same_as<T, char> || std::integral<T> ||
-                         std::floating_point<T> || std::is_pointer_v<T>;
+concept sycl_printable = std::is_arithmetic_v<T> || std::is_pointer_v<T>;
+
+// const char*, char*, ... (printed as a string, unless {:p}).
+template <typename T>
+concept c_string = std::is_pointer_v<T> && std::same_as<std::remove_cv_t<std::remove_pointer_t<T>>, char>;
 
 } // namespace detail
 
@@ -907,11 +887,6 @@ FMT_HD constexpr int utf8_decode(const char *s, uint32_t &cp) {
   return n;
 }
 
-constexpr bool is_float_format(char c) {
-  return c == 'f' || c == 'F' || c == 'e' || c == 'E' || c == 'g' || c == 'G' || c == 'a' ||
-         c == 'A';
-}
-
 // Consteval-only abort. Calling a non-constexpr function inside a consteval
 // context makes the evaluation fail with a diagnostic citing the function
 // name — which we use as the error message. Equivalent in info content to
@@ -981,43 +956,21 @@ constexpr int parse_dynamic_arg(const char *data, size_t len, size_t &i, int &au
 
 // Find the first {} or {:spec} or {N} or {N:spec} placeholder in s[from..len).
 constexpr found_placeholder find_placeholder(const char *s, int len, int from) {
-  int i = from;
-  while (i < len) {
-    if (s[i] == '{') {
-      if (i + 1 < len && s[i + 1] == '{') { i += 2; continue; }
-      int j = i + 1;
-      int index = -1;
-      if (j < len && s[j] >= '0' && s[j] <= '9') {
-        index = 0;
-        while (j < len && s[j] >= '0' && s[j] <= '9') {
-          index = index * 10 + (s[j] - '0');
-          j++;
-        }
-      }
-      bool has_spec = false;
-      int spec_beg = j;
-      if (j < len && s[j] == ':') {
-        has_spec = true;
-        spec_beg = j + 1;
-        j++;
-        int depth = 0;
-        while (j < len) {
-          if (s[j] == '{') depth++;
-          else if (s[j] == '}') { if (depth == 0) break; depth--; }
-          j++;
-        }
-      }
-      int close = j;
-      if (!has_spec) spec_beg = close;
-      return {placeholder_info{static_cast<size_t>(i), static_cast<size_t>(close),
-                               static_cast<size_t>(spec_beg), has_spec, index},
-              true};
-    } else if (s[i] == '}') {
-      if (i + 1 < len && s[i + 1] == '}') { i += 2; continue; }
-      i++;
-    } else {
-      i++;
-    }
+  for (int i = from; i < len; i++) {
+    if (s[i] != '{') continue; // a '}' is never a placeholder, "}}" included
+    if (i + 1 < len && s[i + 1] == '{') { i++; continue; }
+    int j = i + 1;
+    int index = -1;
+    for (; j < len && s[j] >= '0' && s[j] <= '9'; j++)
+      index = (index < 0 ? 0 : index * 10) + (s[j] - '0');
+    bool has_spec = j < len && s[j] == ':';
+    int spec_beg = has_spec ? ++j : j;
+    if (has_spec) // up to the '}' that closes it, past dynamic {}/{N}
+      for (int depth = 0; j < len && !(s[j] == '}' && depth == 0); j++)
+        depth += s[j] == '{' ? 1 : s[j] == '}' ? -1 : 0;
+    return {placeholder_info{static_cast<size_t>(i), static_cast<size_t>(j),
+                             static_cast<size_t>(spec_beg), has_spec, index},
+            true};
   }
   return {};
 }
@@ -1080,32 +1033,25 @@ constexpr format_spec parse_spec(const char *data, int begin, int end,
 // form itself when there is neither a type nor a precision).
 template <typename U> constexpr char effective_type(char spec_type) {
   if (spec_type != '\0') return spec_type;
-  if constexpr (std::same_as<U, bool>) return 's';
+  if constexpr (std::same_as<U, bool> || c_string<U>) return 's';
   else if constexpr (std::same_as<U, char>) return 'c';
   else if constexpr (std::floating_point<U>) return 'g';
   else if constexpr (std::signed_integral<U>) return 'd';
   else if constexpr (std::unsigned_integral<U>) return 'u';
-  else if constexpr (std::is_pointer_v<U>) {
-    using P = std::remove_cv_t<std::remove_pointer_t<U>>;
-    if constexpr (std::same_as<P, char>) return 's';
-    else return 'p';
-  }
+  else return 'p';
 }
 
-template <typename T>
-consteval bool type_can_produce_pct() {
+// Can the output hold a '%'? (A custom formatter's string may.)
+template <typename T> consteval bool type_can_produce_pct() {
   using U = std::decay_t<T>;
-  if constexpr (std::same_as<U, char>) return true;
-  else if constexpr (std::is_pointer_v<U>)
-    return std::same_as<std::remove_cv_t<std::remove_pointer_t<U>>, char>;
-  else if constexpr (sycl_printable<U>) return false;
-  else return true; // formatter args — be conservative; sub-string may contain '%'
+  return std::same_as<U, char> || c_string<U> || !sycl_printable<U>;
 }
 
-// ============================================================
-// Shared consteval validation (both paths)
-// ============================================================
-
+constexpr bool one_of(char c, const char *set) {
+  for (; *set; set++)
+    if (*set == c) return true;
+  return false;
+}
 
 // Spec/argument compatibility, following {fmt}'s compile-time checks.
 // Presentation types:
@@ -1117,34 +1063,21 @@ consteval bool type_can_produce_pct() {
 template <typename T>
 consteval bool spec_compatible_with_arg(const format_spec &spec) {
   using U = std::decay_t<T>;
-  constexpr bool is_str = std::is_pointer_v<U> &&
-                          std::same_as<std::remove_cv_t<std::remove_pointer_t<U>>, char>;
   constexpr bool is_char = std::same_as<U, char>;
   char t = spec.type;
   bool numeric = std::is_arithmetic_v<U> && !(is_char && (t == '\0' || t == 'c'));
   if (spec.sign && !(std::floating_point<U> || (std::signed_integral<U> && !is_char)))
     return false;
   if ((spec.alt || spec.zero_pad) && !numeric) return false;
-  if ((spec.precision >= 0 || spec.prec_arg >= 0) && !(std::floating_point<U> || is_str))
+  if ((spec.precision >= 0 || spec.prec_arg >= 0) && !(std::floating_point<U> || c_string<U>))
     return false;
   if constexpr (!sycl_printable<U>) // custom formatter: only "{}" / "{:}"
-    return !spec.align && !spec.sign && !spec.alt && !spec.zero_pad &&
-           !spec.width && spec.precision < 0 && spec.width_arg < 0 && spec.prec_arg < 0 && !t;
-  if (t == '\0') return true;
-  if constexpr (is_str) {
-    return t == 's' || t == 'p';
-  } else if constexpr (std::is_pointer_v<U>) {
-    return t == 'p';
-  } else if constexpr (std::same_as<U, bool>) {
-    return t == 'd' || t == 'b' || t == 'B' || t == 'o' ||
-           t == 'x' || t == 'X' || t == 's';
-  } else if constexpr (std::is_integral_v<U>) {
-    return t == 'd' || t == 'b' || t == 'B' || t == 'o' ||
-           t == 'x' || t == 'X' || t == 'c';
-  } else {
-    return t == 'a' || t == 'A' || t == 'e' || t == 'E' ||
-           t == 'f' || t == 'F' || t == 'g' || t == 'G';
-  }
+    return !spec.align && !spec.width && spec.width_arg < 0 && !t;
+  return !t || one_of(t, c_string<U>              ? "sp"
+                         : std::is_pointer_v<U>     ? "p"
+                         : std::same_as<U, bool>    ? "dbBoxXs"
+                         : std::integral<U>         ? "dbBoxXc"
+                                                    : "aAeEfFgG");
 }
 
 // {fmt}'s compile-time checks over a whole format string, for both paths:
@@ -1309,7 +1242,7 @@ template <char Type, bool Wide, typename T> FMT_HD inline auto printf_cast(T arg
     return static_cast<std::conditional_t<Wide, long long, int>>(arg);
   else if constexpr (Type == 'u' || Type == 'x' || Type == 'X' || Type == 'o')
     return static_cast<std::conditional_t<Wide, unsigned long long, unsigned>>(arg);
-  else if constexpr (is_float_format(Type))
+  else if constexpr (one_of(Type, "fFeEgGaA"))
     return widen_exact(arg); // not static_cast: DAZ would flush float subnormals
   else
     return arg;
@@ -2147,18 +2080,15 @@ template <typename T> FMT_HD inline void write_arg_default(fmt_buf &out, T arg) 
     out.push_str(arg ? "true" : "false");
   } else if constexpr (std::same_as<U, char>) {
     out.push(arg);
-  } else if constexpr (std::signed_integral<U> || std::unsigned_integral<U>) {
+  } else if constexpr (std::integral<U>) {
     write_decimal(out, arg);
   } else if constexpr (std::floating_point<U>) {
     write_float_rt(out, arg, format_spec{}, 'g', 0, -1); // shortest round-trip
-  } else if constexpr (std::is_pointer_v<U>) {
-    using Pointee = std::remove_cv_t<std::remove_pointer_t<U>>;
-    if constexpr (std::same_as<Pointee, char>) {
-      out.push_str(arg ? arg : "(null)"); // as fmt::printf; fmt::format throws (README)
-    } else {
-      out.push_str("0x");
-      write_uint_direct<16>(out, reinterpret_cast<std::uintptr_t>(arg));
-    }
+  } else if constexpr (c_string<U>) {
+    out.push_str(arg ? arg : "(null)"); // as fmt::printf; fmt::format throws (README)
+  } else {
+    out.push_str("0x");
+    write_uint_direct<16>(out, reinterpret_cast<std::uintptr_t>(arg));
   }
 }
 
@@ -2190,8 +2120,7 @@ FMT_HD inline void write_arg_rt(fmt_buf &out, T arg, const format_spec &spec, co
   // Per-arg spec/type compatibility is enforced at consteval (see
   // spec_compatible_with_arg), so each `if constexpr` branch below covers
   // every (U, etype) pair that can actually reach this point.
-  if constexpr (std::is_pointer_v<U> &&
-                std::same_as<std::remove_cv_t<std::remove_pointer_t<U>>, char>) {
+  if constexpr (c_string<U>) {
     if (spec.type != 'p') { // {:p} prints the address: falls through below
       const char *str = arg ? arg : "(null)"; // as fmt::printf; fmt::format throws (README)
       if (dyn_w <= 0 && dyn_p < 0) { out.push_str(str); return; }
