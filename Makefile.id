@@ -154,9 +154,11 @@ negative: $(NEG_DONE)
 
 # A compile-only id (FFMT_COMPILE_ONLY in the setup) is a toolchain that can
 # compile for a device but not link for it (no device runtime installed):
-# it compiles each source and stops, and has no test goal.
+# it compiles each source and stops, and has no test goal. Its objects go to
+# build/id-<id>/obj, where -save-temps=obj in FFMT_TEST_FLAGS also leaves the
+# device code test/resource_usage.py reads (id 38: the PTX ptxas compiled).
 ifdef FFMT_COMPILE_ONLY
-  TEST_OUT     = $(COMPILE_ONLY) -o /dev/null
+  TEST_OUT     = $(COMPILE_ONLY) -o $(OUT)/obj/$*.o
   EXTRA_FLAGS := $(COMPILE_ONLY)
 else
   TEST_OUT     = $(LINK_FMT) $(FFMT_LDFLAGS) -o $(OUT)/bin/$*
@@ -175,7 +177,7 @@ endif
 TEST_DONE := $(patsubst %,$(OUT)/tests/%.build,$(NAMES))
 
 $(OUT)/tests/%.build: test/test_%.cpp $(HDRS) $(SETUP) $(TEST_DEPS) | $(OUT)/.dir
-	@mkdir -p $(@D) $(OUT)/bin $(if $(IGC_DumpToCustomDir),$(OUT)/igc/$*)
+	@mkdir -p $(@D) $(OUT)/bin $(OUT)/obj $(if $(IGC_DumpToCustomDir),$(OUT)/igc/$*)
 	@$(if $(IGC_DumpToCustomDir),IGC_DumpToCustomDir="$(abspath $(OUT))/igc/$*") $(CXX) $(INCLUDES) $(FFMT_FLAGS) $(FFMT_TEST_FLAGS) -DFFMT_ID_$(id) $< $(TEST_OUT) \
 	  >$(@D)/$*.build.log 2>&1; echo "$$? build $*" > $@
 

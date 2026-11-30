@@ -17,6 +17,9 @@ kernel's numbers are those of the ffmt code its test inlines.
                                                                         frame, spill, smem
                                             (a compile-only OpenMP build has no registers:
                                             its region's code is a function of its own)
+    + -save-temps=obj (OpenMP NVPTX)        build/id-<id>/obj/*.s       the call graph: a
+                                            kernel's stack and spills are those of its
+                                            deepest call chain, callees included
     -Rpass-analysis=kernel-resource-usage   <name>.build.log            VGPRs + AGPRs,
     (HIP)                                                               scratch, spills, LDS
     none needed (icpx AOT)                  the .ze_info of the AOT     private memory,
@@ -54,11 +57,53 @@ def new_kernel():
     return dict.fromkeys(METRICS, 0)
 
 
-def parse_ptxas(text):
+def ptx_calls(ptx):
+    """The functions each function defined in a PTX file refers to: those it
+    calls, and those whose address it takes (an OpenMP kernel hands its
+    region, K_omp_outlined..., to the runtime that calls it)."""
+    decl = re.compile(
+        r"^(?:\.(?:visible|weak|extern)\s+)*\.(?:entry|func)\s+(?:\([^)]*\)\s*)?([\w$]+)",
+        re.MULTILINE,
+    )
+    names = {m.group(1) for m in decl.finditer(ptx)}
+    calls = {}
+    for m in decl.finditer(ptx):
+        semi, brace = ptx.find(";", m.end()), ptx.find("{", m.end())
+        if brace < 0 or (0 <= semi < brace):
+            continue  # a declaration
+        depth, i = 0, brace
+        while i < len(ptx):
+            depth += {"{": 1, "}": -1}.get(ptx[i], 0)
+            if depth == 0:
+                break
+            i += 1
+        refs = set(re.findall(r"[\w$]+", ptx[brace:i])) & names
+        calls[m.group(1)] = refs - {m.group(1)}
+    return calls
+
+
+def deepest(frames, calls, function, seen=()):
+    """(stack, spill) of function's deepest call chain, itself included."""
+    stack, spill = frames.get(function, (0, 0))
+    below = [
+        deepest(frames, calls, c, seen + (function,))
+        for c in calls.get(function, ())
+        if c not in seen
+    ]
+    best = max(below, default=(0, 0))
+    return stack + best[0], spill + best[1]
+
+
+def parse_ptxas(text, ptx=None):
     """ptxas -v. An OpenMP target region's code is in K_omp_outlined...,
     which kernel K calls: in a compile-only build it stays a function of its
     own, whose stack and spills count for K, and whose registers ptxas does
-    not report (they are known at link time), so K's are unknown (None)."""
+    not report (they are known at link time), so K's are unknown (None).
+    Its other callees (ffmt functions left out of line) count too, but ptxas
+    -v prints no call graph: with the PTX it compiled (ptx), a kernel's stack
+    and spills are those of its deepest call chain; without, K plus its
+    K_omp_outlined functions. Where ptxas prints a cumulative stack size
+    (CUDA kernels), that is the kernel's stack."""
     kernels, frames, name, function = {}, {}, None, None
     for line in text.splitlines():
         if m := re.search(r"Compiling entry function '([^']+)'", line):
@@ -75,14 +120,24 @@ def parse_ptxas(text):
             kernels[name]["regs"] = int(m.group(1))
             if smem := re.search(r"(\d+) bytes smem", line):
                 kernels[name]["local"] = int(smem.group(1))
+            if cumulative := re.search(r"(\d+) bytes cumulative stack size", line):
+                kernels[name]["cumulative"] = int(cumulative.group(1))
             name = None
+    calls = ptx_calls(ptx) if ptx else None
     for kernel, k in kernels.items():
-        k["private"], k["spill"] = frames.get(kernel, (0, 0))
-        for function, (stack, spill) in frames.items():
-            if function.startswith(kernel + "_omp_outlined"):
-                k["private"] += stack
-                k["spill"] += spill
-                k["regs"] = None
+        cumulative = k.pop("cumulative", None)
+        outlined = [f for f in frames if f.startswith(kernel + "_omp_outlined")]
+        if outlined:
+            k["regs"] = None
+        if calls is not None and kernel in calls:
+            k["private"], k["spill"] = deepest(frames, calls, kernel)
+        else:
+            k["private"], k["spill"] = frames.get(kernel, (0, 0))
+            for function in outlined:
+                k["private"] += frames[function][0]
+                k["spill"] += frames[function][1]
+        if cumulative is not None:
+            k["private"] = cumulative
     return kernels
 
 
@@ -327,11 +382,11 @@ def igc_registers(stem):
     return regs
 
 
-def file_kernels(text, binary, dumps):
+def file_kernels(text, binary, dumps, ptx=None):
     """The kernels of one test file, from its build log or its executable,
     and how their numbers were reported. An Intel kernel's registers are
     None without IGC's dump, as .ze_info does not have them."""
-    if kernels := parse_ptxas(text):
+    if kernels := parse_ptxas(text, ptx):
         return kernels, "nvidia"
     if kernels := parse_amd_remarks(text):
         return kernels, "amd"
@@ -362,10 +417,17 @@ def measure(id_, out, tree):
             continue
         with open(os.path.join(logs, f"{name}.build.log"), errors="replace") as f:
             text = f.read()
+        ptx = None
+        for path in glob.glob(
+            os.path.join(tree, f"build/id-{id_}/obj/test_{name}-*nvptx*.s")
+        ):
+            with open(path, errors="replace") as f:
+                ptx = (ptx or "") + f.read()
         kernels, kind = file_kernels(
             text,
             os.path.join(tree, f"build/id-{id_}/bin/{name}"),
             igc_dumps(os.path.join(tree, f"build/id-{id_}/igc/{name}")),
+            ptx,
         )
         result["backend"] = result["backend"] or kind
         source = os.path.join(tree, f"test/test_{name}.cpp")
