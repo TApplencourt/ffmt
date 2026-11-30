@@ -101,6 +101,83 @@ class Parsers(unittest.TestCase):
             },
         )
 
+    def test_ptxas_cumulative_stack_size_wins(self):
+        # CUDA prints the stack of the kernel's call chain: callees included.
+        text = (
+            "ptxas info    : Compiling entry function '_Z1kv' for 'sm_80'\n"
+            "ptxas info    : Function properties for _Z1kv\n"
+            "    176 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\n"
+            "ptxas info    : Used 24 registers, used 0 barriers, 280 bytes cumulative stack size, 356 bytes cmem[0]\n"
+        )
+        self.assertEqual(resource_usage.parse_ptxas(text)["_Z1kv"]["private"], 280)
+
+    def test_ptxas_openmp_call_graph_from_the_ptx(self):
+        # The kernel hands its region to the runtime (takes its address); the
+        # region calls helper; unused is reached by no kernel. With the PTX,
+        # the kernel's numbers are those of its deepest chain.
+        log = "".join(
+            f"ptxas info    : Function properties for {f}\n"
+            f"    {stack} bytes stack frame, {spill} bytes spill stores, {spill} bytes spill loads\n"
+            for f, stack, spill in (
+                ("__omp_offloading_1_2_main_l8_omp_outlined_omp_outlined", 88, 44),
+                ("helper", 104, 24),
+                ("unused", 512, 0),
+            )
+        ) + (
+            "ptxas info    : Compiling entry function '__omp_offloading_1_2_main_l8' for 'sm_80'\n"
+            "ptxas info    : Function properties for __omp_offloading_1_2_main_l8\n"
+            "    48 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\n"
+            "ptxas info    : Used 30 registers, used 0 barriers, 360 bytes cmem[0]\n"
+        )
+        ptx = """\
+.func __omp_offloading_1_2_main_l8_omp_outlined_omp_outlined
+(
+\t.param .b64 __omp_offloading_1_2_main_l8_omp_outlined_omp_outlined_param_0
+)
+;
+.func helper
+(
+\t.param .b64 helper_param_0
+)
+;
+.visible .entry __omp_offloading_1_2_main_l8(
+\t.param .u64 __omp_offloading_1_2_main_l8_param_0
+)
+{
+\tmov.b64 \t%rd20, __omp_offloading_1_2_main_l8_omp_outlined_omp_outlined;
+\tcall.uni __kmpc_parallel_60, (param0);
+\tret;
+}
+.func __omp_offloading_1_2_main_l8_omp_outlined_omp_outlined(
+\t.param .b64 __omp_offloading_1_2_main_l8_omp_outlined_omp_outlined_param_0
+)
+{
+\t{ // callseq 0, 0
+\tcall.uni helper, (param0);
+\t} // callseq 0
+\tret;
+}
+.func helper(
+\t.param .b64 helper_param_0
+)
+{
+\tret;
+}
+.func unused(
+\t.param .b64 unused_param_0
+)
+{
+\tret;
+}
+"""
+        k = resource_usage.parse_ptxas(log, ptx)["__omp_offloading_1_2_main_l8"]
+        self.assertEqual(
+            (k["regs"], k["private"], k["spill"]), (None, 48 + 88 + 104, 44 + 24)
+        )
+        # Without the PTX: the kernel and its region only, as before.
+        k = resource_usage.parse_ptxas(log)["__omp_offloading_1_2_main_l8"]
+        self.assertEqual((k["private"], k["spill"]), (48 + 88, 44))
+
     def test_amd_adds_vgprs_and_agprs_and_both_spills(self):
         self.assertEqual(
             resource_usage.parse_amd_remarks(AMD),
