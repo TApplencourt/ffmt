@@ -2027,6 +2027,26 @@ FMT_HD inline void write_int_rt(fmt_buf &out, T arg, const format_spec &spec, ch
                spec.fill, spec.align_or(), width);
 }
 
+// Plain {} of a float: sign, then inf/nan or the shortest round-trip form.
+// write_float_rt's shortest form too. A plain {} calls it, not write_float_rt
+// with an empty spec: where that is not inlined (NVPTX), its precision
+// branch and its exact_decimal array came along.
+template <typename T> FMT_HD inline void write_float_default(fmt_buf &out, T arg) {
+  using bits_t = std::conditional_t<sizeof(T) == 4, uint32_t, uint64_t>;
+  constexpr bits_t sign_bit = bits_t(1) << (sizeof(T) * 8 - 1);
+  constexpr bits_t mant_mask = (bits_t(1) << (std::numeric_limits<T>::digits - 1)) - 1;
+  constexpr bits_t exp_mask = ~sign_bit & ~mant_mask;
+  bits_t bits = __builtin_bit_cast(bits_t, arg);
+  if (bits & sign_bit) out.push('-');
+  if ((bits & exp_mask) == exp_mask) {
+    out.push_str((bits & mant_mask) ? "nan" : "inf");
+  } else {
+    out.len += dragonbox::format_shortest(out.data + out.len,
+                                          __builtin_bit_cast(T, static_cast<bits_t>(bits & ~sign_bit)));
+    if (out.len > fmt_buf::cap) out.len = fmt_buf::cap;
+  }
+}
+
 // write_float with runtime spec and etype — writes digits directly into out,
 // then pad_in_place handles sign/zfill/alignment. No stack temp.
 template <typename T>
@@ -2058,8 +2078,7 @@ FMT_HD inline void write_float_rt(fmt_buf &out, T arg, const format_spec &spec, 
   } else if (spec.type == '\0' && dyn_p < 0) {
     // No type, no precision ("{:10}", "{:+}", ...): the same shortest
     // round-trip form as plain "{}", in the argument's own precision.
-    out.len += dragonbox::format_shortest(out.data + out.len, val);
-    if (out.len > fmt_buf::cap) out.len = fmt_buf::cap;
+    write_float_default(out, val); // val: finite, its sign bit clear
     if (spec.alt) { // '#' forces a point: "1" → "1.", "1e+20" → "1.e+20"
       int e = content_start;
       while (e < out.len && out.data[e] != '.' && out.data[e] != 'e') e++;
@@ -2090,27 +2109,7 @@ FMT_HD inline void write_float_rt(fmt_buf &out, T arg, const format_spec &spec, 
 }
 // ── end: written this way for GPU register pressure ───────────────────────
 
-// Plain {} of a float: sign, then inf/nan or the shortest round-trip form.
-// Not write_float_rt with an empty spec: where that is not inlined (NVPTX),
-// its precision branch and its exact_decimal array came along.
-template <typename T> FMT_HD inline void write_float_default(fmt_buf &out, T arg) {
-  using bits_t = std::conditional_t<sizeof(T) == 4, uint32_t, uint64_t>;
-  constexpr bits_t sign_bit = bits_t(1) << (sizeof(T) * 8 - 1);
-  constexpr bits_t mant_mask = (bits_t(1) << (std::numeric_limits<T>::digits - 1)) - 1;
-  constexpr bits_t exp_mask = ~sign_bit & ~mant_mask;
-  bits_t bits = __builtin_bit_cast(bits_t, arg);
-  if (bits & sign_bit) out.push('-');
-  if ((bits & exp_mask) == exp_mask) {
-    out.push_str((bits & mant_mask) ? "nan" : "inf");
-  } else {
-    out.len += dragonbox::format_shortest(out.data + out.len,
-                                          __builtin_bit_cast(T, static_cast<bits_t>(bits & ~sign_bit)));
-    if (out.len > fmt_buf::cap) out.len = fmt_buf::cap;
-  }
-}
-
-// Specs: the print also has spec'd args, whose floats share write_float_rt.
-template <bool Specs, typename T> FMT_HD inline void write_arg_default(fmt_buf &out, T arg) {
+template <typename T> FMT_HD inline void write_arg_default(fmt_buf &out, T arg) {
   using U = std::decay_t<T>;
   if constexpr (std::same_as<U, bool>) {
     out.push_str(arg ? "true" : "false");
@@ -2119,8 +2118,7 @@ template <bool Specs, typename T> FMT_HD inline void write_arg_default(fmt_buf &
   } else if constexpr (std::integral<U>) {
     write_decimal(out, arg);
   } else if constexpr (std::floating_point<U>) {
-    if constexpr (Specs) write_float_rt(out, arg, format_spec{}, 'g', 0, -1); // shortest round-trip
-    else write_float_default(out, arg);
+    write_float_default(out, arg);
   } else if constexpr (c_string<U>) {
     out.push_str(arg ? arg : "(null)"); // as fmt::printf; fmt::format throws (README)
   } else {
@@ -2246,9 +2244,9 @@ FMT_HD inline void dispatch_arg(fmt_buf &out, int idx, bool has_spec,
       if constexpr (sycl_printable<std::decay_t<T>>) {
         if constexpr (Specs) {
           if (has_spec) write_arg_rt(out, arg, spec, dyn);
-          else write_arg_default<true>(out, arg);
+          else write_arg_default(out, arg);
         } else {
-          write_arg_default<false>(out, arg); // never instantiates write_arg_rt
+          write_arg_default(out, arg); // never instantiates write_arg_rt
         }
       } else {
         // has_formatter<T>: a spec on a custom arg is rejected at compile
