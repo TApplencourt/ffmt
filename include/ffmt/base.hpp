@@ -324,7 +324,8 @@ struct mul_parity_result {
   bool is_integer;
 };
 
-// The upper 64 bits of a cache entry, all that the interval bounds need.
+// The upper 64 bits of a cache entry: all that the delta and the shorter-
+// interval bounds read.
 FMT_HD inline auto high64(uint64_t cache) noexcept -> uint64_t { return cache; }
 FMT_HD inline auto high64(const uint128 &cache) noexcept -> uint64_t { return cache.high(); }
 
