@@ -266,8 +266,9 @@ FMT_HD inline auto umul128(uint64_t x, uint64_t y) noexcept -> uint128 {
 }
 
 FMT_HD inline auto umul128_upper64(uint64_t x, uint64_t y) noexcept -> uint64_t {
-#if (defined(__SPIR__) || defined(__SPIRV__)) && defined(__SYCL_COMPILER_VERSION) && \
-    __SYCL_COMPILER_VERSION == 20261014 && !defined(__INTEL_LLVM_COMPILER)
+#if ((defined(__SPIR__) || defined(__SPIRV__)) && defined(__SYCL_COMPILER_VERSION) && \
+    __SYCL_COMPILER_VERSION == 20261014 && !defined(__INTEL_LLVM_COMPILER)) || \
+  defined(__HIP_PLATFORM_SPIRV__)
   auto full_product = [](uint64_t left, uint64_t right) __attribute__((noinline)) {
     return umul128(left, right);
   };
