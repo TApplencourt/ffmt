@@ -1306,7 +1306,7 @@ struct print_string {
   const char *str;
   int len;
   bool needs_pct_escape = false;
-  bool has_specs = false; // see buffer_path::format_any
+  bool has_specs = false; // see the buffer path's print/println
 
   template <size_t N>
   consteval print_string(const char (&s)[N]) : str(s), len(static_cast<int>(N - 1)) {
@@ -2483,15 +2483,6 @@ FMT_HD inline void format_lit_rt(fmt_buf &out, const char *fmt, int fmt_len, Arg
   write_literal_segment(out, fmt, pos, fmt_len);
 }
 
-// The walker is chosen here, always inlined into print/println where ps is
-// a constant: a print without specs never references write_arg_rt and the
-// exact_decimal array behind it. Deciding inside format_rt would not do:
-// it is not inlined everywhere (NVPTX), so both walkers would come along.
-template <sycl_formattable... Args, typename... A2>
-FMT_HD [[gnu::always_inline]] inline void format_any(fmt_buf &out, const print_string<Args...> &ps, A2&&... args) {
-  if (ps.has_specs) format_rt(out, ps, std::forward<A2>(args)...);
-  else format_lit_rt(out, ps.str, ps.len, args...);
-}
 
 template <sycl_formattable... Args>
 FMT_HD inline void format_lit_specs_rt(fmt_buf &out, const char *fmt, int fmt_len, Args... args) {
@@ -2550,6 +2541,20 @@ FMT_HD inline void escape_percent_inplace(fmt_buf &out) {
 FMT_HD inline void flush_buf(fmt_buf &out, bool escape_pct = true) {
   out.data[out.len] = '\0';
   FFMT_EMIT_BUFFER(out, escape_pct);
+}
+
+// A print with specs: one function per argument types holding the buffer
+// and format_rt, called from print/println. Not forced inline: inlining it
+// moved the buffer into OpenMP's outlined regions next to format_rt's own
+// frame (+32 B of private memory per work-item on NVPTX).
+template <bool Newline, sycl_formattable... Args, typename... A2>
+FMT_HD inline void print_specs(const print_string<Args...> &ps, A2&&... args) {
+  fmt_buf out;
+  format_rt(out, ps, std::forward<A2>(args)...);
+  // Not push(): a truncated line must still end in '\n', or the next print
+  // gets glued onto it. data[] has 32 bytes past cap for this (fmt_buf).
+  if constexpr (Newline) out.data[out.len++] = '\n';
+  flush_buf(out, ps.needs_pct_escape);
 }
 } // namespace buffer_path
 
@@ -2719,23 +2724,30 @@ inline void println(Args... args) {
 // print_string's consteval ctor (so no NTTP at the call site). format_rt
 // dispatches primitive args to the spec-aware writers; formatter args
 // recurse into the inner walker on the formatter's sub-format-string.
-// Always inlined, as format_any: print<double> is shared by every print
-// with one double argument, where ps.has_specs would not fold (NVPTX).
+// Always inlined, so that ps.has_specs folds where ps is a constant: a
+// print<double> function would be shared by every print with one double
+// argument (NVPTX), and a print without specs would bring format_rt along.
 template <sycl_formattable... Args>
 FMT_HD [[gnu::always_inline]] inline void print(const detail::print_string<std::type_identity_t<Args>...> &ps, Args... args) {
-  detail::fmt_buf out;
-  detail::buffer_path::format_any(out, ps, args...);
-  detail::buffer_path::flush_buf(out, ps.needs_pct_escape);
+  if (ps.has_specs) {
+    detail::buffer_path::print_specs<false>(ps, args...);
+  } else {
+    detail::fmt_buf out;
+    detail::buffer_path::format_lit_rt(out, ps.str, ps.len, args...);
+    detail::buffer_path::flush_buf(out, ps.needs_pct_escape);
+  }
 }
 
 template <sycl_formattable... Args>
 FMT_HD [[gnu::always_inline]] inline void println(const detail::print_string<std::type_identity_t<Args>...> &ps, Args... args) {
-  detail::fmt_buf out;
-  detail::buffer_path::format_any(out, ps, args...);
-  // Not push(): a truncated line must still end in '\n', or the next print
-  // gets glued onto it. data[] has 32 bytes past cap for this (fmt_buf).
-  out.data[out.len++] = '\n';
-  detail::buffer_path::flush_buf(out, ps.needs_pct_escape);
+  if (ps.has_specs) {
+    detail::buffer_path::print_specs<true>(ps, args...);
+  } else {
+    detail::fmt_buf out;
+    detail::buffer_path::format_lit_rt(out, ps.str, ps.len, args...);
+    out.data[out.len++] = '\n'; // see print_specs
+    detail::buffer_path::flush_buf(out, ps.needs_pct_escape);
+  }
 }
 
 #endif // FFMT_BUFFER_PATH
