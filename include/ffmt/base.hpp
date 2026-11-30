@@ -289,12 +289,6 @@ FMT_HD inline auto umul192_lower128(uint64_t x, uint128 y) noexcept -> uint128 {
   return {high + high_low.high(), high_low.low()};
 }
 
-FMT_HD inline auto umul96_upper64(uint32_t x, uint64_t y) noexcept -> uint64_t {
-  return umul128_upper64(static_cast<uint64_t>(x) << 32, y);
-}
-
-FMT_HD inline auto umul96_lower64(uint32_t x, uint64_t y) noexcept -> uint64_t { return x * y; }
-
 FMT_HD inline auto rotr(uint32_t n, uint32_t r) noexcept -> uint32_t {
   r &= 31;
   return (n >> r) | (n << (32 - r));
@@ -317,31 +311,24 @@ template <typename T> struct float_info;
 
 template <> struct float_info<float> {
   using carrier_uint = uint32_t;
-  static constexpr int exponent_bits = 8;
   static constexpr int kappa = 1;
   static constexpr int big_divisor = 100;
   static constexpr int small_divisor = 10;
   static constexpr int min_k = -31;
-  static constexpr int max_k = 46;
-  static constexpr int shorter_interval_tie_lower_threshold = -35;
-  static constexpr int shorter_interval_tie_upper_threshold = -35;
+  static constexpr int shorter_interval_tie = -35;
 };
 
 template <> struct float_info<double> {
   using carrier_uint = uint64_t;
-  static constexpr int exponent_bits = 11;
   static constexpr int kappa = 2;
   static constexpr int big_divisor = 1000;
   static constexpr int small_divisor = 100;
   static constexpr int min_k = -292;
-  static constexpr int max_k = 341;
-  static constexpr int shorter_interval_tie_lower_threshold = -77;
-  static constexpr int shorter_interval_tie_upper_threshold = -77;
+  static constexpr int shorter_interval_tie = -77;
 };
 
 template <typename T> struct decimal_fp {
-  using significand_type = typename float_info<T>::carrier_uint;
-  significand_type significand;
+  typename float_info<T>::carrier_uint significand;
   int exponent;
 };
 
@@ -352,11 +339,7 @@ template <typename Float> constexpr auto num_significand_bits() -> int {
 template <typename Float>
 constexpr auto exponent_mask() -> typename float_info<Float>::carrier_uint {
   using uint = typename float_info<Float>::carrier_uint;
-  return ((uint(1) << float_info<Float>::exponent_bits) - 1) << num_significand_bits<Float>();
-}
-
-template <typename Float> constexpr auto exponent_bias() -> int {
-  return std::numeric_limits<Float>::max_exponent - 1;
+  return (~uint(0) >> 1) & ~((uint(1) << num_significand_bits<Float>()) - 1);
 }
 
 struct div_info {
@@ -383,12 +366,22 @@ FMT_HD inline auto divide_by_10_to_kappa_plus_1(uint64_t n) noexcept -> uint64_t
   return umul128_upper64(n, 2361183241434822607ull) >> 7;
 }
 
+template <typename U> struct mul_result {
+  U result;
+  bool is_integer;
+};
+struct mul_parity_result {
+  bool parity;
+  bool is_integer;
+};
+
+// The upper 64 bits of a cache entry, all that the interval bounds need.
+FMT_HD inline auto high64(uint64_t cache) noexcept -> uint64_t { return cache; }
+FMT_HD inline auto high64(const uint128 &cache) noexcept -> uint64_t { return cache.high(); }
+
 template <typename T> struct cache_accessor;
 
 template <> struct cache_accessor<float> {
-  using carrier_uint = uint32_t;
-  using cache_entry_type = uint64_t;
-
   static FMT_HD auto get_cached_power(int k) noexcept -> uint64_t {
     // Function-local, not at namespace scope: nvcc lets device code index a
     // namespace-scope constexpr array only in a constant expression (#64).
@@ -416,55 +409,20 @@ template <> struct cache_accessor<float> {
     return float_pow10_table[k - float_info<float>::min_k];
   }
 
-  struct compute_mul_result {
-    carrier_uint result;
-    bool is_integer;
-  };
-  struct compute_mul_parity_result {
-    bool parity;
-    bool is_integer;
-  };
-
-  static FMT_HD auto compute_mul(carrier_uint u,
-                          const cache_entry_type &cache) noexcept -> compute_mul_result {
-    auto r = umul96_upper64(u, cache);
-    return {static_cast<carrier_uint>(r >> 32), static_cast<carrier_uint>(r) == 0};
+  static FMT_HD auto compute_mul(uint32_t u, const uint64_t &cache) noexcept
+      -> mul_result<uint32_t> {
+    auto r = umul128_upper64(static_cast<uint64_t>(u) << 32, cache);
+    return {static_cast<uint32_t>(r >> 32), static_cast<uint32_t>(r) == 0};
   }
 
-  static FMT_HD auto compute_delta(const cache_entry_type &cache, int beta) noexcept -> uint32_t {
-    return static_cast<uint32_t>(cache >> (64 - 1 - beta));
-  }
-
-  static FMT_HD auto compute_mul_parity(carrier_uint two_f, const cache_entry_type &cache,
-                                 int beta) noexcept -> compute_mul_parity_result {
-    auto r = umul96_lower64(two_f, cache);
+  static FMT_HD auto compute_mul_parity(uint32_t two_f, const uint64_t &cache,
+                                        int beta) noexcept -> mul_parity_result {
+    uint64_t r = two_f * cache;
     return {((r >> (64 - beta)) & 1) != 0, static_cast<uint32_t>(r >> (32 - beta)) == 0};
-  }
-
-  static FMT_HD auto compute_left_endpoint_for_shorter_interval_case(const cache_entry_type &cache,
-                                                              int beta) noexcept -> carrier_uint {
-    return static_cast<carrier_uint>((cache - (cache >> (num_significand_bits<float>() + 2))) >>
-                                     (64 - num_significand_bits<float>() - 1 - beta));
-  }
-
-  static FMT_HD auto compute_right_endpoint_for_shorter_interval_case(const cache_entry_type &cache,
-                                                               int beta) noexcept -> carrier_uint {
-    return static_cast<carrier_uint>((cache + (cache >> (num_significand_bits<float>() + 1))) >>
-                                     (64 - num_significand_bits<float>() - 1 - beta));
-  }
-
-  static FMT_HD auto compute_round_up_for_shorter_interval_case(const cache_entry_type &cache,
-                                                         int beta) noexcept -> carrier_uint {
-    return (static_cast<carrier_uint>(cache >> (64 - num_significand_bits<float>() - 2 - beta)) +
-            1) /
-           2;
   }
 };
 
 template <> struct cache_accessor<double> {
-  using carrier_uint = uint64_t;
-  using cache_entry_type = uint128;
-
   static FMT_HD auto get_cached_power(int k) noexcept -> uint128 {
     constexpr int compression_ratio = 27;
     // Function-local, not at namespace scope: nvcc lets device code index a
@@ -516,172 +474,108 @@ template <> struct cache_accessor<double> {
     return {recovered_cache.high(), recovered_cache.low() + 1};
   }
 
-  struct compute_mul_result {
-    carrier_uint result;
-    bool is_integer;
-  };
-  struct compute_mul_parity_result {
-    bool parity;
-    bool is_integer;
-  };
-
-  static FMT_HD auto compute_mul(carrier_uint u,
-                          const cache_entry_type &cache) noexcept -> compute_mul_result {
+  static FMT_HD auto compute_mul(uint64_t u, const uint128 &cache) noexcept
+      -> mul_result<uint64_t> {
     auto r = umul192_upper128(u, cache);
     return {r.high(), r.low() == 0};
   }
 
-  static FMT_HD auto compute_delta(const cache_entry_type &cache, int beta) noexcept -> uint32_t {
-    return static_cast<uint32_t>(cache.high() >> (64 - 1 - beta));
-  }
-
-  static FMT_HD auto compute_mul_parity(carrier_uint two_f, const cache_entry_type &cache,
-                                 int beta) noexcept -> compute_mul_parity_result {
+  static FMT_HD auto compute_mul_parity(uint64_t two_f, const uint128 &cache,
+                                        int beta) noexcept -> mul_parity_result {
     auto r = umul192_lower128(two_f, cache);
     return {((r.high() >> (64 - beta)) & 1) != 0,
             ((r.high() << beta) | (r.low() >> (64 - beta))) == 0};
   }
-
-  static FMT_HD auto compute_left_endpoint_for_shorter_interval_case(const cache_entry_type &cache,
-                                                              int beta) noexcept -> carrier_uint {
-    return (cache.high() - (cache.high() >> (num_significand_bits<double>() + 2))) >>
-           (64 - num_significand_bits<double>() - 1 - beta);
-  }
-
-  static FMT_HD auto compute_right_endpoint_for_shorter_interval_case(const cache_entry_type &cache,
-                                                               int beta) noexcept -> carrier_uint {
-    return (cache.high() + (cache.high() >> (num_significand_bits<double>() + 1))) >>
-           (64 - num_significand_bits<double>() - 1 - beta);
-  }
-
-  static FMT_HD auto compute_round_up_for_shorter_interval_case(const cache_entry_type &cache,
-                                                         int beta) noexcept -> carrier_uint {
-    return ((cache.high() >> (64 - num_significand_bits<double>() - 2 - beta)) + 1) / 2;
-  }
 };
 
-FMT_HD inline auto remove_trailing_zeros(uint32_t &n, int s = 0) noexcept -> int {
-  constexpr uint32_t mod_inv_5 = 0xcccccccd;
-  constexpr uint32_t mod_inv_25 = 0xc28f5c29;
+// Strips the trailing decimal zeros of n; returns s plus their count.
+template <typename U> FMT_HD inline auto remove_trailing_zeros(U &n, int s = 0) noexcept -> int {
+  if constexpr (sizeof(U) == 8) {
+    if (n % 100000000u == 0) { // the rest fits 32 bits
+      auto n32 = static_cast<uint32_t>(n / 100000000u);
+      s = remove_trailing_zeros(n32, 8);
+      n = n32;
+      return s;
+    }
+  }
+  constexpr U mod_inv_5 = static_cast<U>(sizeof(U) == 8 ? 0xcccccccccccccccdull : 0xcccccccdu);
+  constexpr U mod_inv_25 = static_cast<U>(sizeof(U) == 8 ? 0x8f5c28f5c28f5c29ull : 0xc28f5c29u);
+  constexpr U max = ~U(0);
   while (true) {
     auto q = rotr(n * mod_inv_25, 2);
-    if (q > UINT32_MAX / 100)
+    if (q > max / 100)
       break;
     n = q;
     s += 2;
   }
   auto q = rotr(n * mod_inv_5, 1);
-  if (q <= UINT32_MAX / 10) {
+  if (q <= max / 10) {
     n = q;
     s |= 1;
   }
   return s;
-}
-
-FMT_HD inline auto remove_trailing_zeros(uint64_t &n) noexcept -> int {
-  constexpr uint32_t ten8 = 100000000u;
-  if ((n % ten8) == 0) {
-    auto n32 = static_cast<uint32_t>(n / ten8);
-    int s = remove_trailing_zeros(n32, 8);
-    n = n32;
-    return s;
-  }
-  constexpr uint64_t mod_inv_5 = 0xcccccccccccccccd;
-  constexpr uint64_t mod_inv_25 = 0x8f5c28f5c28f5c29;
-  int s = 0;
-  while (true) {
-    auto q = rotr(n * mod_inv_25, 2);
-    if (q > UINT64_MAX / 100)
-      break;
-    n = q;
-    s += 2;
-  }
-  auto q = rotr(n * mod_inv_5, 1);
-  if (q <= UINT64_MAX / 10) {
-    n = q;
-    s |= 1;
-  }
-  return s;
-}
-
-template <typename T>
-FMT_HD auto is_left_endpoint_integer_shorter_interval(int exponent) noexcept -> bool {
-  return exponent >= 2 && exponent <= 3;
 }
 
 template <typename T> FMT_HD inline auto shorter_interval_case(int exponent) noexcept -> decimal_fp<T> {
+  using carrier_uint = typename float_info<T>::carrier_uint;
+  constexpr int sb = num_significand_bits<T>();
   decimal_fp<T> ret;
   const int minus_k = floor_log10_pow2_minus_log10_4_over_3(exponent);
   const int beta = exponent + floor_log2_pow10(-minus_k);
+  const uint64_t cache = high64(cache_accessor<T>::get_cached_power(-minus_k));
 
-  using cache_entry_type = typename cache_accessor<T>::cache_entry_type;
-  const cache_entry_type cache = cache_accessor<T>::get_cached_power(-minus_k);
-
-  auto xi = cache_accessor<T>::compute_left_endpoint_for_shorter_interval_case(cache, beta);
-  auto zi = cache_accessor<T>::compute_right_endpoint_for_shorter_interval_case(cache, beta);
-
-  if (!is_left_endpoint_integer_shorter_interval<T>(exponent))
+  auto xi = static_cast<carrier_uint>((cache - (cache >> (sb + 2))) >> (64 - sb - 1 - beta));
+  auto zi = static_cast<carrier_uint>((cache + (cache >> (sb + 1))) >> (64 - sb - 1 - beta));
+  if (exponent < 2 || exponent > 3) // the left endpoint is not an integer
     ++xi;
 
   ret.significand = zi / 10;
   if (ret.significand * 10 >= xi) {
-    ret.exponent = minus_k + 1;
-    ret.exponent += remove_trailing_zeros(ret.significand);
+    ret.exponent = minus_k + 1 + remove_trailing_zeros(ret.significand);
     return ret;
   }
 
-  ret.significand = cache_accessor<T>::compute_round_up_for_shorter_interval_case(cache, beta);
+  ret.significand = (static_cast<carrier_uint>(cache >> (64 - sb - 2 - beta)) + 1) / 2;
   ret.exponent = minus_k;
-
-  if (exponent >= float_info<T>::shorter_interval_tie_lower_threshold &&
-      exponent <= float_info<T>::shorter_interval_tie_upper_threshold) {
-    ret.significand = ret.significand % 2 == 0 ? ret.significand : ret.significand - 1;
-  } else if (ret.significand < xi) {
+  if (exponent == float_info<T>::shorter_interval_tie)
+    ret.significand -= ret.significand % 2;
+  else if (ret.significand < xi)
     ++ret.significand;
-  }
   return ret;
 }
 
 template <typename T> FMT_HD auto to_decimal(T x) noexcept -> decimal_fp<T> {
   using carrier_uint = typename float_info<T>::carrier_uint;
-  using cache_entry_type = typename cache_accessor<T>::cache_entry_type;
+  constexpr int sb = num_significand_bits<T>();
   auto br = __builtin_bit_cast(carrier_uint, x);
-
-  const carrier_uint significand_mask =
-      (static_cast<carrier_uint>(1) << num_significand_bits<T>()) - 1;
-  carrier_uint significand = (br & significand_mask);
-  int exponent = static_cast<int>((br & exponent_mask<T>()) >> num_significand_bits<T>());
+  carrier_uint significand = br & ((static_cast<carrier_uint>(1) << sb) - 1);
+  int exponent = static_cast<int>((br & exponent_mask<T>()) >> sb);
 
   if (exponent != 0) {
-    exponent -= exponent_bias<T>() + num_significand_bits<T>();
+    exponent -= std::numeric_limits<T>::max_exponent - 1 + sb;
     if (significand == 0)
       return shorter_interval_case<T>(exponent);
-    significand |= (static_cast<carrier_uint>(1) << num_significand_bits<T>());
+    significand |= static_cast<carrier_uint>(1) << sb;
   } else {
     if (significand == 0)
       return {0, 0};
-    exponent = std::numeric_limits<T>::min_exponent - num_significand_bits<T>() - 1;
+    exponent = std::numeric_limits<T>::min_exponent - sb - 1;
   }
 
-  const bool include_left_endpoint = (significand % 2 == 0);
-  const bool include_right_endpoint = include_left_endpoint;
-
+  const bool include_endpoints = significand % 2 == 0;
   const int minus_k = floor_log10_pow2(exponent) - float_info<T>::kappa;
-  const cache_entry_type cache = cache_accessor<T>::get_cached_power(-minus_k);
+  const auto cache = cache_accessor<T>::get_cached_power(-minus_k);
   const int beta = exponent + floor_log2_pow10(-minus_k);
-
-  const uint32_t deltai = cache_accessor<T>::compute_delta(cache, beta);
+  const uint32_t deltai = static_cast<uint32_t>(high64(cache) >> (64 - 1 - beta));
   const carrier_uint two_fc = significand << 1;
-
-  const typename cache_accessor<T>::compute_mul_result z_mul =
-      cache_accessor<T>::compute_mul((two_fc | 1) << beta, cache);
+  const auto z_mul = cache_accessor<T>::compute_mul((two_fc | 1) << beta, cache);
 
   decimal_fp<T> ret;
   ret.significand = divide_by_10_to_kappa_plus_1(z_mul.result);
   uint32_t r = static_cast<uint32_t>(z_mul.result - float_info<T>::big_divisor * ret.significand);
 
   if (r < deltai) {
-    if (r == 0 && (z_mul.is_integer & !include_right_endpoint)) {
+    if (r == 0 && (z_mul.is_integer & !include_endpoints)) {
       --ret.significand;
       r = float_info<T>::big_divisor;
       goto small_divisor;
@@ -689,14 +583,12 @@ template <typename T> FMT_HD auto to_decimal(T x) noexcept -> decimal_fp<T> {
   } else if (r > deltai) {
     goto small_divisor;
   } else {
-    const typename cache_accessor<T>::compute_mul_parity_result x_mul =
-        cache_accessor<T>::compute_mul_parity(two_fc - 1, cache, beta);
-    if (!(x_mul.parity | (x_mul.is_integer & include_left_endpoint)))
+    const auto x_mul = cache_accessor<T>::compute_mul_parity(two_fc - 1, cache, beta);
+    if (!(x_mul.parity | (x_mul.is_integer & include_endpoints)))
       goto small_divisor;
   }
 
-  ret.exponent = minus_k + float_info<T>::kappa + 1;
-  ret.exponent += remove_trailing_zeros(ret.significand);
+  ret.exponent = minus_k + float_info<T>::kappa + 1 + remove_trailing_zeros(ret.significand);
   return ret;
 
 small_divisor:
