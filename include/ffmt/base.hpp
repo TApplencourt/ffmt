@@ -1665,46 +1665,69 @@ consteval bool any_shortest() {
               any_shortest<Fmt, P::info.close + 1, P::next_auto, Args...>();
 }
 
-template <fixed_string Fmt, size_t Pos, size_t AutoIdx, auto Choices, typename... Args>
-inline const FFMT_CONST_AS char *select_fmt(const std::tuple<Args...> &original);
+// A print with default floats has one printf format per combination of
+// their choices. Optimized, the format is picked at run time by a ?: chain
+// (not a table: Intel's SPIR-V printf rejects a format loaded from a table
+// of pointers) and the print has one printf call. At -O0 the picked pointer
+// goes through memory, where that printf faults on it: each combination
+// keeps its own call with its literal format.
+#ifdef __OPTIMIZE__
+inline constexpr bool format_at_run_time = true;
+#else
+inline constexpr bool format_at_run_time = false;
+#endif
 
-// The printf format of one choice per default float, picked at run time: a
-// ?: chain, not a table (Intel's SPIR-V printf rejects a format loaded from
-// a table of pointers), so that the print has one printf call, not one per
-// combination of choices.
-template <fixed_string Fmt, typename P, auto Choices, int Choice, typename... Args>
-inline const FFMT_CONST_AS char *select_shortest(int selected,
-                                                 const std::tuple<Args...> &original) {
+template <fixed_string Fmt, size_t Pos, size_t AutoIdx, auto Choices, bool AtRunTime,
+          typename Tuple, typename... Args>
+inline auto dispatch(const std::tuple<Args...> &original, const Tuple &converted);
+
+template <fixed_string Fmt, typename P, auto Choices, int Choice, bool AtRunTime,
+          typename Tuple, typename... Args>
+inline auto select_shortest(int selected, const std::tuple<Args...> &original,
+                            const Tuple &converted) {
   constexpr auto choices = append_choice<Choices, Choice>();
   if constexpr (Choice + 1 == shortest_choice_count<arg_t<P, Args...>>)
-    return select_fmt<Fmt, P::info.close + 1, P::next_auto, choices>(original);
-  else
+    return dispatch<Fmt, P::info.close + 1, P::next_auto, choices, AtRunTime>(original,
+                                                                             converted);
+  else if constexpr (AtRunTime)
     return selected == Choice
-               ? select_fmt<Fmt, P::info.close + 1, P::next_auto, choices>(original)
-               : select_shortest<Fmt, P, Choices, Choice + 1>(selected, original);
+               ? dispatch<Fmt, P::info.close + 1, P::next_auto, choices, true>(original,
+                                                                               converted)
+               : select_shortest<Fmt, P, Choices, Choice + 1, true>(selected, original,
+                                                                    converted);
+  else if (selected == Choice)
+    dispatch<Fmt, P::info.close + 1, P::next_auto, choices, false>(original, converted);
+  else
+    select_shortest<Fmt, P, Choices, Choice + 1, false>(selected, original, converted);
 }
 
-template <fixed_string Fmt, size_t Pos, size_t AutoIdx, auto Choices, typename... Args>
-inline const FFMT_CONST_AS char *select_fmt(const std::tuple<Args...> &original) {
+// AtRunTime: returns the printf format of the choices; otherwise prints.
+template <fixed_string Fmt, size_t Pos, size_t AutoIdx, auto Choices, bool AtRunTime,
+          typename Tuple, typename... Args>
+inline auto dispatch(const std::tuple<Args...> &original, const Tuple &converted) {
   using P = placeholder<Fmt, Pos, AutoIdx>;
   if constexpr (!P::found) {
     constexpr auto pf = printf_fmt<Fmt, Choices, Args...>();
-    return printf_fmt_ptr<pf>(std::make_index_sequence<flen(pf)>{});
+    if constexpr (AtRunTime)
+      return printf_fmt_ptr<pf>(std::make_index_sequence<flen(pf)>{});
+    else
+      emit_printf<pf>(std::make_index_sequence<flen(pf)>{}, converted,
+                      std::make_index_sequence<std::tuple_size_v<Tuple>>{});
   } else if constexpr (!conversion<arg_t<P, Args...>, P::spec>::shortest) {
-    return select_fmt<Fmt, P::info.close + 1, P::next_auto, Choices>(original);
+    return dispatch<Fmt, P::info.close + 1, P::next_auto, Choices, AtRunTime>(original,
+                                                                             converted);
   } else {
-    return select_shortest<Fmt, P, Choices, 0>(shortest_choice(std::get<P::index>(original)),
-                                               original);
+    return select_shortest<Fmt, P, Choices, 0, AtRunTime>(
+        shortest_choice(std::get<P::index>(original)), original, converted);
   }
 }
 
-// select_fmt's result goes straight into the call: Intel's SPIR-V printf at
-// -O0 faults on a format held in a variable or parameter.
+// The picked format goes straight into the call, not through a variable.
 template <fixed_string Fmt, typename Tuple, size_t... Js, typename... Args>
-inline void emit_selected(const std::tuple<Args...> &original, const Tuple &args,
+inline void emit_selected(const std::tuple<Args...> &original, const Tuple &converted,
                           std::index_sequence<Js...>) {
-  FFMT_EMIT_PRINTF(select_fmt<Fmt, 0, 0, std::array<int, 0>{}>(original),
-                   std::get<Js>(args)...);
+  FFMT_EMIT_PRINTF((dispatch<Fmt, 0, 0, std::array<int, 0>{}, true>(original, converted)),
+                   std::get<Js>(converted)...);
 }
 
 template <fixed_string Fmt, typename... Args> inline void print(Args... args) {
@@ -1719,13 +1742,11 @@ template <fixed_string Fmt, typename... Args> inline void print(Args... args) {
   } else {
     auto original = std::tuple<Args...>(args...);
     auto converted = printf_args<Fmt, 0, 0>(original);
-    constexpr auto js = std::make_index_sequence<std::tuple_size_v<decltype(converted)>>{};
-    if constexpr (!any_shortest<Fmt, 0, 0, Args...>()) {
-      constexpr auto pf = printf_fmt<Fmt, std::array<int, 0>{}, Args...>();
-      emit_printf<pf>(std::make_index_sequence<flen(pf)>{}, converted, js);
-    } else {
-      emit_selected<Fmt>(original, converted, js);
-    }
+    if constexpr (format_at_run_time && any_shortest<Fmt, 0, 0, Args...>())
+      emit_selected<Fmt>(original, converted,
+                         std::make_index_sequence<std::tuple_size_v<decltype(converted)>>{});
+    else
+      dispatch<Fmt, 0, 0, std::array<int, 0>{}, false>(original, converted);
   }
 }
 } // namespace specifiers_path
