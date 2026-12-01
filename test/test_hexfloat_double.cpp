@@ -37,13 +37,5 @@ RUN(PRINT("{:a}\n", -2.2250738585072009e-308));        // largest double subnorm
 RUN(PRINT("[{:012a}]\n", -1.0));
 RUN(PRINT("[{:+012a}]\n", 1.0));
 
-#ifdef FFMT_STD_PATH
-#define EXPECT(want, fmt_str, v) printf("%s\n", want)
-#else
-#define EXPECT(want, fmt_str, v) PRINT(fmt_str "\n", v)
-#endif
-
-RUN(EXPECT("0x0.0000000000001p-1022", "{:a}", 4.9406564584124654e-324));
-RUN(EXPECT("0x0.fffffffffffffp-1022", "{:a}", 2.2250738585072009e-308));
-#undef EXPECT
+RUN(PRINT("{:a}\n", 2.2250738585072009e-308));
 #endif

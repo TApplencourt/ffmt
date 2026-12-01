@@ -13,13 +13,4 @@ RUN(PRINT("{:a}\n", from_bits<float>(0x7f800000)));
 RUN(PRINT("{:#a}\n", 1.5f));
 RUN(PRINT("{:a}\n", 1e-45f));                           // FLT_TRUE_MIN
 RUN(PRINT("{:a}\n", 1.1754942e-38f));                   // largest float subnormal
-
-#ifdef FFMT_STD_PATH
-#define EXPECT(want, fmt_str, v) printf("%s\n", want)
-#else
-#define EXPECT(want, fmt_str, v) PRINT(fmt_str "\n", v)
-#endif
-
-RUN(EXPECT("0x1p-149", "{:a}", 1e-45f));
-#undef EXPECT
 #endif
