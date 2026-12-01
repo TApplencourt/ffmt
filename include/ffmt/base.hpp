@@ -141,11 +141,14 @@
           });                                                                  \
       )
   #elif !defined(SYCL_LANGUAGE_VERSION) && defined(__clang__) && defined(_OPENMP) \
-      && defined(__NVPTX__) && !defined(__INTEL_LLVM_COMPILER) \
-      && __clang_major__ == 23 && __clang_minor__ == 1 && __clang_patchlevel__ == 6
-    // LLVM 23.1.6's NVPTX GPU-libc printf wrapper faults on this buffer.
-    // One length-based stream write avoids the wrapper without interpreting
-    // the output as a format string. Keep the workaround version-specific.
+      && defined(__NVPTX__) && !defined(__INTEL_LLVM_COMPILER) && __clang_major__ >= 20
+    // clang >= 20 OpenMP, NVPTX device pass: fwrite, not printf. clang turns
+    // a device printf into a call to vprintf, which ptxas compiles as the
+    // CUDA system call, but with the LLVM GPU libc installed the call links
+    // to libc's vprintf, an ordinary function that overwrites registers the
+    // caller keeps across it (toolchain_bugs/clang_omp_O2_libc_vprintf.c).
+    // Needs that GPU libc: without it fwrite does not link; define
+    // FFMT_EMIT_BUFFER as the printf("%s") below to use the CUDA vprintf.
     #define FFMT_EMIT_BUFFER(out, escape_pct) \
       do { \
         (void)(escape_pct); \
