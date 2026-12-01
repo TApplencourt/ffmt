@@ -190,9 +190,12 @@ template <typename F> __global__ void _ffmt_run_kernel(F f) { f(); }
 // subnormal as 0 with {:e} and {:g}, but not with {} (#33). The reference
 // must be what {fmt} prints for the value; ffmt's cases keep the program's
 // own mode. Empty when a device compiler parses this file: main() is host
-// code.
+// code. clang's CUDA and HIP host passes define the device's __NVPTX__ or
+// __AMDGCN__ too, so there only __CUDA_ARCH__ / __HIP_DEVICE_COMPILE__ mark
+// the device pass.
 #if defined(__CUDA_ARCH__) || defined(__HIP_DEVICE_COMPILE__) || defined(__SYCL_DEVICE_ONLY__) \
-    || defined(__NVPTX__) || defined(__AMDGCN__) || defined(__SPIR__) || defined(__SPIRV__)
+    || (!defined(__CUDA__) && !defined(__HIP__) \
+        && (defined(__NVPTX__) || defined(__AMDGCN__) || defined(__SPIR__) || defined(__SPIRV__)))
 struct ieee_subnormals {};
 #elif defined(__x86_64__) || defined(__i386__)
 struct ieee_subnormals {  // MXCSR: FTZ is bit 15, DAZ bit 6
