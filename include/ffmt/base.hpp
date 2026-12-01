@@ -140,6 +140,17 @@
             __acpp_sscp_print((out).data);                                     \
           });                                                                  \
       )
+  #elif !defined(SYCL_LANGUAGE_VERSION) && defined(__clang__) && defined(_OPENMP) \
+      && defined(__NVPTX__) && !defined(__INTEL_LLVM_COMPILER) \
+      && __clang_major__ == 23 && __clang_minor__ == 1 && __clang_patchlevel__ == 6
+    // LLVM 23.1.6's NVPTX GPU-libc printf wrapper faults on this buffer.
+    // One length-based stream write avoids the wrapper without interpreting
+    // the output as a format string. Keep the workaround version-specific.
+    #define FFMT_EMIT_BUFFER(out, escape_pct) \
+      do { \
+        (void)(escape_pct); \
+        (void)::fwrite((out).data, 1, static_cast<size_t>((out).len), stdout); \
+      } while (0)
   #elif !defined(SYCL_LANGUAGE_VERSION) && (defined(__CUDACC__) || defined(__HIPCC__) \
       || (defined(__clang__) && defined(_OPENMP) && !defined(__INTEL_LLVM_COMPILER)))
     // clang OpenMP (not icpx, which defines __clang__ too), CUDA and HIP,
