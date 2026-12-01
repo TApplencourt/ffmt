@@ -382,21 +382,10 @@ def igc_registers(stem):
     return regs
 
 
-# The harness's own kernel, not a test: test/capture.hpp asks the device
-# which path ffmt takes there (ffmt_test_device_path).
-HARNESS_KERNEL = "ffmt_test_device_path"
-
-
 def file_kernels(text, binary, dumps, ptx=None):
     """The kernels of one test file, from its build log or its executable,
     and how their numbers were reported. An Intel kernel's registers are
-    None without IGC's dump, as .ze_info does not have them. The harness's
-    kernel is left out."""
-    kernels, backend = reported_kernels(text, binary, dumps, ptx)
-    return {k: v for k, v in kernels.items() if HARNESS_KERNEL not in k}, backend
-
-
-def reported_kernels(text, binary, dumps, ptx=None):
+    None without IGC's dump, as .ze_info does not have them."""
     if kernels := parse_ptxas(text, ptx):
         return kernels, "nvidia"
     if kernels := parse_amd_remarks(text):

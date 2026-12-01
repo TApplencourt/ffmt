@@ -54,8 +54,8 @@ RUN(PRINT("[{:20p}]\n",   reinterpret_cast<void*>(0xdeadbeef)));
 RUN(PRINT("[{:20p}]\n",   reinterpret_cast<const char*>(0xdeadbeef)));
 
 // Wide widths — on the buffer path these exercise the truncation branches in
-// pad_in_place (test_body.inc truncates the {fmt} reference to
-// FFMT_BUFFER_SIZE to match). On the specifiers path the output is
+// pad_in_place; the {fmt} reference is full-length, so test/configs.json
+// expects them to fail there. On the specifiers path the output is
 // full-length, like the reference.
 RUN(PRINT("{:200d}\n", 7));         // plain lpad overflow
 RUN(PRINT("{:+200d}\n", 7));        // sign+overflow: hits sign-bound check
