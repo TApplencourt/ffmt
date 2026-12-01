@@ -38,6 +38,8 @@ Each has a small reproducer in `toolchain_bugs/`.
 |---|---|---|
 | `clang_based_omp_O2_const_array.c` | clang OpenMP → NVPTX, `-O2`: a local constant array read at a run-time index faults | [llvm#245290](https://github.com/llvm/llvm-project/issues/245290) |
 | `clang_based_omp_O0_shared_stack_overlap.c` | clang-based OpenMP (NVPTX, ROCm), `-O0`: two live locals get the same address | [llvm#245328](https://github.com/llvm/llvm-project/issues/245328) |
+| `clang_spirv_O2_mulhi_i128.c` | clang → SPIR-V, `-O2`: a portable 64×64 multiply-high is folded into `mul i128`, which the SPIR-V backend cannot emit | [llvm#247367](https://github.com/llvm/llvm-project/issues/247367), [chipStar#2611](https://github.com/CHIP-SPV/chipStar/issues/2611) |
+| `dpcpp_sycl_O2_mulhi_upper_zero.cpp` | DPC++ 7.2.0 SYCL, `-O2`: the same `mul i128` reaches IGC, which compiles its upper half to 0 | [AuroraBugTracking#201](https://github.com/argonne-lcf/AuroraBugTracking/issues/201) |
 | `icpx_sycl_O0_printf_char_pointer.cpp` | icpx SYCL `-O0`: `printf("%s")` of a string literal through a local pointer segfaults | [AuroraBugTracking#132](https://github.com/argonne-lcf/AuroraBugTracking/issues/132) |
 | `icpx_sycl_printf_bool.cpp` | icpx SYCL: a `bool` passed to `printf` crashes IGC when it builds the kernel (`-O0` and `-O2`) | [AuroraBugTracking#189](https://github.com/argonne-lcf/AuroraBugTracking/issues/189) |
 | `icpx_omp_pragma_in_dowhile.cpp` | icpx OpenMP: a target region inside a `do`/`while` fails to load its kernel | [AuroraBugTracking#144](https://github.com/argonne-lcf/AuroraBugTracking/issues/144) |
