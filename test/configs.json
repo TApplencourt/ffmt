@@ -727,7 +727,7 @@
     "id": 32,
     "notes": "macOS Apple clang (libc++), specifiers path, -O2, no fast-math",
     "ci": "github:macos-latest",
-    "previous_main_commit": "8739e86ed99c69887b511d3bb6b55c339bfe2bbe",
+    "previous_main_commit": "a46e688ecb5e46aa0cc444de211922d4167cee0e",
     "device": "host",
     "failed_to_compile": [
       "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18", "alternate:19",
@@ -756,7 +756,7 @@
     "id": 33,
     "notes": "macOS Apple clang (libc++), buffer path, -O2, no fast-math",
     "ci": "github:macos-latest",
-    "previous_main_commit": "8739e86ed99c69887b511d3bb6b55c339bfe2bbe",
+    "previous_main_commit": "a46e688ecb5e46aa0cc444de211922d4167cee0e",
     "device": "host",
     "failed_to_compile": [
       "sycl_types:1", "sycl_types:2", "sycl_types:3", "sycl_types:4", "sycl_types:5", "sycl_types:6", "sycl_types:7", "sycl_types:8",
