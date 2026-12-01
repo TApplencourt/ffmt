@@ -9,7 +9,7 @@ RUN(PRINT("{:a}\n", 3.14f));
 RUN(PRINT("{:A}\n", 3.14f));
 RUN(PRINT("{:a}\n", 0.0f));
 RUN(PRINT("{:a}\n", -0.0f));
-RUN(PRINT("{:a}\n", std::numeric_limits<float>::infinity())); // UB under fast-math
+RUN(PRINT("{:a}\n", from_bits<float>(0x7f800000)));
 RUN(PRINT("{:#a}\n", 1.5f));
 RUN(PRINT("{:a}\n", 1e-45f));                           // FLT_TRUE_MIN
 RUN(PRINT("{:a}\n", 1.1754942e-38f));                   // largest float subnormal

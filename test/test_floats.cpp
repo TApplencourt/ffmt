@@ -34,16 +34,16 @@ RUN(PRINT("{:.0f}\n", 3.14159265));
 RUN(PRINT("{:.3e}\n", 0.000123456));
 
 // Float specials (inf, nan, -0)
-RUN(PRINT("{:g}\n", 1.0 / 0.0));
-RUN(PRINT("{:g}\n", -1.0 / 0.0));
-RUN(PRINT("{:f}\n", 1.0 / 0.0));
-RUN(PRINT("{:e}\n", 1.0 / 0.0));
+RUN(PRINT("{:g}\n", from_bits<double>(0x7ff0000000000000)));
+RUN(PRINT("{:g}\n", from_bits<double>(0xfff0000000000000)));
+RUN(PRINT("{:f}\n", from_bits<double>(0x7ff0000000000000)));
+RUN(PRINT("{:e}\n", from_bits<double>(0x7ff0000000000000)));
 RUN(PRINT("{:+f}\n", 3.14));
 
 // {:F} — uppercase INF/NAN
 RUN(PRINT("{:F}\n", 7.14));
-RUN(PRINT("{:F}\n", 1.0 / 0.0));
-RUN(PRINT("{:F}\n", -1.0 / 0.0));
+RUN(PRINT("{:F}\n", from_bits<double>(0x7ff0000000000000)));
+RUN(PRINT("{:F}\n", from_bits<double>(0xfff0000000000000)));
 
 // {:#} — alternate form on floats
 RUN(PRINT("{:#g}\n", 1.0));
@@ -83,25 +83,25 @@ RUN(PRINT("{:g}\n", std::numeric_limits<float>::min()));   // smallest normal
 RUN(PRINT("{:e}\n", std::numeric_limits<float>::min()));
 RUN(PRINT("{:g}\n", std::numeric_limits<float>::denorm_min()));
 
-// NaN (quiet). UB under fast-math (-ffinite-math-only), test_fast_math.cpp has run-time ones.
-RUN(PRINT("{:f}\n", std::numeric_limits<float>::quiet_NaN()));
-RUN(PRINT("{:g}\n", std::numeric_limits<float>::quiet_NaN()));
-RUN(PRINT("{:F}\n", std::numeric_limits<float>::quiet_NaN()));
-RUN(PRINT("{:f}\n", std::numeric_limits<double>::quiet_NaN()));
+// NaN (quiet), built from bits (from_bits, capture.hpp).
+RUN(PRINT("{:f}\n", from_bits<float>(0x7fc00000)));
+RUN(PRINT("{:g}\n", from_bits<float>(0x7fc00000)));
+RUN(PRINT("{:F}\n", from_bits<float>(0x7fc00000)));
+RUN(PRINT("{:f}\n", from_bits<double>(0x7ff8000000000000)));
 
-// Negative inf (float). UB under fast-math (-ffinite-math-only), test_fast_math.cpp has run-time ones.
-RUN(PRINT("{:f}\n", -1.0f / 0.0f));
-RUN(PRINT("{:g}\n", -1.0f / 0.0f));
-RUN(PRINT("{:F}\n", -1.0f / 0.0f));
+// Negative inf (float), built from bits.
+RUN(PRINT("{:f}\n", from_bits<float>(0xff800000)));
+RUN(PRINT("{:g}\n", from_bits<float>(0xff800000)));
+RUN(PRINT("{:F}\n", from_bits<float>(0xff800000)));
 
-// Default format for float/double specials (covers ACPP dragonbox inf/nan path).
-// UB under fast-math (-ffinite-math-only), test_fast_math.cpp has run-time ones.
-RUN(PRINT("{}\n", 1.0 / 0.0));
-RUN(PRINT("{}\n", -1.0 / 0.0));
-RUN(PRINT("{}\n", 0.0 / 0.0));
-RUN(PRINT("{}\n", 1.0f / 0.0f));
-RUN(PRINT("{}\n", -1.0f / 0.0f));
-RUN(PRINT("{}\n", 0.0f / 0.0f));
+// Default format for float/double specials (covers ACPP dragonbox inf/nan path),
+// built from bits.
+RUN(PRINT("{}\n", from_bits<double>(0x7ff0000000000000)));
+RUN(PRINT("{}\n", from_bits<double>(0xfff0000000000000)));
+RUN(PRINT("{}\n", from_bits<double>(0x7ff8000000000000)));
+RUN(PRINT("{}\n", from_bits<float>(0x7f800000)));
+RUN(PRINT("{}\n", from_bits<float>(0xff800000)));
+RUN(PRINT("{}\n", from_bits<float>(0x7fc00000)));
 
 // {:g} with precision that triggers prec=1 fallback
 RUN(PRINT("{:.0g}\n", 3.14));
@@ -237,7 +237,7 @@ RUN(PRINT("[{:#}]\n", 0.5));
 RUN(PRINT("[{:>12}]\n", -0.0));
 RUN(PRINT("[{:<+10}]\n", 1.5e-300));
 RUN(PRINT("[{:#}]\n", 1e-7f));
-RUN(PRINT("[{:012}]\n", std::numeric_limits<double>::infinity())); // UB under fast-math
+RUN(PRINT("[{:012}]\n", from_bits<double>(0x7ff0000000000000)));
 RUN(PRINT("[{:.3}]\n", 3.14159265));                    // no type + precision = g
 
 // Precision above 127 (stored in 8 bits, it wrapped negative).
@@ -255,19 +255,19 @@ RUN(PRINT("{}\n", std::numeric_limits<float>::min()));
 RUN(PRINT("{}\n", std::numeric_limits<float>::denorm_min()));
 RUN(PRINT("{}\n", std::numeric_limits<double>::max()));
 RUN(PRINT("{}\n", std::numeric_limits<double>::min()));
-// The next three: UB under fast-math (-ffinite-math-only), test_fast_math.cpp has run-time ones.
-RUN(PRINT("{}\n", std::numeric_limits<float>::infinity()));
-RUN(PRINT("{}\n", -std::numeric_limits<float>::infinity()));
-RUN(PRINT("{}\n", std::numeric_limits<float>::quiet_NaN()));
+// The next three are built from bits (from_bits, capture.hpp).
+RUN(PRINT("{}\n", from_bits<float>(0x7f800000)));
+RUN(PRINT("{}\n", from_bits<float>(0xff800000)));
+RUN(PRINT("{}\n", from_bits<float>(0x7fc00000)));
 
 // ── Float formatting fixes ────────────────────────────────────────────────────
-// The NaN and inf cases below: UB under fast-math (-ffinite-math-only), test_fast_math.cpp has run-time ones.
+// The NaN and inf cases below are built from bits.
 // '+' on NaN. Buffer path only: on the specifiers path the sign of a NaN is
 // up to the printf implementation (glibc: "+nan", macOS libc: "nan").
-RUN(PRINT("[{:+}]\n", std::numeric_limits<float>::quiet_NaN()));
+RUN(PRINT("[{:+}]\n", from_bits<float>(0x7fc00000)));
 // '0' is ignored for inf/nan.
-RUN(PRINT("[{:010}]\n", std::numeric_limits<double>::infinity()));
-RUN(PRINT("[{:010f}]\n", -std::numeric_limits<double>::infinity()));
-RUN(PRINT("[{:010e}]\n", std::numeric_limits<double>::quiet_NaN()));
+RUN(PRINT("[{:010}]\n", from_bits<double>(0x7ff0000000000000)));
+RUN(PRINT("[{:010f}]\n", from_bits<double>(0xfff0000000000000)));
+RUN(PRINT("[{:010e}]\n", from_bits<double>(0x7ff8000000000000)));
 
 #endif

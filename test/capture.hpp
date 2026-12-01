@@ -98,6 +98,15 @@ template <typename T> FMT_HD T opaque(T v) {
   return x;
 }
 
+// A float from its bits, at run time. NaN and infinity written as literals
+// or computed (1.0 / 0.0, numeric_limits<T>::infinity()) are undefined under
+// -ffinite-math-only (the fast-math ids), and the sign of 0.0 / 0.0 depends
+// on where it is computed (#73): the tests build them from bits instead.
+template <typename T>
+FMT_HD T from_bits(std::conditional_t<sizeof(T) == 4, uint32_t, uint64_t> bits) {
+  return __builtin_bit_cast(T, opaque(bits));
+}
+
 // Each argument of a RUN(PRINT(...)) on the device (test_body.inc): a number
 // goes through opaque, so the compiler cannot fold ffmt's code for its value
 // (a user's print takes a run-time value: tests and resource numbers then

@@ -22,7 +22,7 @@
   #define FFMT_COMPILER_ACPP 0
 #endif
 
-// ── Knob 1: formatting path ─────────────────────────────────────────────
+// ── Formatting path ─────────────────────────────────────────────────────
 // 1 = buffer path      (build a char[] in fmt_buf, emit once via
 //                       FFMT_EMIT_BUFFER).
 // 0 = specifiers path  (compile-time printf format string, emit via
@@ -73,60 +73,6 @@
   #endif
 #endif
 
-// ── OpenMP-target-SPIR64 auto-install (icpx-only) ────────────────────────
-// When the TU is built with `icpx -fiopenmp -fopenmp-targets=spir64` (no
-// -fsycl), set up the SPIRV path pointed at __spirv_ocl_printf. The user
-// just `#include`s the header and uses FFMT_PRINTLN inside #pragma omp
-// target — no scaffolding required.
-//
-// Gated on __INTEL_LLVM_COMPILER because __spirv_ocl_printf is an icpx
-// builtin; nvc++/clang/gcc OpenMP backends use a different mechanism and
-// shouldn't get this code path. Also gated off when SYCL is in the same TU
-// (SYCL_LANGUAGE_VERSION) — there the SYCL printf wins. ACPP also takes
-// precedence; if you're mixing acpp with OpenMP, you probably wanted the
-// buffer path.
-#if defined(__INTEL_LLVM_COMPILER) && defined(_OPENMP) \
-    && !defined(SYCL_LANGUAGE_VERSION) && !FFMT_COMPILER_ACPP \
-    && !defined(FFMT_EMIT_PRINTF)
-  // __spirv_ocl_printf, declared as a template with both opencl_constant and
-  // plain overloads — overload resolution picks the right one based on the
-  // AS of our format string (always AS=2 thanks to FFMT_CONST_AS below).
-  #if defined(__SPIR__) || defined(__SPIRV__)
-    template <typename... Args>
-    extern int __spirv_ocl_printf(
-        const __attribute__((opencl_constant)) char* Format, Args... args);
-    template <typename... Args>
-    extern int __spirv_ocl_printf(const char* Format, Args... args);
-  #endif
-  // A macro, not a wrapper function: at -O0 icpx keeps a wrapper's format
-  // parameter in a private alloca, even when inlined, and the SPIR-V printf
-  // no longer sees the constant literal: every print crashes
-  // (toolchain_bugs/icpx_omp_O0_printf_wrapper.cpp).
-  #if defined(__SPIR__) || defined(__SPIRV__)
-    #define FFMT_EMIT_PRINTF(...) __spirv_ocl_printf(__VA_ARGS__)
-  #else
-    #define FFMT_EMIT_PRINTF(...) ::printf(__VA_ARGS__) // host pass of the TU
-  #endif
-#endif
-
-// ── printf auto-install: clang OpenMP, CUDA, HIP ────────────────────────
-// When the TU is built with clang -fopenmp (offloading or not), as CUDA
-// or as HIP, the buffer path's emit is printf("%s", buf). Unlike
-// icpx-SPIR64, NVPTX's printf accepts any pointer-to-char as the format
-// string (verified empirically — runtime buffers, static constexpr arrays,
-// all fine). The clang-OMP gate excludes __INTEL_LLVM_COMPILER (icpx
-// defines __clang__ too, but routes through the SPIR64 path above).
-// SYCL / ACPP / a user-defined hook all win over this.
-#if !defined(FFMT_EMIT_BUFFER) && !defined(SYCL_LANGUAGE_VERSION) \
-    && !FFMT_COMPILER_ACPP \
-    && ( (defined(__clang__) && defined(_OPENMP) && !defined(__INTEL_LLVM_COMPILER)) \
-         || defined(__CUDACC__) || defined(__HIPCC__) )
-  // printf("%s", buf) — literal format, buffer as %s arg. % chars in the
-  // buffer pass through verbatim (printf doesn't re-interpret %s args).
-  #define FFMT_EMIT_BUFFER(out, escape_pct) \
-    do { (void)(escape_pct); ::printf("%s", (out).data); } while (0)
-#endif
-
 // ── Address-space attribute for SPIRV-path format strings ───────────────
 // The SPIR backend's printf requires the format string to live in
 // address-space 2 (opencl_constant). SYCL has a clang pass
@@ -144,43 +90,43 @@
   #endif
 #endif
 
-// ── Emit hook defaults ──────────────────────────────────────────────────
-// FFMT_EMIT_BUFFER(out, escape_pct) — buffer path: emit out.data as a
-//   null-terminated char[]. `escape_pct` is a hint that the emit syscall
-//   treats % as a format specifier (CUDA vprintf via ACPP); verbatim
-//   writers ignore it.
-// FFMT_EMIT_PRINTF(fmt, ...) — SPIRV path: invoke a printf-like sink.
-// Either may be user-defined before include to plug in OpenMP, custom
-// streams, instrumented emit, etc.
-//
-// Defaults:
-//   ACPP buffer path: JIT-branch on device vs host backend (__acpp_sscp_print
-//     vs fputs), escaping % only on the device path.
-//   clang OpenMP, CUDA, HIP buffer path: printf("%s", buf) (installed above).
-//   Otherwise buffer: plain fputs (host test, g++ even with -fopenmp,
-//     clang without it).
-//   SPIRV with SYCL: sycl::ext::oneapi::experimental::printf.
-//   SPIRV with icpx OpenMP: __spirv_ocl_printf on the device, ::printf on
-//     the host pass (installed above).
-//   SPIRV otherwise: ::printf (host test, etc.).
+// ── Emit hooks ──────────────────────────────────────────────────────────
+// Either may be user-defined before include (custom streams, instrumented
+// emit, ...).
+// FFMT_EMIT_PRINTF(fmt, ...) — specifiers path: a printf-like sink.
 #if !defined(FFMT_EMIT_PRINTF)
   #if defined(SYCL_LANGUAGE_VERSION)
     #define FFMT_EMIT_PRINTF(...) ::sycl::ext::oneapi::experimental::printf(__VA_ARGS__)
+  #elif defined(__INTEL_LLVM_COMPILER) && defined(_OPENMP) && !FFMT_COMPILER_ACPP \
+      && (defined(__SPIR__) || defined(__SPIRV__))
+    // icpx OpenMP offload to SPIR-V (its host pass takes ::printf below).
+    // __spirv_ocl_printf is an icpx builtin; of its two overloads, the
+    // format's address space picks one (always 2, see FFMT_CONST_AS).
+    template <typename... Args>
+    extern int __spirv_ocl_printf(
+        const __attribute__((opencl_constant)) char* Format, Args... args);
+    template <typename... Args>
+    extern int __spirv_ocl_printf(const char* Format, Args... args);
+    // A macro, not a wrapper function: at -O0 icpx keeps a wrapper's format
+    // parameter in a private alloca, even when inlined, and the SPIR-V printf
+    // no longer sees the constant literal: every print crashes
+    // (toolchain_bugs/icpx_omp_O0_printf_wrapper.cpp).
+    #define FFMT_EMIT_PRINTF(...) __spirv_ocl_printf(__VA_ARGS__)
   #else
     #define FFMT_EMIT_PRINTF(...) ::printf(__VA_ARGS__)
   #endif
 #endif
 
-// Default FFMT_EMIT_BUFFER. Signature: (fmt_buf& out, bool escape_pct).
-// `out.data` is already null-terminated when this macro is expanded.
-// `escape_pct` is a hint that the backend's emit syscall treats % as a
-// format specifier (CUDA vprintf); ignore it if your emit is verbatim.
+// FFMT_EMIT_BUFFER(out, escape_pct) — buffer path: emit out.data, a
+// null-terminated char[]. `escape_pct` is a hint that the output may hold
+// a '%', which matters only to a sink that takes it as a printf format
+// (AdaptiveCpp's device print); verbatim writers ignore it.
 #if !defined(FFMT_EMIT_BUFFER)
   #if FFMT_COMPILER_ACPP
     // ACPP SSCP: JIT-branch on the actual backend.
     //   host SSCP: fputs (verbatim, no % escaping needed)
     //   device SSCP (PTX/CUDA): __acpp_sscp_print → vprintf, needs % escaping
-    #define FFMT_EMIT_BUFFER(out, escape_pct)                              \
+    #define FFMT_EMIT_BUFFER(out, escape_pct)                                  \
       __acpp_if_target_sscp(                                                   \
         ::sycl::AdaptiveCpp_jit::compile_if_else(                              \
           ::sycl::AdaptiveCpp_jit::reflect<                                    \
@@ -189,29 +135,32 @@
           [&](){ ::fputs((out).data, stdout); },                               \
           [&](){                                                               \
             if (escape_pct)                                                    \
-              ::ffmt::detail::buffer_path::                    \
-                escape_percent_inplace(out);                                   \
+              ::ffmt::detail::buffer_path::escape_percent_inplace(out);        \
             (out).data[(out).len] = '\0';                                      \
             __acpp_sscp_print((out).data);                                     \
           });                                                                  \
       )
+  #elif !defined(SYCL_LANGUAGE_VERSION) && (defined(__CUDACC__) || defined(__HIPCC__) \
+      || (defined(__clang__) && defined(_OPENMP) && !defined(__INTEL_LLVM_COMPILER)))
+    // clang OpenMP (not icpx, which defines __clang__ too), CUDA and HIP,
+    // host pass included: printf("%s", buf). The device printf takes any
+    // char pointer as a %s argument and prints it verbatim.
+    #define FFMT_EMIT_BUFFER(out, escape_pct) \
+      do { (void)(escape_pct); ::printf("%s", (out).data); } while (0)
   #else
-    // Everything else (g++ even with -fopenmp, clang without it, the host
-    // tests; DPC++ and icpx OpenMP too, unused on their specifiers path):
-    // verbatim fputs. clang OpenMP (not icpx), CUDA and HIP, host pass
-    // included, got printf("%s") above.
+    // Everything else (the host tests, g++ even with -fopenmp, clang without
+    // it; DPC++ and icpx OpenMP too, unused on their specifiers path):
+    // verbatim fputs.
     #define FFMT_EMIT_BUFFER(out, escape_pct) \
       do { (void)(escape_pct); ::fputs((out).data, stdout); } while (0)
   #endif
 #endif
 
-#include <algorithm> // std::copy_n
 #include <array>
 #include <concepts>
 #include <cstddef>
 #include <cstdint>
 #include <limits>
-#include <optional>
 #include <tuple>
 #include <type_traits>
 #include <utility> // std::index_sequence
@@ -290,12 +239,6 @@ FMT_HD inline auto umul192_lower128(uint64_t x, uint128 y) noexcept -> uint128 {
   return {high + high_low.high(), high_low.low()};
 }
 
-FMT_HD inline auto umul96_upper64(uint32_t x, uint64_t y) noexcept -> uint64_t {
-  return umul128_upper64(static_cast<uint64_t>(x) << 32, y);
-}
-
-FMT_HD inline auto umul96_lower64(uint32_t x, uint64_t y) noexcept -> uint64_t { return x * y; }
-
 FMT_HD inline auto rotr(uint32_t n, uint32_t r) noexcept -> uint32_t {
   r &= 31;
   return (n >> r) | (n << (32 - r));
@@ -318,31 +261,24 @@ template <typename T> struct float_info;
 
 template <> struct float_info<float> {
   using carrier_uint = uint32_t;
-  static constexpr int exponent_bits = 8;
   static constexpr int kappa = 1;
   static constexpr int big_divisor = 100;
   static constexpr int small_divisor = 10;
   static constexpr int min_k = -31;
-  static constexpr int max_k = 46;
-  static constexpr int shorter_interval_tie_lower_threshold = -35;
-  static constexpr int shorter_interval_tie_upper_threshold = -35;
+  static constexpr int shorter_interval_tie = -35;
 };
 
 template <> struct float_info<double> {
   using carrier_uint = uint64_t;
-  static constexpr int exponent_bits = 11;
   static constexpr int kappa = 2;
   static constexpr int big_divisor = 1000;
   static constexpr int small_divisor = 100;
   static constexpr int min_k = -292;
-  static constexpr int max_k = 341;
-  static constexpr int shorter_interval_tie_lower_threshold = -77;
-  static constexpr int shorter_interval_tie_upper_threshold = -77;
+  static constexpr int shorter_interval_tie = -77;
 };
 
 template <typename T> struct decimal_fp {
-  using significand_type = typename float_info<T>::carrier_uint;
-  significand_type significand;
+  typename float_info<T>::carrier_uint significand;
   int exponent;
 };
 
@@ -353,11 +289,7 @@ template <typename Float> constexpr auto num_significand_bits() -> int {
 template <typename Float>
 constexpr auto exponent_mask() -> typename float_info<Float>::carrier_uint {
   using uint = typename float_info<Float>::carrier_uint;
-  return ((uint(1) << float_info<Float>::exponent_bits) - 1) << num_significand_bits<Float>();
-}
-
-template <typename Float> constexpr auto exponent_bias() -> int {
-  return std::numeric_limits<Float>::max_exponent - 1;
+  return (~uint(0) >> 1) & ~((uint(1) << num_significand_bits<Float>()) - 1);
 }
 
 struct div_info {
@@ -384,12 +316,23 @@ FMT_HD inline auto divide_by_10_to_kappa_plus_1(uint64_t n) noexcept -> uint64_t
   return umul128_upper64(n, 2361183241434822607ull) >> 7;
 }
 
+template <typename U> struct mul_result {
+  U result;
+  bool is_integer;
+};
+struct mul_parity_result {
+  bool parity;
+  bool is_integer;
+};
+
+// The upper 64 bits of a cache entry: all that the delta and the shorter-
+// interval bounds read.
+FMT_HD inline auto high64(uint64_t cache) noexcept -> uint64_t { return cache; }
+FMT_HD inline auto high64(const uint128 &cache) noexcept -> uint64_t { return cache.high(); }
+
 template <typename T> struct cache_accessor;
 
 template <> struct cache_accessor<float> {
-  using carrier_uint = uint32_t;
-  using cache_entry_type = uint64_t;
-
   static FMT_HD auto get_cached_power(int k) noexcept -> uint64_t {
     // Function-local, not at namespace scope: nvcc lets device code index a
     // namespace-scope constexpr array only in a constant expression (#64).
@@ -417,55 +360,20 @@ template <> struct cache_accessor<float> {
     return float_pow10_table[k - float_info<float>::min_k];
   }
 
-  struct compute_mul_result {
-    carrier_uint result;
-    bool is_integer;
-  };
-  struct compute_mul_parity_result {
-    bool parity;
-    bool is_integer;
-  };
-
-  static FMT_HD auto compute_mul(carrier_uint u,
-                          const cache_entry_type &cache) noexcept -> compute_mul_result {
-    auto r = umul96_upper64(u, cache);
-    return {static_cast<carrier_uint>(r >> 32), static_cast<carrier_uint>(r) == 0};
+  static FMT_HD auto compute_mul(uint32_t u, const uint64_t &cache) noexcept
+      -> mul_result<uint32_t> {
+    auto r = umul128_upper64(static_cast<uint64_t>(u) << 32, cache);
+    return {static_cast<uint32_t>(r >> 32), static_cast<uint32_t>(r) == 0};
   }
 
-  static FMT_HD auto compute_delta(const cache_entry_type &cache, int beta) noexcept -> uint32_t {
-    return static_cast<uint32_t>(cache >> (64 - 1 - beta));
-  }
-
-  static FMT_HD auto compute_mul_parity(carrier_uint two_f, const cache_entry_type &cache,
-                                 int beta) noexcept -> compute_mul_parity_result {
-    auto r = umul96_lower64(two_f, cache);
+  static FMT_HD auto compute_mul_parity(uint32_t two_f, const uint64_t &cache,
+                                        int beta) noexcept -> mul_parity_result {
+    uint64_t r = two_f * cache;
     return {((r >> (64 - beta)) & 1) != 0, static_cast<uint32_t>(r >> (32 - beta)) == 0};
-  }
-
-  static FMT_HD auto compute_left_endpoint_for_shorter_interval_case(const cache_entry_type &cache,
-                                                              int beta) noexcept -> carrier_uint {
-    return static_cast<carrier_uint>((cache - (cache >> (num_significand_bits<float>() + 2))) >>
-                                     (64 - num_significand_bits<float>() - 1 - beta));
-  }
-
-  static FMT_HD auto compute_right_endpoint_for_shorter_interval_case(const cache_entry_type &cache,
-                                                               int beta) noexcept -> carrier_uint {
-    return static_cast<carrier_uint>((cache + (cache >> (num_significand_bits<float>() + 1))) >>
-                                     (64 - num_significand_bits<float>() - 1 - beta));
-  }
-
-  static FMT_HD auto compute_round_up_for_shorter_interval_case(const cache_entry_type &cache,
-                                                         int beta) noexcept -> carrier_uint {
-    return (static_cast<carrier_uint>(cache >> (64 - num_significand_bits<float>() - 2 - beta)) +
-            1) /
-           2;
   }
 };
 
 template <> struct cache_accessor<double> {
-  using carrier_uint = uint64_t;
-  using cache_entry_type = uint128;
-
   static FMT_HD auto get_cached_power(int k) noexcept -> uint128 {
     constexpr int compression_ratio = 27;
     // Function-local, not at namespace scope: nvcc lets device code index a
@@ -517,172 +425,109 @@ template <> struct cache_accessor<double> {
     return {recovered_cache.high(), recovered_cache.low() + 1};
   }
 
-  struct compute_mul_result {
-    carrier_uint result;
-    bool is_integer;
-  };
-  struct compute_mul_parity_result {
-    bool parity;
-    bool is_integer;
-  };
-
-  static FMT_HD auto compute_mul(carrier_uint u,
-                          const cache_entry_type &cache) noexcept -> compute_mul_result {
+  static FMT_HD auto compute_mul(uint64_t u, const uint128 &cache) noexcept
+      -> mul_result<uint64_t> {
     auto r = umul192_upper128(u, cache);
     return {r.high(), r.low() == 0};
   }
 
-  static FMT_HD auto compute_delta(const cache_entry_type &cache, int beta) noexcept -> uint32_t {
-    return static_cast<uint32_t>(cache.high() >> (64 - 1 - beta));
-  }
-
-  static FMT_HD auto compute_mul_parity(carrier_uint two_f, const cache_entry_type &cache,
-                                 int beta) noexcept -> compute_mul_parity_result {
+  static FMT_HD auto compute_mul_parity(uint64_t two_f, const uint128 &cache,
+                                        int beta) noexcept -> mul_parity_result {
     auto r = umul192_lower128(two_f, cache);
     return {((r.high() >> (64 - beta)) & 1) != 0,
             ((r.high() << beta) | (r.low() >> (64 - beta))) == 0};
   }
-
-  static FMT_HD auto compute_left_endpoint_for_shorter_interval_case(const cache_entry_type &cache,
-                                                              int beta) noexcept -> carrier_uint {
-    return (cache.high() - (cache.high() >> (num_significand_bits<double>() + 2))) >>
-           (64 - num_significand_bits<double>() - 1 - beta);
-  }
-
-  static FMT_HD auto compute_right_endpoint_for_shorter_interval_case(const cache_entry_type &cache,
-                                                               int beta) noexcept -> carrier_uint {
-    return (cache.high() + (cache.high() >> (num_significand_bits<double>() + 1))) >>
-           (64 - num_significand_bits<double>() - 1 - beta);
-  }
-
-  static FMT_HD auto compute_round_up_for_shorter_interval_case(const cache_entry_type &cache,
-                                                         int beta) noexcept -> carrier_uint {
-    return ((cache.high() >> (64 - num_significand_bits<double>() - 2 - beta)) + 1) / 2;
-  }
 };
 
-FMT_HD inline auto remove_trailing_zeros(uint32_t &n, int s = 0) noexcept -> int {
-  constexpr uint32_t mod_inv_5 = 0xcccccccd;
-  constexpr uint32_t mod_inv_25 = 0xc28f5c29;
+// Strips the trailing decimal zeros of n; returns s plus their count.
+template <typename U> FMT_HD inline auto remove_trailing_zeros(U &n, int s = 0) noexcept -> int {
+  if constexpr (sizeof(U) == 8) {
+    if (n % 100000000u == 0) { // the rest fits 32 bits
+      auto n32 = static_cast<uint32_t>(n / 100000000u);
+      s = remove_trailing_zeros(n32, 8);
+      n = n32;
+      return s;
+    }
+  }
+  // Inverses of 5 and 25 mod 2^64; their low halves are those mod 2^32.
+  constexpr U mod_inv_5 = static_cast<U>(0xcccccccccccccccdull);
+  constexpr U mod_inv_25 = static_cast<U>(0x8f5c28f5c28f5c29ull);
+  constexpr U max = ~U(0);
   while (true) {
     auto q = rotr(n * mod_inv_25, 2);
-    if (q > UINT32_MAX / 100)
+    if (q > max / 100)
       break;
     n = q;
     s += 2;
   }
   auto q = rotr(n * mod_inv_5, 1);
-  if (q <= UINT32_MAX / 10) {
+  if (q <= max / 10) {
     n = q;
     s |= 1;
   }
   return s;
-}
-
-FMT_HD inline auto remove_trailing_zeros(uint64_t &n) noexcept -> int {
-  constexpr uint32_t ten8 = 100000000u;
-  if ((n % ten8) == 0) {
-    auto n32 = static_cast<uint32_t>(n / ten8);
-    int s = remove_trailing_zeros(n32, 8);
-    n = n32;
-    return s;
-  }
-  constexpr uint64_t mod_inv_5 = 0xcccccccccccccccd;
-  constexpr uint64_t mod_inv_25 = 0x8f5c28f5c28f5c29;
-  int s = 0;
-  while (true) {
-    auto q = rotr(n * mod_inv_25, 2);
-    if (q > UINT64_MAX / 100)
-      break;
-    n = q;
-    s += 2;
-  }
-  auto q = rotr(n * mod_inv_5, 1);
-  if (q <= UINT64_MAX / 10) {
-    n = q;
-    s |= 1;
-  }
-  return s;
-}
-
-template <typename T>
-FMT_HD auto is_left_endpoint_integer_shorter_interval(int exponent) noexcept -> bool {
-  return exponent >= 2 && exponent <= 3;
 }
 
 template <typename T> FMT_HD inline auto shorter_interval_case(int exponent) noexcept -> decimal_fp<T> {
+  using carrier_uint = typename float_info<T>::carrier_uint;
+  constexpr int sb = num_significand_bits<T>();
   decimal_fp<T> ret;
   const int minus_k = floor_log10_pow2_minus_log10_4_over_3(exponent);
   const int beta = exponent + floor_log2_pow10(-minus_k);
+  const uint64_t cache = high64(cache_accessor<T>::get_cached_power(-minus_k));
 
-  using cache_entry_type = typename cache_accessor<T>::cache_entry_type;
-  const cache_entry_type cache = cache_accessor<T>::get_cached_power(-minus_k);
-
-  auto xi = cache_accessor<T>::compute_left_endpoint_for_shorter_interval_case(cache, beta);
-  auto zi = cache_accessor<T>::compute_right_endpoint_for_shorter_interval_case(cache, beta);
-
-  if (!is_left_endpoint_integer_shorter_interval<T>(exponent))
+  auto xi = static_cast<carrier_uint>((cache - (cache >> (sb + 2))) >> (64 - sb - 1 - beta));
+  auto zi = static_cast<carrier_uint>((cache + (cache >> (sb + 1))) >> (64 - sb - 1 - beta));
+  if (exponent < 2 || exponent > 3) // the left endpoint is not an integer
     ++xi;
 
   ret.significand = zi / 10;
   if (ret.significand * 10 >= xi) {
-    ret.exponent = minus_k + 1;
-    ret.exponent += remove_trailing_zeros(ret.significand);
+    ret.exponent = minus_k + 1 + remove_trailing_zeros(ret.significand);
     return ret;
   }
 
-  ret.significand = cache_accessor<T>::compute_round_up_for_shorter_interval_case(cache, beta);
+  ret.significand = (static_cast<carrier_uint>(cache >> (64 - sb - 2 - beta)) + 1) / 2;
   ret.exponent = minus_k;
-
-  if (exponent >= float_info<T>::shorter_interval_tie_lower_threshold &&
-      exponent <= float_info<T>::shorter_interval_tie_upper_threshold) {
-    ret.significand = ret.significand % 2 == 0 ? ret.significand : ret.significand - 1;
-  } else if (ret.significand < xi) {
+  if (exponent == float_info<T>::shorter_interval_tie)
+    ret.significand -= ret.significand % 2;
+  else if (ret.significand < xi)
     ++ret.significand;
-  }
   return ret;
 }
 
 template <typename T> FMT_HD auto to_decimal(T x) noexcept -> decimal_fp<T> {
   using carrier_uint = typename float_info<T>::carrier_uint;
-  using cache_entry_type = typename cache_accessor<T>::cache_entry_type;
+  constexpr int sb = num_significand_bits<T>();
   auto br = __builtin_bit_cast(carrier_uint, x);
-
-  const carrier_uint significand_mask =
-      (static_cast<carrier_uint>(1) << num_significand_bits<T>()) - 1;
-  carrier_uint significand = (br & significand_mask);
-  int exponent = static_cast<int>((br & exponent_mask<T>()) >> num_significand_bits<T>());
+  carrier_uint significand = br & ((static_cast<carrier_uint>(1) << sb) - 1);
+  int exponent = static_cast<int>((br & exponent_mask<T>()) >> sb);
 
   if (exponent != 0) {
-    exponent -= exponent_bias<T>() + num_significand_bits<T>();
+    exponent -= std::numeric_limits<T>::max_exponent - 1 + sb;
     if (significand == 0)
       return shorter_interval_case<T>(exponent);
-    significand |= (static_cast<carrier_uint>(1) << num_significand_bits<T>());
+    significand |= static_cast<carrier_uint>(1) << sb;
   } else {
     if (significand == 0)
       return {0, 0};
-    exponent = std::numeric_limits<T>::min_exponent - num_significand_bits<T>() - 1;
+    exponent = std::numeric_limits<T>::min_exponent - sb - 1;
   }
 
-  const bool include_left_endpoint = (significand % 2 == 0);
-  const bool include_right_endpoint = include_left_endpoint;
-
+  const bool include_endpoints = significand % 2 == 0;
   const int minus_k = floor_log10_pow2(exponent) - float_info<T>::kappa;
-  const cache_entry_type cache = cache_accessor<T>::get_cached_power(-minus_k);
+  const auto cache = cache_accessor<T>::get_cached_power(-minus_k);
   const int beta = exponent + floor_log2_pow10(-minus_k);
-
-  const uint32_t deltai = cache_accessor<T>::compute_delta(cache, beta);
+  const uint32_t deltai = static_cast<uint32_t>(high64(cache) >> (64 - 1 - beta));
   const carrier_uint two_fc = significand << 1;
-
-  const typename cache_accessor<T>::compute_mul_result z_mul =
-      cache_accessor<T>::compute_mul((two_fc | 1) << beta, cache);
+  const auto z_mul = cache_accessor<T>::compute_mul((two_fc | 1) << beta, cache);
 
   decimal_fp<T> ret;
   ret.significand = divide_by_10_to_kappa_plus_1(z_mul.result);
   uint32_t r = static_cast<uint32_t>(z_mul.result - float_info<T>::big_divisor * ret.significand);
 
   if (r < deltai) {
-    if (r == 0 && (z_mul.is_integer & !include_right_endpoint)) {
+    if (r == 0 && (z_mul.is_integer & !include_endpoints)) {
       --ret.significand;
       r = float_info<T>::big_divisor;
       goto small_divisor;
@@ -690,14 +535,12 @@ template <typename T> FMT_HD auto to_decimal(T x) noexcept -> decimal_fp<T> {
   } else if (r > deltai) {
     goto small_divisor;
   } else {
-    const typename cache_accessor<T>::compute_mul_parity_result x_mul =
-        cache_accessor<T>::compute_mul_parity(two_fc - 1, cache, beta);
-    if (!(x_mul.parity | (x_mul.is_integer & include_left_endpoint)))
+    const auto x_mul = cache_accessor<T>::compute_mul_parity(two_fc - 1, cache, beta);
+    if (!(x_mul.parity | (x_mul.is_integer & include_endpoints)))
       goto small_divisor;
   }
 
-  ret.exponent = minus_k + float_info<T>::kappa + 1;
-  ret.exponent += remove_trailing_zeros(ret.significand);
+  ret.exponent = minus_k + float_info<T>::kappa + 1 + remove_trailing_zeros(ret.significand);
   return ret;
 
 small_divisor:
@@ -754,6 +597,10 @@ template <typename T> constexpr auto exp_upper() -> int {
   return std::numeric_limits<T>::digits10 + 1 < 16 ? std::numeric_limits<T>::digits10 + 1 : 16;
 }
 
+// ── begin: written this way for GPU register pressure ─────────────────────
+// Shorter forms print the same but grew kernels in the CI resources check
+// (registers, private memory, spills; test/resource_usage.py). Measure
+// before changing.
 template <typename T> FMT_HD inline auto format_shortest(char *buf, T value) -> int {
   // No zero test here: to_decimal returns {0, 0} for a zero, which prints
   // "0" below. A test such as (bit_cast(value) << 1) == 0 is folded by clang
@@ -812,6 +659,7 @@ template <typename T> FMT_HD inline auto format_shortest(char *buf, T value) -> 
   }
   return static_cast<int>(p - buf);
 }
+// ── end: written this way for GPU register pressure ───────────────────────
 
 } // namespace dragonbox
 #ifdef _OPENMP
@@ -825,20 +673,17 @@ template <size_t N> struct fixed_string {
   char data[N]{};
 
   constexpr fixed_string() = default;
-  constexpr fixed_string(const char (&s)[N]) { std::copy_n(s, N, data); }
+  constexpr fixed_string(const char (&s)[N]) {
+    for (size_t i = 0; i < N; i++) data[i] = s[i];
+  }
 
   constexpr char operator[](size_t i) const { return data[i]; }
 };
 
 template <size_t N> fixed_string(const char (&)[N]) -> fixed_string<N>;
 
-// Length of a fixed_string (excluding null terminator)
-template <size_t N> consteval size_t flen(const fixed_string<N> &) {
-  static_assert(
-      N >= 1,
-      "Implementation Error: fixed_string must include null terminator. Something did go wrong");
-  return N - 1;
-}
+// Length without the terminator.
+template <size_t N> consteval size_t flen(const fixed_string<N> &) { return N - 1; }
 
 // ============================================================
 // placeholder_info — describes the first placeholder found
@@ -852,6 +697,10 @@ struct placeholder_info {
   int index = -1; // -1 = auto ({}), >=0 = positional ({N})
 };
 
+// ── begin: written this way for GPU register pressure ─────────────────────
+// Shorter forms print the same but grew kernels in the CI resources check
+// (registers, private memory, spills; test/resource_usage.py). Measure
+// before changing.
 // find_placeholder's result, used like std::optional (if (ph), ph->...).
 // Not std::optional itself: libstdc++'s accessors assert through a
 // host-only function (__glibcxx_assert_fail), which clang-CUDA rejects in
@@ -862,6 +711,7 @@ struct found_placeholder {
   constexpr explicit operator bool() const { return found; }
   constexpr const placeholder_info *operator->() const { return &info; }
 };
+// ── end: written this way for GPU register pressure ───────────────────────
 
 // ============================================================
 // Literal segment: unescape {{ → {, }} → } (and optionally % → %%)
@@ -871,39 +721,23 @@ struct found_placeholder {
 // format string "%" → "%%". out == nullptr only measures it.
 template <fixed_string Fmt, size_t Begin, size_t End, bool EscapePercent = true>
 consteval size_t walk_literal(char *out, size_t pos = 0) {
-  size_t i = Begin;
-  while (i < End) {
-    if (i + 1 < End && Fmt[i] == '{' && Fmt[i + 1] == '{') {
-      if (out)
-        out[pos] = '{';
-      pos++;
-      i += 2;
-    } else if (i + 1 < End && Fmt[i] == '}' && Fmt[i + 1] == '}') {
-      if (out)
-        out[pos] = '}';
-      pos++;
-      i += 2;
-    } else if (EscapePercent && Fmt[i] == '%') {
-      if (out) {
-        out[pos] = '%';
-        out[pos + 1] = '%';
-      }
-      pos += 2;
-      i++;
-    } else {
-      if (out)
-        out[pos] = Fmt[i];
-      pos++;
-      i++;
-    }
+  auto put = [&](char c) { if (out) out[pos] = c; pos++; };
+  for (size_t i = Begin; i < End; i++) {
+    char c = Fmt[i];
+    if ((c == '{' || c == '}') && i + 1 < End && Fmt[i + 1] == c) i++;
+    else if (EscapePercent && c == '%') put('%');
+    put(c);
   }
   return pos;
 }
 
-// Types supported by ffmt::print
+// Types ffmt prints itself (bool and char are integral).
 template <typename T>
-concept sycl_printable = std::same_as<T, bool> || std::same_as<T, char> || std::integral<T> ||
-                         std::floating_point<T> || std::is_pointer_v<T>;
+concept sycl_printable = std::is_arithmetic_v<T> || std::is_pointer_v<T>;
+
+// const char*, char*, ... (printed as a string, unless {:p}).
+template <typename T>
+concept c_string = std::is_pointer_v<T> && std::same_as<std::remove_cv_t<std::remove_pointer_t<T>>, char>;
 
 } // namespace detail
 
@@ -1016,11 +850,6 @@ FMT_HD constexpr int utf8_decode(const char *s, uint32_t &cp) {
   return n;
 }
 
-constexpr bool is_float_format(char c) {
-  return c == 'f' || c == 'F' || c == 'e' || c == 'E' || c == 'g' || c == 'G' || c == 'a' ||
-         c == 'A';
-}
-
 // Consteval-only abort. Calling a non-constexpr function inside a consteval
 // context makes the evaluation fail with a diagnostic citing the function
 // name — which we use as the error message. Equivalent in info content to
@@ -1085,9 +914,13 @@ constexpr int parse_dynamic_arg(const char *data, size_t len, size_t &i, int &au
 // Placeholder + spec parsing
 // ============================================================
 // Used at compile time by both paths (validate_format, print_string, the
-// specifiers walkers). On the buffer path, find_placeholder (strings of
-// custom formatters) and effective_type (write_arg_rt) also run on device.
+// specifiers walkers). The buffer path also runs find_placeholder and
+// parse_spec on the device: format_rt parses the format string at run time.
 
+// ── begin: written this way for GPU register pressure ─────────────────────
+// Shorter forms print the same but grew kernels in the CI resources check
+// (registers, private memory, spills; test/resource_usage.py). Measure
+// before changing.
 // Find the first {} or {:spec} or {N} or {N:spec} placeholder in s[from..len).
 constexpr found_placeholder find_placeholder(const char *s, int len, int from) {
   int i = from;
@@ -1130,6 +963,7 @@ constexpr found_placeholder find_placeholder(const char *s, int len, int from) {
   }
   return {};
 }
+// ── end: written this way for GPU register pressure ───────────────────────
 
 // Parse data[begin, end). Validation runs it at compile time, so a malformed
 // spec fails the build like it does with {fmt}; the buffer path runs it again
@@ -1189,32 +1023,25 @@ constexpr format_spec parse_spec(const char *data, int begin, int end,
 // form itself when there is neither a type nor a precision).
 template <typename U> constexpr char effective_type(char spec_type) {
   if (spec_type != '\0') return spec_type;
-  if constexpr (std::same_as<U, bool>) return 's';
+  if constexpr (std::same_as<U, bool> || c_string<U>) return 's';
   else if constexpr (std::same_as<U, char>) return 'c';
   else if constexpr (std::floating_point<U>) return 'g';
   else if constexpr (std::signed_integral<U>) return 'd';
   else if constexpr (std::unsigned_integral<U>) return 'u';
-  else if constexpr (std::is_pointer_v<U>) {
-    using P = std::remove_cv_t<std::remove_pointer_t<U>>;
-    if constexpr (std::same_as<P, char>) return 's';
-    else return 'p';
-  }
+  else return 'p';
 }
 
-template <typename T>
-consteval bool type_can_produce_pct() {
+// Can the output hold a '%'? (A custom formatter's string may.)
+template <typename T> consteval bool type_can_produce_pct() {
   using U = std::decay_t<T>;
-  if constexpr (std::same_as<U, char>) return true;
-  else if constexpr (std::is_pointer_v<U>)
-    return std::same_as<std::remove_cv_t<std::remove_pointer_t<U>>, char>;
-  else if constexpr (sycl_printable<U>) return false;
-  else return true; // formatter args — be conservative; sub-string may contain '%'
+  return std::same_as<U, char> || c_string<U> || !sycl_printable<U>;
 }
 
-// ============================================================
-// Shared consteval validation (both paths)
-// ============================================================
-
+constexpr bool one_of(char c, const char *set) {
+  for (; *set; set++)
+    if (*set == c) return true;
+  return false;
+}
 
 // Spec/argument compatibility, following {fmt}'s compile-time checks.
 // Presentation types:
@@ -1226,34 +1053,21 @@ consteval bool type_can_produce_pct() {
 template <typename T>
 consteval bool spec_compatible_with_arg(const format_spec &spec) {
   using U = std::decay_t<T>;
-  constexpr bool is_str = std::is_pointer_v<U> &&
-                          std::same_as<std::remove_cv_t<std::remove_pointer_t<U>>, char>;
   constexpr bool is_char = std::same_as<U, char>;
   char t = spec.type;
   bool numeric = std::is_arithmetic_v<U> && !(is_char && (t == '\0' || t == 'c'));
   if (spec.sign && !(std::floating_point<U> || (std::signed_integral<U> && !is_char)))
     return false;
   if ((spec.alt || spec.zero_pad) && !numeric) return false;
-  if ((spec.precision >= 0 || spec.prec_arg >= 0) && !(std::floating_point<U> || is_str))
+  if ((spec.precision >= 0 || spec.prec_arg >= 0) && !(std::floating_point<U> || c_string<U>))
     return false;
   if constexpr (!sycl_printable<U>) // custom formatter: only "{}" / "{:}"
-    return !spec.align && !spec.sign && !spec.alt && !spec.zero_pad &&
-           !spec.width && spec.precision < 0 && spec.width_arg < 0 && spec.prec_arg < 0 && !t;
-  if (t == '\0') return true;
-  if constexpr (is_str) {
-    return t == 's' || t == 'p';
-  } else if constexpr (std::is_pointer_v<U>) {
-    return t == 'p';
-  } else if constexpr (std::same_as<U, bool>) {
-    return t == 'd' || t == 'b' || t == 'B' || t == 'o' ||
-           t == 'x' || t == 'X' || t == 's';
-  } else if constexpr (std::is_integral_v<U>) {
-    return t == 'd' || t == 'b' || t == 'B' || t == 'o' ||
-           t == 'x' || t == 'X' || t == 'c';
-  } else {
-    return t == 'a' || t == 'A' || t == 'e' || t == 'E' ||
-           t == 'f' || t == 'F' || t == 'g' || t == 'G';
-  }
+    return !spec.align && !spec.width && spec.width_arg < 0 && !t;
+  return !t || one_of(t, c_string<U>              ? "sp"
+                         : std::is_pointer_v<U>     ? "p"
+                         : std::same_as<U, bool>    ? "dbBoxXs"
+                         : std::integral<U>         ? "dbBoxXc"
+                                                    : "aAeEfFgG");
 }
 
 // {fmt}'s compile-time checks over a whole format string, for both paths:
@@ -1363,6 +1177,10 @@ struct fmt_buf {
   }
 };
 
+// ── begin: written this way for GPU register pressure ─────────────────────
+// Shorter forms print the same but grew kernels in the CI resources check
+// (registers, private memory, spills; test/resource_usage.py). Measure
+// before changing.
 // Write an unsigned integer in any base into raw (data, len, cap) right-to-left.
 // Digits that would land at or past `cap` are dropped (the low-order ones,
 // matching push()'s silent truncation) — never written out of bounds.
@@ -1387,6 +1205,7 @@ template <int Base, bool Upper = false, typename U>
 FMT_HD inline void write_uint_direct(fmt_buf &buf, U val) {
   write_uint_raw<Base, Upper>(buf.data, buf.len, fmt_buf::cap, val);
 }
+// ── end: written this way for GPU register pressure ───────────────────────
 
 // Hex digit helper
 FMT_HD inline char hex_digit(int d, bool upper) {
@@ -1418,7 +1237,7 @@ template <char Type, bool Wide, typename T> FMT_HD inline auto printf_cast(T arg
     return static_cast<std::conditional_t<Wide, long long, int>>(arg);
   else if constexpr (Type == 'u' || Type == 'x' || Type == 'X' || Type == 'o')
     return static_cast<std::conditional_t<Wide, unsigned long long, unsigned>>(arg);
-  else if constexpr (is_float_format(Type))
+  else if constexpr (one_of(Type, "fFeEgGaA"))
     return widen_exact(arg); // not static_cast: DAZ would flush float subnormals
   else
     return arg;
@@ -1807,6 +1626,10 @@ FMT_HD inline void apply_padding_data(fmt_buf &out, const char *data, int len, i
   else { out.push_n(fill, pad); out.push_data(data, len); }
 }
 
+// ── begin: written this way for GPU register pressure ─────────────────────
+// Shorter forms print the same but grew kernels in the CI resources check
+// (registers, private memory, spills; test/resource_usage.py). Measure
+// before changing.
 // Pad/sign/zfill content already at out.data[content_start..out.len) in place.
 // Final layout: [lpad fill][sign][prefix][zfill '0'][content][rpad fill].
 // Avoids a stack temporary by shifting the already-written content right by
@@ -1841,6 +1664,7 @@ FMT_HD inline void pad_in_place(fmt_buf &out, int content_start,
   }
   out.push_n(fill, rpad);
 }
+// ── end: written this way for GPU register pressure ───────────────────────
 
 // ── Float formatting helpers ──────────────────────────────────────────────────
 //
@@ -2072,7 +1896,6 @@ FMT_HD inline void trim_trailing_zeros(fmt_buf &buf, int start = 0) {
   for (int i = e_pos; i < buf.len; i++)
     buf.data[new_len++] = buf.data[i];
   buf.len = new_len;
-  buf.data[new_len] = '\0';
 }
 
 // g/G per [format.string.std]: with P = prec (0 → 1) and X the exponent the
@@ -2136,6 +1959,10 @@ FMT_HD inline void hex_float_to_buf_rt(fmt_buf &content, double val, int prec, b
   write_uint_direct<10>(content, static_cast<unsigned>(exponent));
 }
 
+// ── begin: written this way for GPU register pressure ─────────────────────
+// Shorter forms print the same but grew kernels in the CI resources check
+// (registers, private memory, spills; test/resource_usage.py). Measure
+// before changing.
 // write_int with runtime spec and etype — writes directly to out (no stack temp).
 // Digits are written into out at content_start; pad_in_place then shifts them
 // right to make room for sign/prefix/zfill/lpad. Saves the 68 B `dgt[68]`.
@@ -2171,8 +1998,8 @@ FMT_HD inline void write_int_rt(fmt_buf &out, T arg, const format_spec &spec, ch
 
   int content_start = out.len;
   switch (base) {
-    case 2:  write_uint_raw<2,  false>(out.data, out.len, fmt_buf::cap, uval); break;
-    case 8:  write_uint_raw<8,  false>(out.data, out.len, fmt_buf::cap, uval); break;
+    case 2:  write_uint_raw<2, false>(out.data, out.len, fmt_buf::cap, uval); break;
+    case 8:  write_uint_raw<8, false>(out.data, out.len, fmt_buf::cap, uval); break;
     case 16: if (upper) write_uint_raw<16, true>(out.data, out.len, fmt_buf::cap, uval);
              else       write_uint_raw<16, false>(out.data, out.len, fmt_buf::cap, uval);
              break;
@@ -2249,6 +2076,7 @@ FMT_HD inline void write_float_rt(fmt_buf &out, T arg, const format_spec &spec, 
   pad_in_place(out, content_start, sign_ch, prefix, prefix_n, zfill,
                spec.fill, spec.align_or(), dyn_w);
 }
+// ── end: written this way for GPU register pressure ───────────────────────
 
 template <typename T> FMT_HD inline void write_arg_default(fmt_buf &out, T arg) {
   using U = std::decay_t<T>;
@@ -2256,18 +2084,15 @@ template <typename T> FMT_HD inline void write_arg_default(fmt_buf &out, T arg) 
     out.push_str(arg ? "true" : "false");
   } else if constexpr (std::same_as<U, char>) {
     out.push(arg);
-  } else if constexpr (std::signed_integral<U> || std::unsigned_integral<U>) {
+  } else if constexpr (std::integral<U>) {
     write_decimal(out, arg);
   } else if constexpr (std::floating_point<U>) {
     write_float_rt(out, arg, format_spec{}, 'g', 0, -1); // shortest round-trip
-  } else if constexpr (std::is_pointer_v<U>) {
-    using Pointee = std::remove_cv_t<std::remove_pointer_t<U>>;
-    if constexpr (std::same_as<Pointee, char>) {
-      out.push_str(arg ? arg : "(null)"); // as fmt::printf; fmt::format throws (README)
-    } else {
-      out.push_str("0x");
-      write_uint_direct<16>(out, reinterpret_cast<std::uintptr_t>(arg));
-    }
+  } else if constexpr (c_string<U>) {
+    out.push_str(arg ? arg : "(null)"); // as fmt::printf; fmt::format throws (README)
+  } else {
+    out.push_str("0x");
+    write_uint_direct<16>(out, reinterpret_cast<std::uintptr_t>(arg));
   }
 }
 
@@ -2299,8 +2124,7 @@ FMT_HD inline void write_arg_rt(fmt_buf &out, T arg, const format_spec &spec, co
   // Per-arg spec/type compatibility is enforced at consteval (see
   // spec_compatible_with_arg), so each `if constexpr` branch below covers
   // every (U, etype) pair that can actually reach this point.
-  if constexpr (std::is_pointer_v<U> &&
-                std::same_as<std::remove_cv_t<std::remove_pointer_t<U>>, char>) {
+  if constexpr (c_string<U>) {
     if (spec.type != 'p') { // {:p} prints the address: falls through below
       const char *str = arg ? arg : "(null)"; // as fmt::printf; fmt::format throws (README)
       if (dyn_w <= 0 && dyn_p < 0) { out.push_str(str); return; }
@@ -2365,6 +2189,10 @@ FMT_HD inline void write_literal_segment(fmt_buf &out, const char *str, int from
   }
 }
 
+// ── begin: written this way for GPU register pressure ─────────────────────
+// Shorter forms print the same but grew kernels in the CI resources check
+// (registers, private memory, spills; test/resource_usage.py). Measure
+// before changing.
 // Forward decl: the literal-walking format loop is needed by dispatch_arg
 // (for formatter inner sub-strings) but its definition wants dispatch_arg.
 template <sycl_formattable... Args>
@@ -2474,6 +2302,7 @@ FMT_HD inline void format_lit_specs_rt(fmt_buf &out, const char *fmt, int fmt_le
   }
   write_literal_segment(out, fmt, pos, fmt_len);
 }
+// ── end: written this way for GPU register pressure ───────────────────────
 
 // Escape % → %% in place. Required for backends whose emit syscall is a
 // printf-family function (CUDA's vprintf interprets %); harmless to skip
@@ -2546,19 +2375,15 @@ template <typename T> consteval size_t n_values() {
   else return std::tuple_size_v<decltype(formatter<T>::format(std::declval<T>()).values)>;
 }
 
-struct inner_fmt {
-  const char *data;
-  int len;
-};
-
 struct splice_arg {
-  size_t base = 0;                 // index of its first value in the flattened list
-  std::optional<inner_fmt> inner;  // custom formatter's format string, if any
+  size_t base = 0;             // index of its first value in the flattened list
+  const char *inner = nullptr; // custom formatter's format string,
+  int len = -1;                // or len < 0 for a printable value
 };
 
 template <typename T> consteval splice_arg splice_arg_of(size_t base) {
-  if constexpr (sycl_printable<T>) return {base, std::nullopt};
-  else return {base, inner_fmt{inner_format_string<T>.data, static_cast<int>(flen(inner_format_string<T>))}};
+  if constexpr (sycl_printable<T>) return {base};
+  else return {base, inner_format_string<T>.data, static_cast<int>(flen(inner_format_string<T>))};
 }
 
 template <typename... Args> struct splice_table {
@@ -2598,10 +2423,10 @@ template <typename... Args> consteval size_t splice(char *out, const char *s, in
   };
   reindex(s, len, 0, [&](size_t i, size_t, const char *spec, const char *spec_end) {
     const splice_arg &a = tab.a[i];
-    // Not a null-pointer sentinel: GCC rejects comparing a variable
-    // template's address with null in a constant expression.
-    if (!a.inner) placeholder(0, a.base, spec, spec_end);
-    else reindex(a.inner->data, a.inner->len, a.base, placeholder);
+    // len, not a null test: GCC rejects comparing a variable template's
+    // address with null in a constant expression.
+    if (a.len < 0) placeholder(0, a.base, spec, spec_end);
+    else reindex(a.inner, a.len, a.base, placeholder);
   });
   return op;
 }
@@ -2617,29 +2442,16 @@ template <typename T> constexpr auto values_of(T arg) {
   else return formatter<T>::format(arg).values;
 }
 
-// Forward to the public print<Fmt>(args...) by unpacking a tuple of expanded args.
-// Kept as a free function (not a lambda) so Fmt2 can be used as an NTTP without
-// the C++ "captureless lambda + non-type template param" pitfall that clang flags.
-template <fixed_string Fmt2, typename Tup, size_t... Is>
-inline void apply_print(Tup &t, std::index_sequence<Is...>);
-
 } // namespace formatter_expand
-} // namespace detail
-#endif // !FFMT_BUFFER_PATH
-
-namespace detail {
 
 template <fixed_string Fmt> consteval auto append_newline() {
-  constexpr size_t len = flen(Fmt);
-  fixed_string<len + 2> result; // +1 for '\n', +1 for '\0'
-  for (size_t i = 0; i < len; ++i)
-    result.data[i] = Fmt[i];
-  result.data[len] = '\n';
-  result.data[len + 1] = '\0';
-  return result;
+  fixed_string<flen(Fmt) + 2> r;
+  for (size_t i = 0; i < flen(Fmt); i++) r.data[i] = Fmt[i];
+  r.data[flen(Fmt)] = '\n';
+  return r;
 }
-
 } // namespace detail
+#endif // !FFMT_BUFFER_PATH
 
 
 // ============================================================
@@ -2654,17 +2466,17 @@ template <fixed_string Fmt> consteval auto append_newline() {
 // FFMT_PRINT macro hides the angle-bracket call shape.
 template <detail::fixed_string Fmt, sycl_formattable... Args>
 inline void print(Args... args) {
+  // Validated first, so that a bad index fails here, not inside the splicer.
+  detail::validate_format<std::decay_t<Args>...>(Fmt.data, static_cast<int>(detail::flen(Fmt)));
   if constexpr ((detail::sycl_printable<std::decay_t<Args>> && ...)) {
-    detail::validate_format<std::decay_t<Args>...>(Fmt.data, static_cast<int>(detail::flen(Fmt)));
     detail::specifiers_path::print<Fmt>(args...);
-  } else {
-    // Splice the custom formatters in (compile time) and print the result;
-    // validated first so a bad index fails here, not inside the splicer.
-    detail::validate_format<std::decay_t<Args>...>(Fmt.data, static_cast<int>(detail::flen(Fmt)));
-    constexpr auto Fmt2 = detail::formatter_expand::splice_format<Fmt, std::decay_t<Args>...>();
+  } else { // splice the custom formatters in (compile time) and print that
     auto values = std::tuple_cat(detail::formatter_expand::values_of(args)...);
-    detail::formatter_expand::apply_print<Fmt2>(
-        values, std::make_index_sequence<std::tuple_size_v<decltype(values)>>{});
+    std::apply(
+        [](auto &...vs) {
+          print<detail::formatter_expand::splice_format<Fmt, std::decay_t<Args>...>()>(vs...);
+        },
+        values);
   }
 }
 
@@ -2702,18 +2514,6 @@ FMT_HD inline void println(const detail::print_string<std::type_identity_t<Args>
 
 } // namespace ffmt
 
-// Definition of the apply_print helper forward-declared above.
-// Lives outside the public API section because it calls back into
-// ffmt::print<Fmt2>(...) which must already be declared.
-#if !FFMT_BUFFER_PATH
-namespace ffmt::detail::formatter_expand {
-template <::ffmt::detail::fixed_string Fmt2, typename Tup, size_t... Is>
-inline void apply_print(Tup &t, std::index_sequence<Is...>) {
-  ::ffmt::print<Fmt2>(std::get<Is>(t)...);
-}
-} // namespace ffmt::detail::formatter_expand
-#endif // !FFMT_BUFFER_PATH
-
 // ============================================================
 // Built-in formatter specializations for SYCL types
 // ============================================================
@@ -2725,61 +2525,34 @@ inline void apply_print(Tup &t, std::index_sequence<Is...>) {
 namespace ffmt {
 namespace detail {
 
-// Build "{}", "{}x{}", "{}x{}x{}", ... with a chosen separator.
-template <int N, char Sep> consteval auto make_sep_fmt() {
-  static_assert(N >= 1, "make_sep_fmt requires N >= 1");
-  // Output size: N copies of "{}" + (N-1) separators + '\0'
-  constexpr size_t Sz = static_cast<size_t>(N) * 2 + (N - 1) + 1;
-  fixed_string<Sz> r{};
-  size_t p = 0;
-  for (int i = 0; i < N; i++) {
-    if (i > 0) r.data[p++] = Sep;
-    r.data[p++] = '{';
-    r.data[p++] = '}';
-  }
-  r.data[p] = '\0';
+// The format of a sycl::range ("{}x{}") or sycl::id ("({}, {})") of N <= 3
+// dimensions, and its formatted value.
+template <int N, bool Id> consteval auto dims_fmt() {
+  constexpr int n = Id ? 4 * N - 1 : 3 * N - 1; // a prefix, then for an id ')'
+  fixed_string<n + 1 + Id> r{};
+  for (int i = 0; i < n; i++) r.data[i] = (Id ? "({}, {}, {}" : "{}x{}x{}")[i];
+  if (Id) r.data[n] = ')';
   return r;
 }
 
-// Build "({})", "({}, {})", "({}, {}, {})", ...
-template <int N> consteval auto make_id_fmt() {
-  static_assert(N >= 1, "make_id_fmt requires N >= 1");
-  // "(" + N×"{}" + (N-1)×", " + ")" + '\0'
-  constexpr size_t Sz = 1 + static_cast<size_t>(N) * 2 + (N - 1) * 2 + 1 + 1;
-  fixed_string<Sz> r{};
-  size_t p = 0;
-  r.data[p++] = '(';
-  for (int i = 0; i < N; i++) {
-    if (i > 0) { r.data[p++] = ','; r.data[p++] = ' '; }
-    r.data[p++] = '{';
-    r.data[p++] = '}';
-  }
-  r.data[p++] = ')';
-  r.data[p] = '\0';
-  return r;
+template <bool Id, typename V, size_t... Is>
+constexpr auto format_dims(const V &v, std::index_sequence<Is...>) {
+  return formatted<dims_fmt<static_cast<int>(sizeof...(Is)), Id>(), std::decay_t<decltype(v[Is])>...>{{v[Is]...}};
 }
 
 } // namespace detail
 
 // sycl::range<N> -> "AxBxC"
-template <int N>
-struct formatter<::sycl::range<N>> {
+template <int N> struct formatter<::sycl::range<N>> {
   static constexpr auto format(::sycl::range<N> r) {
-    return [&]<size_t... Is>(std::index_sequence<Is...>) {
-      return formatted<detail::make_sep_fmt<N, 'x'>(),
-                       std::decay_t<decltype(r[Is])>...>{ {r[Is]...} };
-    }(std::make_index_sequence<N>{});
+    return detail::format_dims<false>(r, std::make_index_sequence<N>{});
   }
 };
 
 // sycl::id<N> -> "(A, B, C)"
-template <int N>
-struct formatter<::sycl::id<N>> {
+template <int N> struct formatter<::sycl::id<N>> {
   static constexpr auto format(::sycl::id<N> id) {
-    return [&]<size_t... Is>(std::index_sequence<Is...>) {
-      return formatted<detail::make_id_fmt<N>(),
-                       std::decay_t<decltype(id[Is])>...>{ {id[Is]...} };
-    }(std::make_index_sequence<N>{});
+    return detail::format_dims<true>(id, std::make_index_sequence<N>{});
   }
 };
 
