@@ -320,6 +320,15 @@ class Measure(unittest.TestCase):
     def test_no_build(self):
         self.assertIn("did not run", self.run_measure(None, {})["missing"])
 
+    def test_the_harness_kernel_is_not_a_test(self):
+        harness = PTXAS.replace("_Z1kv", "_Z21ffmt_test_device_pathv").replace(
+            "Used 31 registers", "Used 99 registers"
+        )
+        run = self.run_measure("0 build floats\n", {"floats": PTXAS + harness})
+        self.assertEqual(
+            run["files"]["floats"]["regs"], {"min": 31, "avg": 31.0, "max": 31}
+        )
+
     def test_a_build_without_the_flags(self):
         run = self.run_measure(
             "0 build floats\n", {"floats": "no compiler report here"}

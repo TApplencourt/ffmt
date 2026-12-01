@@ -13,15 +13,17 @@ int main() try {
   TEST_SETUP
   tap_reporter _t{STR(TEST_NAME)};
   fprintf(stderr, "# device: %s\n", std::string(TEST_DEVICE).c_str());
+  [[maybe_unused]] const int device_buffer_path = TEST_DEVICE_BUFFER_PATH;
 
   // Each pass in its own lambda: a file's own declarations stay local to
   // the pass, and RUN(...) sits at the top level of a function body.
   [&]() {
     [[maybe_unused]] ieee_subnormals _ieee;  // {fmt} without FTZ/DAZ
 #define FFMT_STD_PATH
-// The buffer path cuts each print at FFMT_BUFFER_SIZE: so does the reference.
+// The buffer path cuts each print at FFMT_BUFFER_SIZE: so does the
+// reference, when the device takes it (TEST_DEVICE_BUFFER_PATH, capture.hpp).
 #define PRINT(fmt_str, ...) std::cout << ::fmt::format(fmt_str __VA_OPT__(,) __VA_ARGS__) \
-  .substr(0, FFMT_BUFFER_PATH ? static_cast<size_t>(FFMT_BUFFER_SIZE) : std::string::npos)
+  .substr(0, device_buffer_path ? static_cast<size_t>(FFMT_BUFFER_SIZE) : std::string::npos)
 #define PRINTLN(fmt_str, ...) PRINT(fmt_str __VA_OPT__(,) __VA_ARGS__) << '\n'
 #define RUN(...) do { _t.reference_begin(); \
   for (int _i = 0; _i < N; _i++) { __VA_ARGS__; } _t.reference_end(); } while (0)

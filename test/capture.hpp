@@ -128,6 +128,14 @@ template <typename T> FMT_HD decltype(auto) test_arg(T &&v) {
 #if defined(TEST_MODEL_KOKKOS)
 #define TEST_SETUP Kokkos::ScopeGuard _kokkos;
 #define TEST_DEVICE std::string("Kokkos ") + FFMT_TEST_KOKKOS_SPACE::name()
+[[maybe_unused]] static int ffmt_test_device_path() {
+  int path = 0;
+  Kokkos::parallel_reduce("ffmt_test_device_path",
+    Kokkos::RangePolicy<FFMT_TEST_KOKKOS_SPACE>(0, 1),
+    KOKKOS_LAMBDA(int, int &p) { p += FFMT_BUFFER_PATH; }, path);
+  return path;
+}
+#define TEST_DEVICE_BUFFER_PATH ffmt_test_device_path()
 #define DEVICE_RUN(...) do { _t.begin(); \
   Kokkos::parallel_for("ffmt_test", Kokkos::RangePolicy<FFMT_TEST_KOKKOS_SPACE>(0, 1), \
     KOKKOS_LAMBDA(int) { for (int _i = 0; _i < N; _i++) { __VA_ARGS__; } }); \
@@ -137,6 +145,14 @@ template <typename T> FMT_HD decltype(auto) test_arg(T &&v) {
 #define TEST_SETUP ::sycl::queue q{[](::sycl::exception_list errors) { \
   for (const auto& error : errors) std::rethrow_exception(error); }};
 #define TEST_DEVICE q.get_device().get_info<::sycl::info::device::name>()
+[[maybe_unused]] static int ffmt_test_device_path(::sycl::queue &q) {
+  int *path = ::sycl::malloc_shared<int>(1, q);
+  q.single_task([=] { *path = FFMT_BUFFER_PATH; }).wait_and_throw();
+  int value = *path;
+  ::sycl::free(path, q);
+  return value;
+}
+#define TEST_DEVICE_BUFFER_PATH ffmt_test_device_path(q)
 // A single_task, not a parallel_for, for which DPC++ compiles every kernel
 // twice (also a RoundedRangeKernel, for ranges that are not a multiple of
 // the work-group size); N is 1.
@@ -153,6 +169,13 @@ template <typename T> FMT_HD decltype(auto) test_arg(T &&v) {
   return on_host ? "host" : "OpenMP device " + std::to_string(omp_get_default_device());
 }
 #define TEST_DEVICE openmp_device_name()
+[[maybe_unused]] static int ffmt_test_device_path() {
+  int path = FFMT_BUFFER_PATH;
+#pragma omp target map(tofrom : path)
+  { path = FFMT_BUFFER_PATH; }
+  return path;
+}
+#define TEST_DEVICE_BUFFER_PATH ffmt_test_device_path()
 // No do/while around the target region: icpx registers an OpenMP kernel
 // emitted inside one under one __LINE__ and looks it up under another, and
 // every offload fails with "Failed to load kernel __omp_offloading_*_l<N>".
@@ -182,6 +205,14 @@ template <typename F> __global__ void _ffmt_run_kernel(F f) { f(); }
 #endif
 #ifndef TEST_DEVICE
 #define TEST_DEVICE std::string("host")
+#endif
+// The path ffmt takes on the device (TEST_DEVICE_BUFFER_PATH, for the
+// reference pass). The host pass cannot tell: SPIR-V devices take the
+// specifiers path, their host passes the buffer path (base.hpp). Asked by a
+// kernel of its own, ffmt_test_device_path, which test/resource_usage.py
+// leaves out. CUDA and HIP take the same path on both passes.
+#ifndef TEST_DEVICE_BUFFER_PATH
+#define TEST_DEVICE_BUFFER_PATH FFMT_BUFFER_PATH
 #endif
 
 // IEEE subnormals for the reference pass (test_body.inc), restored after
