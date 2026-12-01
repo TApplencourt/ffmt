@@ -472,23 +472,14 @@
     "id": 18,
     "notes": "clang CUDA on A100 (sm_80), cuda 12.9.1 + llvm release-23.1.6, -O2, fast-math",
     "ci": "jlse:a100",
-    "previous_main_commit": "3f5ed33c19da956c6e5605887806c0ccd638c2ab",
+    "previous_main_commit": "8ccf7dc88dd3c5fba5f50cb27c211411fb4d7766",
     "device": "NVIDIA A100-PCIE-40GB",
     "failed_to_compile": [
       "sycl_types:1", "sycl_types:2", "sycl_types:3", "sycl_types:4", "sycl_types:5", "sycl_types:6", "sycl_types:7", "sycl_types:8",
       "sycl_usm_string:1",
       "to_underlying:1", "to_underlying:2"
     ],
-    "failed_to_run": [
-      "fast_math:1", "fast_math:2", "fast_math:3", "fast_math:4", "fast_math:5",
-      "float_sweep:19", "float_sweep:21",
-      "float_tiny:4", "float_tiny:5", "float_tiny:6",
-      "floats:55",
-      "hexfloat:7", "hexfloat:8",
-      "hexfloat_rounding:10",
-      "hexfloat_sweep_float:1",
-      "hexfloat_sweep_rounding:4"
-    ],
+    "failed_to_run": [],
     "compiled_but_not_run": []
   },
   {
@@ -566,23 +557,14 @@
     "id": 23,
     "notes": "clang CUDA on A100 (sm_80), cuda 12.9.1 + llvm release-23.1.6, -O0, fast-math",
     "ci": "jlse:a100",
-    "previous_main_commit": "3f5ed33c19da956c6e5605887806c0ccd638c2ab",
+    "previous_main_commit": "8ccf7dc88dd3c5fba5f50cb27c211411fb4d7766",
     "device": "NVIDIA A100-PCIE-40GB",
     "failed_to_compile": [
       "sycl_types:1", "sycl_types:2", "sycl_types:3", "sycl_types:4", "sycl_types:5", "sycl_types:6", "sycl_types:7", "sycl_types:8",
       "sycl_usm_string:1",
       "to_underlying:1", "to_underlying:2"
     ],
-    "failed_to_run": [
-      "fast_math:1", "fast_math:2", "fast_math:3", "fast_math:4", "fast_math:5",
-      "float_sweep:19", "float_sweep:21",
-      "float_tiny:4", "float_tiny:5", "float_tiny:6",
-      "floats:55",
-      "hexfloat:7", "hexfloat:8",
-      "hexfloat_rounding:10",
-      "hexfloat_sweep_float:1",
-      "hexfloat_sweep_rounding:4"
-    ],
+    "failed_to_run": [],
     "compiled_but_not_run": []
   },
   {
