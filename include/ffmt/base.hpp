@@ -2376,6 +2376,10 @@ FMT_HD inline void flush_buf(fmt_buf &out, bool escape_pct = true) {
   FFMT_EMIT_BUFFER(out, escape_pct);
 }
 
+// ── begin: written this way for GPU register pressure ─────────────────────
+// Shorter forms print the same but grew kernels in the CI resources check
+// (registers, private memory, spills; test/resource_usage.py). Measure
+// before changing.
 // One print: the buffer, format_rt for a format string with specs or the
 // spec-less format_lit_rt, '\n' for println, the emit. Out of line, the
 // arguments by value: inlined, its buffer joined the caller's frame (OpenMP
@@ -2391,6 +2395,7 @@ FMT_HD inline void print_rt(const print_string<std::type_identity_t<Args>...> &p
   if constexpr (Newline) out.data[out.len++] = '\n';
   flush_buf(out, ps.needs_pct_escape);
 }
+// ── end: written this way for GPU register pressure ───────────────────────
 } // namespace buffer_path
 
 #endif // FFMT_BUFFER_PATH
@@ -2542,6 +2547,10 @@ inline void println(Args... args) {
 // print_string's consteval ctor (so no NTTP at the call site). format_rt
 // dispatches primitive args to the spec-aware writers; formatter args
 // recurse into the inner walker on the formatter's sub-format-string.
+// ── begin: written this way for GPU register pressure ─────────────────────
+// Shorter forms print the same but grew kernels in the CI resources check
+// (registers, private memory, spills; test/resource_usage.py). Measure
+// before changing.
 // Always inlined, so that ps.has_specs folds where ps is a constant: a
 // print<double> function would be shared by every print with one double
 // argument, and a print without specs would bring format_rt along.
@@ -2556,6 +2565,7 @@ FMT_HD [[gnu::always_inline]] inline void println(const detail::print_string<std
   if (ps.has_specs) detail::buffer_path::print_rt<true, true, Args...>(ps, args...);
   else detail::buffer_path::print_rt<true, false, Args...>(ps, args...);
 }
+// ── end: written this way for GPU register pressure ───────────────────────
 
 #endif // FFMT_BUFFER_PATH
 
