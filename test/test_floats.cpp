@@ -265,5 +265,9 @@ RUN(PRINT("[{:+}]\n", from_bits<float>(0x7fc00000)));
 RUN(PRINT("[{:010}]\n", from_bits<double>(0x7ff0000000000000)));
 RUN(PRINT("[{:010f}]\n", from_bits<double>(0xfff0000000000000)));
 RUN(PRINT("[{:010e}]\n", from_bits<double>(0x7ff8000000000000)));
+// The same argument with and without a spec, and default floats beside
+// spec'd ones (the buffer path picks its walker per print).
+RUN(PRINT("{0} {0:.3f}\n", 3.14159));
+RUN(PRINT("{} {:.2f} {}\n", 1.5, 2.25, from_bits<double>(0x8000000000000000)));
 
 #endif
