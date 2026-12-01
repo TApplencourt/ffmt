@@ -189,15 +189,10 @@ template <typename F> __global__ void _ffmt_run_kernel(F f) { f(); }
 // on FTZ/DAZ for the whole process, fmt.o included: {fmt} then prints a
 // subnormal as 0 with {:e} and {:g}, but not with {} (#33). The reference
 // must be what {fmt} prints for the value; ffmt's cases keep the program's
-// own mode. Empty when a device compiler parses this file: main() is host
-// code. clang's CUDA and HIP host passes define the device's __NVPTX__ or
-// __AMDGCN__ too, so there only __CUDA_ARCH__ / __HIP_DEVICE_COMPILE__ mark
-// the device pass.
-#if defined(__CUDA_ARCH__) || defined(__HIP_DEVICE_COMPILE__) || defined(__SYCL_DEVICE_ONLY__) \
-    || (!defined(__CUDA__) && !defined(__HIP__) \
-        && (defined(__NVPTX__) || defined(__AMDGCN__) || defined(__SPIR__) || defined(__SPIRV__)))
-struct ieee_subnormals {};
-#elif defined(__x86_64__) || defined(__i386__)
+// own mode. Host code only: a device pass parses it, with the host's
+// architecture macros, but never emits it. No device-pass check: clang's
+// CUDA and HIP host passes define the device's __NVPTX__ or __AMDGCN__ too.
+#if defined(__x86_64__) || defined(__i386__)
 struct ieee_subnormals {  // MXCSR: FTZ is bit 15, DAZ bit 6
   unsigned saved = __builtin_ia32_stmxcsr();
   ieee_subnormals() { __builtin_ia32_ldmxcsr(saved & ~0x8040u); }
