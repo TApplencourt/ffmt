@@ -34,8 +34,13 @@ int main() try {
   _t.plan();
 
   [&]() {
-#define PRINT(fmt_str, ...) FFMT_PRINT(fmt_str __VA_OPT__(,) __VA_ARGS__)
-#define PRINTLN(fmt_str, ...) FFMT_PRINTLN(fmt_str __VA_OPT__(,) __VA_ARGS__)
+// Each argument through test_arg (capture.hpp): a generic lambda, not a
+// macro over the arguments, whose commas a braced argument (point{1, 2})
+// would split; the format string stays a literal in its body.
+#define PRINT(fmt_str, ...) [](auto &&..._a) { \
+  FFMT_PRINT(fmt_str __VA_OPT__(, test_arg(static_cast<decltype(_a) &&>(_a))...)); }(__VA_ARGS__)
+#define PRINTLN(fmt_str, ...) [](auto &&..._a) { \
+  FFMT_PRINTLN(fmt_str __VA_OPT__(, test_arg(static_cast<decltype(_a) &&>(_a))...)); }(__VA_ARGS__)
 #define RUN DEVICE_RUN
 #include TEST_INC
 #undef RUN
