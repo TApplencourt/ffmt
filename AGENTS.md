@@ -108,6 +108,7 @@ Reuse the existing framework; do not add a new test harness.
   specifiers path rejects, C++23, SYCL types, a compiler crash) or that
   crash in files of their own, grouped by the reason. Add other cases to the file that fits, at its end: a test is
   named by its position, so one added in the middle renames those after it.
+  Every case is unique across all files (`test/test_unique_cases.py`, in CI).
 - `test/negative/reject_*.cpp`: one `NEG_EXPECT_REJECTED(...)` per file.
   Every id compiles it three ways: it must compile with the call made a
   no-op, and fail to compile through ffmt *and* through {fmt}.
