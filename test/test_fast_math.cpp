@@ -28,7 +28,7 @@ RUN(EXPECT("4.941e-324", "{:.3e}", 4.9406564584124654e-324));
 RUN(EXPECT("4.94066e-324", "{:g}", 4.9406564584124654e-324));
 RUN(EXPECT("2.225074e-308", "{:e}", 2.2250738585072009e-308));
 RUN(EXPECT("1.401298e-45", "{:e}", 1e-45f));
-RUN(EXPECT("-0", "{}", -0.0)); // -fno-signed-zeros: {fmt} built with it prints "0"
+RUN(EXPECT("-0", "{}", from_bits<double>(0x8000000000000000))); // -fno-signed-zeros: {fmt} built with it prints "0"
 RUN(EXPECT("9.9999999999999694493e-311", "{:.20g}", 1e-310));
 RUN(EXPECT("5e-324", "{}", 4.9406564584124654e-324));
 RUN(EXPECT("-5e-324", "{}", -4.9406564584124654e-324));

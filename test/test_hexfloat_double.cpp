@@ -8,8 +8,8 @@
 // ── Floats ────────────────────────────────────────────────────────────────────
 RUN(PRINT("{:a}\n", 3.14159));
 RUN(PRINT("{:A}\n", 3.14159));
-RUN(PRINT("{:a}\n", 0.0));
-RUN(PRINT("{:a}\n", -0.0));
+RUN(PRINT("{:a}\n", from_bits<double>(0x0000000000000000)));
+RUN(PRINT("{:a}\n", from_bits<double>(0x8000000000000000)));
 RUN(PRINT("{:a}\n", 1.0));
 RUN(PRINT("{:#a}\n", 3.14159));
 

@@ -60,7 +60,7 @@ RUN(PRINT("{:.6g}\n", 1234567.0));
 
 // Alt form forces decimal point with precision 0
 RUN(PRINT("{:#.0f}\n", 100.0));
-RUN(PRINT("{:#.0f}\n", 0.0));
+RUN(PRINT("{:#.0f}\n", from_bits<double>(0x0000000000000000)));
 RUN(PRINT("{:#.0e}\n", 1.0));
 
 // Float edge values
@@ -126,10 +126,10 @@ RUN(PRINT("{:.0f}\n", 2.5));
 RUN(PRINT("{:.1f}\n", 9.95));
 
 // Default format for zero (exercises dragonbox format_shortest zero path)
-RUN(PRINT("{}\n", 0.0));
-RUN(PRINT("{}\n", -0.0));
-RUN(PRINT("{}\n", 0.0f));
-RUN(PRINT("{}\n", -0.0f));
+RUN(PRINT("{}\n", from_bits<double>(0x0000000000000000)));
+RUN(PRINT("{}\n", from_bits<double>(0x8000000000000000)));
+RUN(PRINT("{}\n", from_bits<float>(0x00000000)));
+RUN(PRINT("{}\n", from_bits<float>(0x80000000)));
 
 // Default format for small values (format_shortest leading zeros path)
 RUN(PRINT("{}\n", 0.001));
@@ -234,7 +234,7 @@ RUN(PRINT("[{:10}]\n", 0.1f));
 RUN(PRINT("[{:#}]\n", 1.0));
 RUN(PRINT("[{:#}]\n", 1e20));
 RUN(PRINT("[{:#}]\n", 0.5));
-RUN(PRINT("[{:>12}]\n", -0.0));
+RUN(PRINT("[{:>12}]\n", from_bits<double>(0x8000000000000000)));
 RUN(PRINT("[{:<+10}]\n", 1.5e-300));
 RUN(PRINT("[{:#}]\n", 1e-7f));
 RUN(PRINT("[{:012}]\n", from_bits<double>(0x7ff0000000000000)));
@@ -255,10 +255,6 @@ RUN(PRINT("{}\n", std::numeric_limits<float>::min()));
 RUN(PRINT("{}\n", std::numeric_limits<float>::denorm_min()));
 RUN(PRINT("{}\n", std::numeric_limits<double>::max()));
 RUN(PRINT("{}\n", std::numeric_limits<double>::min()));
-// The next three are built from bits (from_bits, capture.hpp).
-RUN(PRINT("{}\n", from_bits<float>(0x7f800000)));
-RUN(PRINT("{}\n", from_bits<float>(0xff800000)));
-RUN(PRINT("{}\n", from_bits<float>(0x7fc00000)));
 
 // ── Float formatting fixes ────────────────────────────────────────────────────
 // The NaN and inf cases below are built from bits.

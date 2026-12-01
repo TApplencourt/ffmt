@@ -5,14 +5,14 @@
 #else
 
 // Positive and negative zero through the explicit-type formatting paths.
-RUN(PRINT("{:f}\n", -0.0));
-RUN(PRINT("{:f}\n", -0.0f));
-RUN(PRINT("{:e}\n", -0.0f));
-RUN(PRINT("{:g}\n", -0.0f));
-RUN(PRINT("{:g}\n", -0.0));
-RUN(PRINT("{:e}\n", -0.0));
-RUN(PRINT("{:e}\n", 0.0f));
-RUN(PRINT("{:f}\n", 0.0f));
-RUN(PRINT("{:g}\n", 0.0f));
+RUN(PRINT("{:f}\n", from_bits<double>(0x8000000000000000)));
+RUN(PRINT("{:f}\n", from_bits<float>(0x80000000)));
+RUN(PRINT("{:e}\n", from_bits<float>(0x80000000)));
+RUN(PRINT("{:g}\n", from_bits<float>(0x80000000)));
+RUN(PRINT("{:g}\n", from_bits<double>(0x8000000000000000)));
+RUN(PRINT("{:e}\n", from_bits<double>(0x8000000000000000)));
+RUN(PRINT("{:e}\n", from_bits<float>(0x00000000)));
+RUN(PRINT("{:f}\n", from_bits<float>(0x00000000)));
+RUN(PRINT("{:g}\n", from_bits<float>(0x00000000)));
 
 #endif
