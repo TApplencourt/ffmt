@@ -1102,32 +1102,28 @@
     "id": 50,
     "notes": "nvcc CUDA on H100 (sm_90), cuda 12.9.1, -O0, no fast-math",
     "ci": "jlse:h100-extended",
-    "previous_main_commit": "17dd35343221ec0bdfe3ce69e6c0196e4e3265e5",
+    "previous_main_commit": "8ccf7dc88dd3c5fba5f50cb27c211411fb4d7766",
     "device": "NVIDIA H100 80GB HBM3",
     "failed_to_compile": [
       "sycl_types:1", "sycl_types:2", "sycl_types:3", "sycl_types:4", "sycl_types:5", "sycl_types:6", "sycl_types:7", "sycl_types:8",
       "sycl_usm_string:1",
       "to_underlying:1", "to_underlying:2"
     ],
-    "failed_to_run": [
-      "floats:69"
-    ],
+    "failed_to_run": [],
     "compiled_but_not_run": []
   },
   {
     "id": 51,
     "notes": "nvcc CUDA on H100 (sm_90), cuda 12.9.1, -O2, no fast-math",
     "ci": "jlse:h100-extended",
-    "previous_main_commit": "17dd35343221ec0bdfe3ce69e6c0196e4e3265e5",
+    "previous_main_commit": "8ccf7dc88dd3c5fba5f50cb27c211411fb4d7766",
     "device": "NVIDIA H100 80GB HBM3",
     "failed_to_compile": [
       "sycl_types:1", "sycl_types:2", "sycl_types:3", "sycl_types:4", "sycl_types:5", "sycl_types:6", "sycl_types:7", "sycl_types:8",
       "sycl_usm_string:1",
       "to_underlying:1", "to_underlying:2"
     ],
-    "failed_to_run": [
-      "floats:69"
-    ],
+    "failed_to_run": [],
     "compiled_but_not_run": []
   },
   {
