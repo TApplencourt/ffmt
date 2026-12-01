@@ -11,7 +11,7 @@ RUN(PRINT("{:.0a}\n", 1.96875));
 RUN(PRINT("{:.1a}\n", 1.03125));
 RUN(PRINT("{:.1a}\n", 1.09375));
 RUN(PRINT("{:.3a}\n", 1.0 / 3.0));
-RUN(PRINT("{:.2a}\n", 0.0));
+RUN(PRINT("{:.2a}\n", from_bits<double>(0x0000000000000000)));
 RUN(PRINT("{:#.0a}\n", 1.0));
 RUN(PRINT("{:.3A}\n", -0.1f));
 RUN(PRINT("{:.3a}\n", 4.9406564584124654e-324));

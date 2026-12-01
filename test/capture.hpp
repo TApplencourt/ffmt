@@ -89,7 +89,7 @@ using device_properties = cudaDeviceProp;
 #endif
 
 // Returns v through a volatile, so the compiler cannot fold what the caller
-// does with it (fast_math, hexfloat). A function template, not a lambda in the
+// does with it (test_arg; fast_math's bits). A function template, not a lambda in the
 // test body: a CUDA extended __device__ lambda (DEVICE_RUN) must not capture
 // a variable whose type is local to a function, as a lambda's closure type
 // in main() is (nvcc rule 12, https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/cpp-language-support.html#extended-lambda-restrictions).
@@ -105,6 +105,18 @@ template <typename T> FMT_HD T opaque(T v) {
 template <typename T>
 FMT_HD T from_bits(std::conditional_t<sizeof(T) == 4, uint32_t, uint64_t> bits) {
   return __builtin_bit_cast(T, opaque(bits));
+}
+
+// Each argument of a RUN(PRINT(...)) on the device (test_body.inc): a number
+// goes through opaque, so the compiler cannot fold ffmt's code for its value
+// (a user's print takes a run-time value: tests and resource numbers then
+// cover that). Strings stay literals (Intel's %s needs them, #132),
+// pointers and formatter types pass unchanged.
+template <typename T> FMT_HD decltype(auto) test_arg(T &&v) {
+  if constexpr (std::is_arithmetic_v<std::remove_cvref_t<T>>)
+    return opaque(std::remove_cvref_t<T>(v));
+  else
+    return static_cast<T &&>(v);
 }
 
 // What depends on the programming model, for test_body.inc: what a test

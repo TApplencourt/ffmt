@@ -5,9 +5,8 @@
 #else
 
 // Positive zero with explicit float type specifiers.
-RUN(PRINT("{:g}\n", 0.0));
-RUN(PRINT("{:f}\n", 0.0));
-RUN(PRINT("{:e}\n", 0.0));
-RUN(PRINT("{:g}\n", 0.0));
+RUN(PRINT("{:g}\n", from_bits<double>(0x0000000000000000)));
+RUN(PRINT("{:f}\n", from_bits<double>(0x0000000000000000)));
+RUN(PRINT("{:e}\n", from_bits<double>(0x0000000000000000)));
 
 #endif
