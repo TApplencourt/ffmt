@@ -146,7 +146,7 @@
     // a device printf into a call to vprintf, which ptxas compiles as the
     // CUDA system call, but with the LLVM GPU libc installed the call links
     // to libc's vprintf, an ordinary function that overwrites registers the
-    // caller keeps across it (toolchain_bugs/clang_omp_O2_libc_vprintf.c).
+    // caller keeps across it (toolchain_bugs/clang_omp_libc_vprintf.c).
     // Needs that GPU libc: without it fwrite does not link; define
     // FFMT_EMIT_BUFFER as the printf("%s") below to use the CUDA vprintf.
     #define FFMT_EMIT_BUFFER(out, escape_pct) \
