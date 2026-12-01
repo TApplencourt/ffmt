@@ -2088,11 +2088,11 @@ FMT_HD inline void write_float_rt(fmt_buf &out, T arg, const format_spec &spec, 
   pad_in_place(out, content_start, sign_ch, prefix, prefix_n, zfill,
                spec.fill, spec.align_or(), dyn_w);
 }
-// ── end: written this way for GPU register pressure ───────────────────────
 
 // Plain {} of a float: sign, then inf/nan or the shortest round-trip form.
 // Not write_float_rt with an empty spec: where that is not inlined (NVPTX),
-// its precision branch and its exact_decimal array came along.
+// its precision branch and its exact_decimal array came along. Kept apart
+// from write_float_rt's own shortest form: sharing it grew kernels (#103).
 template <typename T> FMT_HD inline void write_float_default(fmt_buf &out, T arg) {
   using bits_t = std::conditional_t<sizeof(T) == 4, uint32_t, uint64_t>;
   constexpr bits_t sign_bit = bits_t(1) << (sizeof(T) * 8 - 1);
@@ -2128,6 +2128,7 @@ template <bool Specs, typename T> FMT_HD inline void write_arg_default(fmt_buf &
     write_uint_direct<16>(out, reinterpret_cast<std::uintptr_t>(arg));
   }
 }
+// ── end: written this way for GPU register pressure ───────────────────────
 
 
 // Workaround for clang-OMP-CUDA -O0 codegen bug: bundle two trailing
