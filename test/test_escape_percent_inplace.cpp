@@ -36,7 +36,7 @@
       for (char c : in) b.data[b.len++] = c;
       ffmt::detail::buffer_path::escape_percent_inplace(b);
       b.data[b.len] = '\0';
-#if FFMT_COMPILER_ACPP
+#if defined(FFMT_ACPP)
       RUN({
         ffmt::detail::fmt_buf part;
         part.push('[');
