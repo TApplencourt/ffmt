@@ -46,13 +46,4 @@ RUN(PRINT("{:b}\n", static_cast<int64_t>(-1)));
 RUN(PRINT("{:b}\n", static_cast<uint64_t>(0xDEADBEEFCAFEULL)));
 RUN(PRINT("{:b}\n", 1L));
 
-// ── Writes near the buffer cap ────────────────────────────────────────────────
-#define FILL120 "........................................................................................................................"
-// Each case starts with 120 filler chars so the next write straddles the
-// 128-byte cap. Before the fix these wrote past fmt_buf::data (up to 23 bytes
-// for 64 binary digits) — invisible in the truncated output, so they only
-// fail under -fsanitize=address. Keep running the host suite with ASan.
-RUN(PRINT("{}{:b}\n", FILL120, ~0ull));                       // write_uint_raw, base 2
-#undef FILL120
-
 #endif

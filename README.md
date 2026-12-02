@@ -339,8 +339,15 @@ Every id builds every test file, each as its own binary. A test is
 that is not expected to pass:
 
 - `failed_to_compile`: its file does not build;
-- `failed_to_run`: it prints something else than `{fmt}`, or crashes;
+- `failed_to_run`: it prints something else than its reference, or crashes;
 - `compiled_but_not_run`: an earlier test of its file crashed the binary.
+
+The reference is what `{fmt}` prints, cut at `FFMT_BUFFER_SIZE` bytes as the
+buffer path cuts it (a `println` keeps its `\n`). Only
+`test/test_buffer_cap.cpp` and `test/test_buffer_cap_buffer_only.cpp` print
+that much; every other test fits, and its reference is `{fmt}`'s whole output.
+The specifiers path does not cut, so on its ids `buffer_cap`'s tests are
+`failed_to_run`.
 
 A row also says which CI job runs the id (`ci`) and on which device its
 tests ran when its results were last accepted (`device`).

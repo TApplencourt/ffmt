@@ -240,9 +240,6 @@ RUN(PRINT("[{:#}]\n", 1e-7f));
 RUN(PRINT("[{:012}]\n", from_bits<double>(0x7ff0000000000000)));
 RUN(PRINT("[{:.3}]\n", 3.14159265));                    // no type + precision = g
 
-// Precision above 127 (stored in 8 bits, it wrapped negative).
-RUN(PRINT("{:.200f}\n", 0.1));
-
 // ── Floats ────────────────────────────────────────────────────────────────────
 RUN(PRINT("{}\n", 1.0e10f));
 RUN(PRINT("{}\n", 1.0e-10f));

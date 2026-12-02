@@ -37,8 +37,6 @@ RUN(PRINT("{:{}d}\n", 42, static_cast<uint8_t>(8)));    // resolve_int_arg<uint8
 
 // ── Float formatting fixes ────────────────────────────────────────────────────
 // Huge dynamic precision: used to write ~1000 bytes past the buffer.
-RUN(PRINT("{:.{}f}\n", 1.5, 1000));
-RUN(PRINT("{:.{}e}\n", 1.0 / 3.0, 5000));
 RUN(PRINT("{:.{}g}\n", 0.1, 400));
 
 #endif

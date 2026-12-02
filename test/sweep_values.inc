@@ -9,12 +9,21 @@
 // on the host and on the device: a vector built on the host is not visible
 // to a device kernel (#44). Finite is tested on the bits, not with x - x == 0,
 // which fast-math may fold to true. The including test #undefs the macros.
+// Biased exponent bound of the {:f} sweeps (test_float_sweep.cpp): a double
+// below 2^300 has at most 91 integer digits, so even {:.17f} with a sign is
+// 110 bytes, under the buffer path's FFMT_BUFFER_SIZE (128). The doubles from
+// there up print past the cap: test_buffer_cap.cpp sweeps them.
+#define SWEEP_FIXED_FITS (1023 + 300)
 #define XORSHIFT(st) (st ^= st << 13, st ^= st >> 7, st ^= st << 17, st)
-#define SWEEP_DOUBLES(fmt) RUN(                                                  \
+// SWEEP_DOUBLES_EXP: the random bit patterns are those whose biased exponent
+// is in [lo, hi); 0x7FF (infinity and NaN) is never in range.
+#define SWEEP_DOUBLES(fmt) SWEEP_DOUBLES_EXP(fmt, 0, 0x7FF)
+#define SWEEP_DOUBLES_EXP(fmt, lo, hi) RUN(                                      \
   uint64_t st = 0x9E3779B97F4A7C15ULL;                                           \
   for (int n = 0; n < 400;) {                    /* random finite bit patterns */ \
     uint64_t b = XORSHIFT(st);                                                   \
-    if ((b >> 52 & 0x7FF) != 0x7FF) { PRINTLN(fmt, __builtin_bit_cast(double, b)); n++; } \
+    int e = static_cast<int>(b >> 52 & 0x7FF);                                   \
+    if (e >= (lo) && e < (hi)) { PRINTLN(fmt, __builtin_bit_cast(double, b)); n++; } \
   }                                                                              \
   /* static avoids llvm#245290's invalid OpenMP NVPTX local-address rewrite. */ \
   static const double p10[] = {1e0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7};       \

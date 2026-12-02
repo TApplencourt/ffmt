@@ -48,7 +48,4 @@ RUN(PRINT("{:*>15.6f}\n", 3.14));
 // Centre alignment on pointers — '^' is buffer-path-only generally.
 RUN(PRINT("[{:^20p}]\n",  reinterpret_cast<void*>(0xdeadbeef)));
 
-// ── Width overflow ──────────────────────────────────────────────────────────
-RUN(PRINT("{:^200s}\n", "x"));      // center align with truncation
-
 #endif

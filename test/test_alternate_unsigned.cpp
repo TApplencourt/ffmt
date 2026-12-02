@@ -9,9 +9,4 @@ RUN(PRINT("{:#x}\n", 0u));
 RUN(PRINT("{:#X}\n", 0u));
 RUN(PRINT("{:#x}\n", 255u));
 RUN(PRINT("{:#X}\n", static_cast<uint16_t>(0xabcd)));
-
-// Original alternate buffer-cap case, preserved byte for byte.
-#define FILL120 "........................................................................................................................"
-RUN(PRINT("{}{:#X}\n", FILL120, ~0ull));                      // prefix + base 16
-#undef FILL120
 #endif
