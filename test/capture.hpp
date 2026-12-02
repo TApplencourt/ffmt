@@ -2,6 +2,7 @@
 
 #include <cassert>
 #include <cmath>
+#include <complex>
 #include <cstdint>
 #include <cstdio>
 #include <limits>
@@ -98,6 +99,9 @@ template <typename T> FMT_HD T opaque(T v) {
   return x;
 }
 
+template <typename T> struct test_complex : std::false_type {};
+template <typename T> struct test_complex<std::complex<T>> : std::true_type {};
+
 // A float from its bits, at run time. NaN and infinity written as literals
 // or computed (1.0 / 0.0, numeric_limits<T>::infinity()) are undefined under
 // -ffinite-math-only (the fast-math ids), and the sign of 0.0 / 0.0 depends
@@ -115,6 +119,8 @@ FMT_HD T from_bits(std::conditional_t<sizeof(T) == 4, uint32_t, uint64_t> bits) 
 template <typename T> FMT_HD decltype(auto) test_arg(T &&v) {
   if constexpr (std::is_arithmetic_v<std::remove_cvref_t<T>>)
     return opaque(std::remove_cvref_t<T>(v));
+  else if constexpr (test_complex<std::remove_cvref_t<T>>::value)
+    return std::remove_cvref_t<T>(opaque(v.real()), opaque(v.imag()));
   else
     return static_cast<T &&>(v);
 }

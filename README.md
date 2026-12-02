@@ -148,8 +148,11 @@ The macros expand to `ffmt::print` / `ffmt::println`, whose call shape
 depends on the formatting path (see [Backend differences](#backend-differences)):
 `ffmt::println<"format string">(args...)` on the specifiers path,
 `ffmt::println("format string", args...)` on the buffer path. The macros
-work on both. Arguments can be primitives or any type with a
-`ffmt::formatter<T>` specialization.
+work on both. Arguments can be primitives, `std::complex<T>` values with
+arithmetic components, or any type with a `ffmt::formatter<T>`
+specialization. Complex output follows {fmt}'s `<fmt/std.h>` formatter:
+`(1+2i)`, `2.2i` when the real part is zero, component signs/precision/type
+specifications, and padding of the complete value.
 
 ## Custom types
 
@@ -248,6 +251,14 @@ Features only available on the buffer path:
   unsigned values use an explicit `0x`/`0X` prefix so zero matches {fmt}'s
   `0x0`/`0X0` rather than printf's unprefixed `%#x` output.
 - Dynamic width/precision (`{:{}}`, `{:.{}}`)
+- For `std::complex<T>`, width/fill/alignment/zero padding of the complete
+  value. The specifiers path supports arithmetic components without those
+  outer layout specifications, but rejects default/no-type floating-point
+  formatting (`{}`): independently shortest-formatting both components would
+  require thousands of compile-time `printf` variants. Use an explicit
+  presentation or precision (for example `{:g}` or `{:.2f}`) there. All
+  complex forms, including shortest formatting and outer layout, work on the
+  buffer path.
 - Unicode-aware string width: the buffer path counts width and string
   precision in display columns like {fmt} (1 per code point, 2 for East
   Asian wide and emoji), so `{:^10}` with `"静夜思"` adds 4 fill. printf's
