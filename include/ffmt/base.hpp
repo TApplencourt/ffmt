@@ -2182,6 +2182,16 @@ template <typename T> FMT_HD inline void write_float_default(fmt_buf &out, T arg
   }
 }
 
+// Workaround for clang-OMP-CUDA -O0 codegen bug: bundle two trailing
+// by-value scalar ints into a struct so dispatch_arg / write_arg_rt can
+// receive them via reference. Two trailing by-value ints on a function
+// called from inside the dispatch_pack lambda triggers alloca aliasing
+// at -O0.
+struct dyn_args { int w; int p; };
+template <bool Specs, typename T>
+FMT_HD inline void write_complex(fmt_buf &out, std::complex<T> arg,
+                                 const format_spec &spec, const dyn_args &dyn);
+
 // Specs: the print also has spec'd args, whose floats share write_float_rt.
 template <bool Specs, typename T> FMT_HD inline void write_arg_default(fmt_buf &out, T arg) {
   using U = std::decay_t<T>;
@@ -2196,6 +2206,8 @@ template <bool Specs, typename T> FMT_HD inline void write_arg_default(fmt_buf &
     else write_float_default(out, arg);
   } else if constexpr (c_string<U>) {
     out.push_str(arg ? arg : "(null)"); // as fmt::printf; fmt::format throws (README)
+  } else if constexpr (complex<U>) {
+    write_complex<Specs>(out, arg, format_spec{}, dyn_args{0, -1});
   } else {
     out.push_str("0x");
     write_uint_direct<16>(out, reinterpret_cast<std::uintptr_t>(arg));
@@ -2203,13 +2215,6 @@ template <bool Specs, typename T> FMT_HD inline void write_arg_default(fmt_buf &
 }
 // ── end: written this way for GPU register pressure ───────────────────────
 
-
-// Workaround for clang-OMP-CUDA -O0 codegen bug: bundle two trailing
-// by-value scalar ints into a struct so dispatch_arg / write_arg_rt can
-// receive them via reference. Two trailing by-value ints on a function
-// called from inside the dispatch_pack lambda triggers alloca aliasing
-// at -O0.
-struct dyn_args { int w; int p; };
 
 // Format one argument with runtime spec — dispatches based on type + etype.
 // No fmt_buf temporaries for bool/char/string; writes directly to out.
@@ -2257,6 +2262,8 @@ FMT_HD inline void write_arg_rt(fmt_buf &out, T arg, const format_spec &spec, co
     } else {
       write_int_rt(out, arg, spec, etype, dyn_w);
     }
+  } else if constexpr (complex<U>) {
+    write_complex<true>(out, arg, spec, dyn);
   }
 }
 
@@ -2359,9 +2366,7 @@ FMT_HD inline void dispatch_arg(fmt_buf &out, int idx, bool has_spec,
                          Args&&... args) {
   dispatch_pack(idx,
     [&]<typename T>(T arg) {
-      if constexpr (complex<std::decay_t<T>>) {
-        write_complex<Specs>(out, arg, spec, dyn);
-      } else if constexpr (sycl_printable<std::decay_t<T>>) {
+      if constexpr (sycl_printable<std::decay_t<T>> || complex<std::decay_t<T>>) {
         if constexpr (Specs) {
           if (has_spec) write_arg_rt(out, arg, spec, dyn);
           else write_arg_default<true>(out, arg);
