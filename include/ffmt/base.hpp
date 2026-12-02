@@ -2402,8 +2402,17 @@ FMT_HD inline void flush_buf(fmt_buf &out, bool escape_pct = true) {
 // arguments by value: inlined, its buffer joined the caller's frame (OpenMP
 // regions: +32 bytes of private memory); by reference, the caller kept the
 // arguments in memory.
+// icpx OpenMP host pass: never inlined. Intel's OpenMP lowering
+// (VPOParoptPass) takes seconds per `target teams distribute parallel for`
+// region once a print's body is inlined into its host version (4 regions
+// of one print: 22 s, against 0.2 s for a call; 39 min for id 42's build).
+#if defined(FFMT_ICPX_OMP) && !defined(__SPIR__) && !defined(__SPIRV__)
+  #define FFMT_PRINT_RT_INLINE [[gnu::noinline]]
+#else
+  #define FFMT_PRINT_RT_INLINE
+#endif
 template <bool Newline, bool Specs, sycl_formattable... Args>
-FMT_HD inline void print_rt(const print_string<std::type_identity_t<Args>...> &ps, Args... args) {
+FFMT_PRINT_RT_INLINE FMT_HD inline void print_rt(const print_string<std::type_identity_t<Args>...> &ps, Args... args) {
   fmt_buf out;
   if constexpr (Specs) format_rt(out, ps, args...);
   else format_lit_rt(out, ps.str, ps.len, args...);
