@@ -1878,24 +1878,52 @@
     "id": 70,
     "notes": "AdaptiveCpp 25.10.0 generic/SSCP on A40 (sm_86), LLVM 20.1.8, -O0, no fast-math",
     "ci": "jlse:a40",
-    "previous_main_commit": "3f5ed33c19da956c6e5605887806c0ccd638c2ab",
+    "previous_main_commit": "05ab54df09dadbb3157359079a4c5df042c5d4f3",
     "device": "NVIDIA A40",
     "failed_to_compile": [
       "to_underlying:1", "to_underlying:2"
     ],
-    "failed_to_run": [],
+    "failed_to_run": [
+      "alternate:19",
+      "alternate_unsigned:5",
+      "binary:30",
+      "buffer_cap:1", "buffer_cap:2", "buffer_cap:3", "buffer_cap:4", "buffer_cap:5", "buffer_cap:6", "buffer_cap:7", "buffer_cap:8", "buffer_cap:9",
+      "dynamic:22", "dynamic:23",
+      "fill:33",
+      "float_fixed_extreme:2",
+      "float_precision:5",
+      "float_sweep:2", "float_sweep:3", "float_sweep:4", "float_sweep:5",
+      "floats:158",
+      "hexfloat_double:17",
+      "integers:26", "integers:27",
+      "misc:27", "misc:28", "misc:29", "misc:30"
+    ],
     "compiled_but_not_run": []
   },
   {
     "id": 71,
     "notes": "AdaptiveCpp 25.10.0 generic/SSCP on A40 (sm_86), LLVM 20.1.8, -O2, no fast-math",
     "ci": "jlse:a40",
-    "previous_main_commit": "3f5ed33c19da956c6e5605887806c0ccd638c2ab",
+    "previous_main_commit": "05ab54df09dadbb3157359079a4c5df042c5d4f3",
     "device": "NVIDIA A40",
     "failed_to_compile": [
       "to_underlying:1", "to_underlying:2"
     ],
-    "failed_to_run": [],
+    "failed_to_run": [
+      "alternate:19",
+      "alternate_unsigned:5",
+      "binary:30",
+      "buffer_cap:1", "buffer_cap:2", "buffer_cap:3", "buffer_cap:4", "buffer_cap:5", "buffer_cap:6", "buffer_cap:7", "buffer_cap:8", "buffer_cap:9",
+      "dynamic:22", "dynamic:23",
+      "fill:33",
+      "float_fixed_extreme:2",
+      "float_precision:5",
+      "float_sweep:2", "float_sweep:3", "float_sweep:4", "float_sweep:5",
+      "floats:158",
+      "hexfloat_double:17",
+      "integers:26", "integers:27",
+      "misc:27", "misc:28", "misc:29", "misc:30"
+    ],
     "compiled_but_not_run": []
   },
   {
