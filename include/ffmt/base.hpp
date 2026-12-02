@@ -771,7 +771,9 @@ template <typename T> FMT_HD inline bool complex_finite(T value) {
     constexpr bits_t sign_bit = bits_t(1) << (sizeof(T) * 8 - 1);
     constexpr bits_t mant_mask = (bits_t(1) << (std::numeric_limits<T>::digits - 1)) - 1;
     constexpr bits_t exp_mask = ~sign_bit & ~mant_mask;
-    bits_t bits = __builtin_bit_cast(bits_t, value);
+    // Fast-math otherwise assumes the bit-cast input is finite and folds
+    // this test away; the volatile integer store preserves its actual bits.
+    volatile bits_t bits = __builtin_bit_cast(bits_t, value);
     return (bits & exp_mask) != exp_mask;
   } else {
     return value == value && value != std::numeric_limits<T>::infinity() &&
