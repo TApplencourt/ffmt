@@ -1,4 +1,4 @@
-// Reported: not yet (https://github.com/TApplencourt/ffmt/issues/116)
+// Reported: https://github.com/AdaptiveCpp/AdaptiveCpp/issues/2362
 // AdaptiveCpp 25.10.0 (9f842c7) generic target: sycl::stream prints a string as a
 // printf format on NVIDIA and AMD GPUs ('%%' prints '%', '%d' reads a missing
 // argument); on the host backend the same binary prints it verbatim.

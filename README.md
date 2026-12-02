@@ -46,7 +46,7 @@ Each has a small reproducer in `toolchain_bugs/`.
 | `icpx_sycl_printf_bool.cpp` | icpx SYCL: a `bool` passed to `printf` crashes IGC when it builds the kernel (`-O0` and `-O2`) | [AuroraBugTracking#189](https://github.com/argonne-lcf/AuroraBugTracking/issues/189) |
 | `icpx_omp_pragma_in_dowhile.cpp` | icpx OpenMP: a target region inside a `do`/`while` fails to load its kernel | [AuroraBugTracking#144](https://github.com/argonne-lcf/AuroraBugTracking/issues/144) |
 | `icpx_omp_O0_printf_wrapper.cpp` | icpx OpenMP `-O0`: `__spirv_ocl_printf` called through a wrapper function (even `always_inline`) segfaults; called directly it prints | not yet |
-| `acpp_stream_percent.cpp` | AdaptiveCpp generic target, NVIDIA and AMD GPUs: `sycl::stream` prints a string as a `printf` format (`%%` prints `%`); on the host backend it prints verbatim. ffmt's AdaptiveCpp device print goes through the same builtin, `__acpp_sscp_print`, so it doubles each `%` first (`escape_percent_inplace`) | not yet ([ffmt#116](https://github.com/TApplencourt/ffmt/issues/116)) |
+| `acpp_stream_percent.cpp` | AdaptiveCpp generic target, NVIDIA and AMD GPUs: `sycl::stream` prints a string as a `printf` format (`%%` prints `%`); on the host backend it prints verbatim. ffmt's AdaptiveCpp device print goes through the same builtin, `__acpp_sscp_print`, so it doubles each `%` first (`escape_percent_inplace`, [ffmt#116](https://github.com/TApplencourt/ffmt/issues/116)) | [AdaptiveCpp#2362](https://github.com/AdaptiveCpp/AdaptiveCpp/issues/2362) |
 | `nvcc_constexpr_array_value_init.cpp` | nvcc: a `constexpr` array of aggregates value-initialized with `{}` is rejected when the aggregate has a member with a default initializer | not yet |
 
 ## Quick example
