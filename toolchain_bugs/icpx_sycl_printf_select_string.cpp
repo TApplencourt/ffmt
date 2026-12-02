@@ -8,8 +8,7 @@
 //   hello world
 //
 // At -O0 both segfault; without the ternary that is AuroraBugTracking#132
-// (icpx_sycl_O0_printf_char_pointer.cpp). The crash also loses the output of
-// kernels that ran before it in the same program: one kernel per build.
+// (icpx_sycl_O0_printf_char_pointer.cpp).
 #include <sycl/sycl.hpp>
 
 #ifndef WITH_TERNARY
