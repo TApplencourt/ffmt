@@ -12,14 +12,22 @@
 
 #pragma once
 
-// ── Compiler detection (auto, not user-overridable) ─────────────────────
-// FFMT_COMPILER_ACPP gates ACPP-only builtins (__acpp_if_target_sscp,
-// AdaptiveCpp_jit, …). SYCL_LANGUAGE_VERSION is the canonical "SYCL is in
-// scope" predicate (auto-defined by any SYCL compiler with -fsycl).
+// ── Toolchain family (auto, not user-overridable) ───────────────────────
+// Exactly one is defined, the first that matches: AdaptiveCpp defines
+// SYCL_LANGUAGE_VERSION and __clang__, icpx defines __clang__, and clang's
+// CUDA host pass defines __NVPTX__ (and _OPENMP with -fopenmp).
 #if defined(__ADAPTIVECPP__) || defined(__HIPSYCL__) || defined(__ACPP__)
-  #define FFMT_COMPILER_ACPP 1
+  #define FFMT_ACPP 1       // AdaptiveCpp
+#elif defined(SYCL_LANGUAGE_VERSION)
+  #define FFMT_DPCPP 1      // icpx or intel/llvm clang++ -fsycl
+#elif defined(__CUDACC__) || defined(__HIPCC__)
+  #define FFMT_CUDA_HIP 1   // nvcc, clang CUDA, hipcc: host and device passes
+#elif defined(__INTEL_LLVM_COMPILER) && defined(_OPENMP)
+  #define FFMT_ICPX_OMP 1   // icpx OpenMP
+#elif defined(__clang__) && defined(_OPENMP)
+  #define FFMT_CLANG_OMP 1  // clang OpenMP: host and device passes
 #else
-  #define FFMT_COMPILER_ACPP 0
+  #define FFMT_HOST 1       // g++ (even with -fopenmp), clang without OpenMP, ...
 #endif
 
 // ── Formatting path ─────────────────────────────────────────────────────
@@ -29,15 +37,13 @@
 //                       FFMT_EMIT_PRINTF with live args). It only handles
 //                       printf-compatible specs; the buffer path handles the
 //                       full feature set.
-// Default: specifiers path for any SYCL compiler but AdaptiveCpp (DPC++:
-// icpx or intel/llvm clang++ -fsycl) and for icpx with OpenMP, whose
-// SPIR-V printf needs a literal format string; buffer path everywhere
-// else (host, AdaptiveCpp, clang OpenMP, CUDA, HIP).
+// Default: specifiers path on SPIR-V, whose printf needs the format as a
+// literal in constant memory; buffer path everywhere else. Not chipStar
+// (HIP over SPIR-V): its printf takes a run-time %s.
 // User may #define before include to override (the host tests do this to
 // exercise both paths).
 #if !defined(FFMT_BUFFER_PATH)
-  #if !FFMT_COMPILER_ACPP && (defined(SYCL_LANGUAGE_VERSION) \
-                              || (defined(__INTEL_LLVM_COMPILER) && defined(_OPENMP)))
+  #if (defined(__SPIR__) || defined(__SPIRV__)) && !defined(__HIP_PLATFORM_SPIRV__)
     #define FFMT_BUFFER_PATH 0
   #else
     #define FFMT_BUFFER_PATH 1
@@ -61,9 +67,9 @@
 // <cstdio> for the host/OpenMP backends (and the host test rig). The same
 // derived condition gates the built-in formatter<sycl::range/id/item/nd_item>
 // specializations at the bottom of the header.
-#if defined(SYCL_LANGUAGE_VERSION) || FFMT_COMPILER_ACPP
+#if defined(FFMT_ACPP) || defined(FFMT_DPCPP)
   #include <sycl/sycl.hpp>
-  #if !FFMT_COMPILER_ACPP
+  #if defined(FFMT_DPCPP)
     #include <sycl/ext/oneapi/experimental/builtins.hpp>
   #endif
 #else
@@ -95,13 +101,13 @@
 // emit, ...).
 // FFMT_EMIT_PRINTF(fmt, ...) — specifiers path: a printf-like sink.
 #if !defined(FFMT_EMIT_PRINTF)
-  #if defined(SYCL_LANGUAGE_VERSION)
+  #if defined(FFMT_ACPP) || defined(FFMT_DPCPP)
     #define FFMT_EMIT_PRINTF(...) ::sycl::ext::oneapi::experimental::printf(__VA_ARGS__)
-  #elif defined(__INTEL_LLVM_COMPILER) && defined(_OPENMP) && !FFMT_COMPILER_ACPP \
-      && (defined(__SPIR__) || defined(__SPIRV__))
-    // icpx OpenMP offload to SPIR-V (its host pass takes ::printf below).
-    // __spirv_ocl_printf is an icpx builtin; of its two overloads, the
-    // format's address space picks one (always 2, see FFMT_CONST_AS).
+  #elif (defined(__SPIR__) || defined(__SPIRV__)) && !defined(__HIP_PLATFORM_SPIRV__)
+    // OpenMP offload to SPIR-V, icpx or clang (host passes take ::printf
+    // below): the OpenCL printf. Of its two overloads, the format's address
+    // space picks one (always 2, see FFMT_CONST_AS). clang's OpenMP device
+    // printf is a stub that prints nothing.
     template <typename... Args>
     extern int __spirv_ocl_printf(
         const __attribute__((opencl_constant)) char* Format, Args... args);
@@ -122,7 +128,7 @@
 // a '%', which matters only to a sink that takes it as a printf format
 // (AdaptiveCpp's device print); verbatim writers ignore it.
 #if !defined(FFMT_EMIT_BUFFER)
-  #if FFMT_COMPILER_ACPP
+  #if defined(FFMT_ACPP)
     // ACPP SSCP: JIT-branch on the actual backend.
     //   host SSCP: fputs (verbatim, no % escaping needed)
     //   device SSCP (PTX/CUDA): __acpp_sscp_print → vprintf, needs % escaping
@@ -140,8 +146,7 @@
             __acpp_sscp_print((out).data);                                     \
           });                                                                  \
       )
-  #elif !defined(SYCL_LANGUAGE_VERSION) && defined(__clang__) && defined(_OPENMP) \
-      && defined(__NVPTX__) && !defined(__INTEL_LLVM_COMPILER) && __clang_major__ >= 20
+  #elif defined(FFMT_CLANG_OMP) && defined(__NVPTX__) && __clang_major__ >= 20
     // clang >= 20 OpenMP, NVPTX device pass: fwrite, not printf. clang turns
     // a device printf into a call to vprintf, which ptxas compiles as the
     // CUDA system call, but with the LLVM GPU libc installed the call links
@@ -154,10 +159,8 @@
         (void)(escape_pct); \
         (void)::fwrite((out).data, 1, static_cast<size_t>((out).len), stdout); \
       } while (0)
-  #elif !defined(SYCL_LANGUAGE_VERSION) && (defined(__CUDACC__) || defined(__HIPCC__) \
-      || (defined(__clang__) && defined(_OPENMP) && !defined(__INTEL_LLVM_COMPILER)))
-    // clang OpenMP (not icpx, which defines __clang__ too), CUDA and HIP,
-    // host pass included: printf("%s", buf). The device printf takes any
+  #elif defined(FFMT_CUDA_HIP) || defined(FFMT_CLANG_OMP)
+    // CUDA, HIP and clang OpenMP, host pass included: printf("%s", buf). The device printf takes any
     // char pointer as a %s argument and prints it verbatim.
     #define FFMT_EMIT_BUFFER(out, escape_pct) \
       do { (void)(escape_pct); ::printf("%s", (out).data); } while (0)
@@ -2399,8 +2402,17 @@ FMT_HD inline void flush_buf(fmt_buf &out, bool escape_pct = true) {
 // arguments by value: inlined, its buffer joined the caller's frame (OpenMP
 // regions: +32 bytes of private memory); by reference, the caller kept the
 // arguments in memory.
+// icpx OpenMP host pass: never inlined. Intel's OpenMP lowering
+// (VPOParoptPass) takes seconds per `target teams distribute parallel for`
+// region once a print's body is inlined into its host version (4 regions
+// of one print: 22 s, against 0.2 s for a call; 39 min for id 42's build).
+#if defined(FFMT_ICPX_OMP) && !defined(__SPIR__) && !defined(__SPIRV__)
+  #define FFMT_PRINT_RT_NOINLINE [[gnu::noinline]]
+#else
+  #define FFMT_PRINT_RT_NOINLINE
+#endif
 template <bool Newline, bool Specs, sycl_formattable... Args>
-FMT_HD inline void print_rt(const print_string<std::type_identity_t<Args>...> &ps, Args... args) {
+FFMT_PRINT_RT_NOINLINE FMT_HD inline void print_rt(const print_string<std::type_identity_t<Args>...> &ps, Args... args) {
   fmt_buf out;
   if constexpr (Specs) format_rt(out, ps, args...);
   else format_lit_rt(out, ps.str, ps.len, args...);
@@ -2591,7 +2603,7 @@ FMT_HD [[gnu::always_inline]] inline void println(const detail::print_string<std
 // Only enabled when <sycl/sycl.hpp> is in play (skips host-only coverage builds
 // which include the header without SYCL).
 
-#if defined(SYCL_LANGUAGE_VERSION) || FFMT_COMPILER_ACPP
+#if defined(FFMT_ACPP) || defined(FFMT_DPCPP)
 
 namespace ffmt {
 namespace detail {
@@ -2654,7 +2666,7 @@ struct formatter<::sycl::nd_item<N>> {
 
 } // namespace ffmt
 
-#endif // SYCL_LANGUAGE_VERSION || ACPP
+#endif // FFMT_ACPP || FFMT_DPCPP
 
 // Convenience macro — nicer syntax without explicit template angle brackets
 #if FFMT_BUFFER_PATH

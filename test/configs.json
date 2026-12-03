@@ -6,12 +6,13 @@
     "previous_main_commit": "4f07ddd7acad97714c904332cf1150cca945cde0",
     "device": "host",
     "failed_to_compile": [
-      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18", "alternate:19",
-      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29", "binary:30",
-      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22", "dynamic:23", "dynamic:24",
+      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18",
+      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29",
+      "buffer_cap_buffer_only:1", "buffer_cap_buffer_only:2", "buffer_cap_buffer_only:3", "buffer_cap_buffer_only:4", "buffer_cap_buffer_only:5", "buffer_cap_buffer_only:6",
+      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22",
       "escape_percent_inplace:1", "escape_percent_inplace:2", "escape_percent_inplace:3", "escape_percent_inplace:4", "escape_percent_inplace:5", "escape_percent_inplace:6", "escape_percent_inplace:7", "escape_percent_inplace:8", "escape_percent_inplace:9", "escape_percent_inplace:10", "escape_percent_inplace:11", "escape_percent_inplace:12",
-      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32", "fill:33",
-      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22", "hexfloat_double:23",
+      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32",
+      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22",
       "hexfloat_layout:1", "hexfloat_layout:2",
       "hexfloat_rounding:1", "hexfloat_rounding:2", "hexfloat_rounding:3", "hexfloat_rounding:4", "hexfloat_rounding:5", "hexfloat_rounding:6", "hexfloat_rounding:7", "hexfloat_rounding:8", "hexfloat_rounding:9", "hexfloat_rounding:10",
       "hexfloat_sweep:1",
@@ -22,6 +23,7 @@
       "to_underlying:1", "to_underlying:2"
     ],
     "failed_to_run": [
+      "buffer_cap:1", "buffer_cap:2", "buffer_cap:3", "buffer_cap:4", "buffer_cap:5", "buffer_cap:6", "buffer_cap:7", "buffer_cap:8", "buffer_cap:9", "buffer_cap:10", "buffer_cap:11", "buffer_cap:12", "buffer_cap:13", "buffer_cap:14", "buffer_cap:15", "buffer_cap:16", "buffer_cap:17", "buffer_cap:18", "buffer_cap:19", "buffer_cap:20", "buffer_cap:21", "buffer_cap:22", "buffer_cap:23",
       "strings:11"
     ],
     "compiled_but_not_run": []
@@ -47,12 +49,13 @@
     "previous_main_commit": "3f5ed33c19da956c6e5605887806c0ccd638c2ab",
     "device": "OpenMP device 0",
     "failed_to_compile": [
-      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18", "alternate:19",
-      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29", "binary:30",
-      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22", "dynamic:23", "dynamic:24",
+      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18",
+      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29",
+      "buffer_cap_buffer_only:1", "buffer_cap_buffer_only:2", "buffer_cap_buffer_only:3", "buffer_cap_buffer_only:4", "buffer_cap_buffer_only:5", "buffer_cap_buffer_only:6",
+      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22",
       "escape_percent_inplace:1", "escape_percent_inplace:2", "escape_percent_inplace:3", "escape_percent_inplace:4", "escape_percent_inplace:5", "escape_percent_inplace:6", "escape_percent_inplace:7", "escape_percent_inplace:8", "escape_percent_inplace:9", "escape_percent_inplace:10", "escape_percent_inplace:11", "escape_percent_inplace:12",
-      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32", "fill:33",
-      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22", "hexfloat_double:23",
+      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32",
+      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22",
       "hexfloat_layout:1", "hexfloat_layout:2",
       "hexfloat_rounding:1", "hexfloat_rounding:2", "hexfloat_rounding:3", "hexfloat_rounding:4", "hexfloat_rounding:5", "hexfloat_rounding:6", "hexfloat_rounding:7", "hexfloat_rounding:8", "hexfloat_rounding:9", "hexfloat_rounding:10",
       "hexfloat_sweep:1",
@@ -63,7 +66,6 @@
       "to_underlying:1", "to_underlying:2"
     ],
     "failed_to_run": [
-      "alternate_unsigned:5",
       "bools:1",
       "buffer_cap:1",
       "extra:readme1_omp",
@@ -73,7 +75,7 @@
     ],
     "compiled_but_not_run": [
       "bools:2", "bools:3", "bools:4", "bools:5", "bools:6",
-      "buffer_cap:2", "buffer_cap:3", "buffer_cap:4", "buffer_cap:5", "buffer_cap:6", "buffer_cap:7", "buffer_cap:8", "buffer_cap:9",
+      "buffer_cap:2", "buffer_cap:3", "buffer_cap:4", "buffer_cap:5", "buffer_cap:6", "buffer_cap:7", "buffer_cap:8", "buffer_cap:9", "buffer_cap:10", "buffer_cap:11", "buffer_cap:12", "buffer_cap:13", "buffer_cap:14", "buffer_cap:15", "buffer_cap:16", "buffer_cap:17", "buffer_cap:18", "buffer_cap:19", "buffer_cap:20", "buffer_cap:21", "buffer_cap:22", "buffer_cap:23",
       "null_string:2", "null_string:3",
       "nvptx_o2_ice:2",
       "strings:2", "strings:3", "strings:4", "strings:5", "strings:6", "strings:7", "strings:8", "strings:9", "strings:10", "strings:11", "strings:12", "strings:13", "strings:14", "strings:15", "strings:16"
@@ -86,12 +88,13 @@
     "previous_main_commit": "3f5ed33c19da956c6e5605887806c0ccd638c2ab",
     "device": "OpenMP device 0",
     "failed_to_compile": [
-      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18", "alternate:19",
-      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29", "binary:30",
-      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22", "dynamic:23", "dynamic:24",
+      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18",
+      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29",
+      "buffer_cap_buffer_only:1", "buffer_cap_buffer_only:2", "buffer_cap_buffer_only:3", "buffer_cap_buffer_only:4", "buffer_cap_buffer_only:5", "buffer_cap_buffer_only:6",
+      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22",
       "escape_percent_inplace:1", "escape_percent_inplace:2", "escape_percent_inplace:3", "escape_percent_inplace:4", "escape_percent_inplace:5", "escape_percent_inplace:6", "escape_percent_inplace:7", "escape_percent_inplace:8", "escape_percent_inplace:9", "escape_percent_inplace:10", "escape_percent_inplace:11", "escape_percent_inplace:12",
-      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32", "fill:33",
-      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22", "hexfloat_double:23",
+      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32",
+      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22",
       "hexfloat_layout:1", "hexfloat_layout:2",
       "hexfloat_rounding:1", "hexfloat_rounding:2", "hexfloat_rounding:3", "hexfloat_rounding:4", "hexfloat_rounding:5", "hexfloat_rounding:6", "hexfloat_rounding:7", "hexfloat_rounding:8", "hexfloat_rounding:9", "hexfloat_rounding:10",
       "hexfloat_sweep:1",
@@ -102,14 +105,13 @@
       "to_underlying:1", "to_underlying:2"
     ],
     "failed_to_run": [
-      "alternate_unsigned:5",
       "buffer_cap:1",
       "extra:readme1_omp",
       "nvptx_o2_ice:1",
       "strings:1"
     ],
     "compiled_but_not_run": [
-      "buffer_cap:2", "buffer_cap:3", "buffer_cap:4", "buffer_cap:5", "buffer_cap:6", "buffer_cap:7", "buffer_cap:8", "buffer_cap:9",
+      "buffer_cap:2", "buffer_cap:3", "buffer_cap:4", "buffer_cap:5", "buffer_cap:6", "buffer_cap:7", "buffer_cap:8", "buffer_cap:9", "buffer_cap:10", "buffer_cap:11", "buffer_cap:12", "buffer_cap:13", "buffer_cap:14", "buffer_cap:15", "buffer_cap:16", "buffer_cap:17", "buffer_cap:18", "buffer_cap:19", "buffer_cap:20", "buffer_cap:21", "buffer_cap:22", "buffer_cap:23",
       "nvptx_o2_ice:2",
       "strings:2", "strings:3", "strings:4", "strings:5", "strings:6", "strings:7", "strings:8", "strings:9", "strings:10", "strings:11", "strings:12", "strings:13", "strings:14", "strings:15", "strings:16"
     ]
@@ -205,12 +207,13 @@
     "previous_main_commit": "3f5ed33c19da956c6e5605887806c0ccd638c2ab",
     "device": "Intel(R) Data Center GPU Max 1550",
     "failed_to_compile": [
-      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18", "alternate:19",
-      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29", "binary:30",
-      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22", "dynamic:23", "dynamic:24",
+      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18",
+      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29",
+      "buffer_cap_buffer_only:1", "buffer_cap_buffer_only:2", "buffer_cap_buffer_only:3", "buffer_cap_buffer_only:4", "buffer_cap_buffer_only:5", "buffer_cap_buffer_only:6",
+      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22",
       "escape_percent_inplace:1", "escape_percent_inplace:2", "escape_percent_inplace:3", "escape_percent_inplace:4", "escape_percent_inplace:5", "escape_percent_inplace:6", "escape_percent_inplace:7", "escape_percent_inplace:8", "escape_percent_inplace:9", "escape_percent_inplace:10", "escape_percent_inplace:11", "escape_percent_inplace:12",
-      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32", "fill:33",
-      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22", "hexfloat_double:23",
+      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32",
+      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22",
       "hexfloat_layout:1", "hexfloat_layout:2",
       "hexfloat_rounding:1", "hexfloat_rounding:2", "hexfloat_rounding:3", "hexfloat_rounding:4", "hexfloat_rounding:5", "hexfloat_rounding:6", "hexfloat_rounding:7", "hexfloat_rounding:8", "hexfloat_rounding:9", "hexfloat_rounding:10",
       "hexfloat_sweep:1",
@@ -219,7 +222,6 @@
       "to_underlying:1", "to_underlying:2"
     ],
     "failed_to_run": [
-      "alternate_unsigned:5",
       "bools:1",
       "buffer_cap:1",
       "extra:readme1_sycl",
@@ -229,7 +231,7 @@
     ],
     "compiled_but_not_run": [
       "bools:2", "bools:3", "bools:4", "bools:5", "bools:6",
-      "buffer_cap:2", "buffer_cap:3", "buffer_cap:4", "buffer_cap:5", "buffer_cap:6", "buffer_cap:7", "buffer_cap:8", "buffer_cap:9",
+      "buffer_cap:2", "buffer_cap:3", "buffer_cap:4", "buffer_cap:5", "buffer_cap:6", "buffer_cap:7", "buffer_cap:8", "buffer_cap:9", "buffer_cap:10", "buffer_cap:11", "buffer_cap:12", "buffer_cap:13", "buffer_cap:14", "buffer_cap:15", "buffer_cap:16", "buffer_cap:17", "buffer_cap:18", "buffer_cap:19", "buffer_cap:20", "buffer_cap:21", "buffer_cap:22", "buffer_cap:23",
       "null_string:2", "null_string:3",
       "nvptx_o2_ice:2",
       "strings:2", "strings:3", "strings:4", "strings:5", "strings:6", "strings:7", "strings:8", "strings:9", "strings:10", "strings:11", "strings:12", "strings:13", "strings:14", "strings:15", "strings:16"
@@ -242,12 +244,13 @@
     "previous_main_commit": "3f5ed33c19da956c6e5605887806c0ccd638c2ab",
     "device": "Intel(R) Data Center GPU Max 1550",
     "failed_to_compile": [
-      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18", "alternate:19",
-      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29", "binary:30",
-      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22", "dynamic:23", "dynamic:24",
+      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18",
+      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29",
+      "buffer_cap_buffer_only:1", "buffer_cap_buffer_only:2", "buffer_cap_buffer_only:3", "buffer_cap_buffer_only:4", "buffer_cap_buffer_only:5", "buffer_cap_buffer_only:6",
+      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22",
       "escape_percent_inplace:1", "escape_percent_inplace:2", "escape_percent_inplace:3", "escape_percent_inplace:4", "escape_percent_inplace:5", "escape_percent_inplace:6", "escape_percent_inplace:7", "escape_percent_inplace:8", "escape_percent_inplace:9", "escape_percent_inplace:10", "escape_percent_inplace:11", "escape_percent_inplace:12",
-      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32", "fill:33",
-      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22", "hexfloat_double:23",
+      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32",
+      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22",
       "hexfloat_layout:1", "hexfloat_layout:2",
       "hexfloat_rounding:1", "hexfloat_rounding:2", "hexfloat_rounding:3", "hexfloat_rounding:4", "hexfloat_rounding:5", "hexfloat_rounding:6", "hexfloat_rounding:7", "hexfloat_rounding:8", "hexfloat_rounding:9", "hexfloat_rounding:10",
       "hexfloat_sweep:1",
@@ -256,14 +259,13 @@
       "to_underlying:1", "to_underlying:2"
     ],
     "failed_to_run": [
-      "alternate_unsigned:5",
       "buffer_cap:1",
       "extra:readme1_sycl",
       "nvptx_o2_ice:1",
       "strings:1"
     ],
     "compiled_but_not_run": [
-      "buffer_cap:2", "buffer_cap:3", "buffer_cap:4", "buffer_cap:5", "buffer_cap:6", "buffer_cap:7", "buffer_cap:8", "buffer_cap:9",
+      "buffer_cap:2", "buffer_cap:3", "buffer_cap:4", "buffer_cap:5", "buffer_cap:6", "buffer_cap:7", "buffer_cap:8", "buffer_cap:9", "buffer_cap:10", "buffer_cap:11", "buffer_cap:12", "buffer_cap:13", "buffer_cap:14", "buffer_cap:15", "buffer_cap:16", "buffer_cap:17", "buffer_cap:18", "buffer_cap:19", "buffer_cap:20", "buffer_cap:21", "buffer_cap:22", "buffer_cap:23",
       "nvptx_o2_ice:2",
       "strings:2", "strings:3", "strings:4", "strings:5", "strings:6", "strings:7", "strings:8", "strings:9", "strings:10", "strings:11", "strings:12", "strings:13", "strings:14", "strings:15", "strings:16"
     ]
@@ -275,12 +277,13 @@
     "previous_main_commit": "4f07ddd7acad97714c904332cf1150cca945cde0",
     "device": "host",
     "failed_to_compile": [
-      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18", "alternate:19",
-      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29", "binary:30",
-      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22", "dynamic:23", "dynamic:24",
+      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18",
+      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29",
+      "buffer_cap_buffer_only:1", "buffer_cap_buffer_only:2", "buffer_cap_buffer_only:3", "buffer_cap_buffer_only:4", "buffer_cap_buffer_only:5", "buffer_cap_buffer_only:6",
+      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22",
       "escape_percent_inplace:1", "escape_percent_inplace:2", "escape_percent_inplace:3", "escape_percent_inplace:4", "escape_percent_inplace:5", "escape_percent_inplace:6", "escape_percent_inplace:7", "escape_percent_inplace:8", "escape_percent_inplace:9", "escape_percent_inplace:10", "escape_percent_inplace:11", "escape_percent_inplace:12",
-      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32", "fill:33",
-      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22", "hexfloat_double:23",
+      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32",
+      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22",
       "hexfloat_layout:1", "hexfloat_layout:2",
       "hexfloat_rounding:1", "hexfloat_rounding:2", "hexfloat_rounding:3", "hexfloat_rounding:4", "hexfloat_rounding:5", "hexfloat_rounding:6", "hexfloat_rounding:7", "hexfloat_rounding:8", "hexfloat_rounding:9", "hexfloat_rounding:10",
       "hexfloat_sweep:1",
@@ -291,6 +294,7 @@
       "to_underlying:1", "to_underlying:2"
     ],
     "failed_to_run": [
+      "buffer_cap:1", "buffer_cap:2", "buffer_cap:3", "buffer_cap:4", "buffer_cap:5", "buffer_cap:6", "buffer_cap:7", "buffer_cap:8", "buffer_cap:9", "buffer_cap:10", "buffer_cap:11", "buffer_cap:12", "buffer_cap:13", "buffer_cap:14", "buffer_cap:15", "buffer_cap:16", "buffer_cap:17", "buffer_cap:18", "buffer_cap:19", "buffer_cap:20", "buffer_cap:21", "buffer_cap:22", "buffer_cap:23",
       "strings:11"
     ],
     "compiled_but_not_run": []
@@ -316,12 +320,13 @@
     "previous_main_commit": "3f5ed33c19da956c6e5605887806c0ccd638c2ab",
     "device": "Intel(R) Data Center GPU Max 1550",
     "failed_to_compile": [
-      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18", "alternate:19",
-      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29", "binary:30",
-      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22", "dynamic:23", "dynamic:24",
+      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18",
+      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29",
+      "buffer_cap_buffer_only:1", "buffer_cap_buffer_only:2", "buffer_cap_buffer_only:3", "buffer_cap_buffer_only:4", "buffer_cap_buffer_only:5", "buffer_cap_buffer_only:6",
+      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22",
       "escape_percent_inplace:1", "escape_percent_inplace:2", "escape_percent_inplace:3", "escape_percent_inplace:4", "escape_percent_inplace:5", "escape_percent_inplace:6", "escape_percent_inplace:7", "escape_percent_inplace:8", "escape_percent_inplace:9", "escape_percent_inplace:10", "escape_percent_inplace:11", "escape_percent_inplace:12",
-      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32", "fill:33",
-      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22", "hexfloat_double:23",
+      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32",
+      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22",
       "hexfloat_layout:1", "hexfloat_layout:2",
       "hexfloat_rounding:1", "hexfloat_rounding:2", "hexfloat_rounding:3", "hexfloat_rounding:4", "hexfloat_rounding:5", "hexfloat_rounding:6", "hexfloat_rounding:7", "hexfloat_rounding:8", "hexfloat_rounding:9", "hexfloat_rounding:10",
       "hexfloat_sweep:1",
@@ -330,7 +335,6 @@
       "to_underlying:1", "to_underlying:2"
     ],
     "failed_to_run": [
-      "alternate_unsigned:5",
       "bools:1",
       "buffer_cap:1",
       "extra:readme1_sycl",
@@ -340,7 +344,7 @@
     ],
     "compiled_but_not_run": [
       "bools:2", "bools:3", "bools:4", "bools:5", "bools:6",
-      "buffer_cap:2", "buffer_cap:3", "buffer_cap:4", "buffer_cap:5", "buffer_cap:6", "buffer_cap:7", "buffer_cap:8", "buffer_cap:9",
+      "buffer_cap:2", "buffer_cap:3", "buffer_cap:4", "buffer_cap:5", "buffer_cap:6", "buffer_cap:7", "buffer_cap:8", "buffer_cap:9", "buffer_cap:10", "buffer_cap:11", "buffer_cap:12", "buffer_cap:13", "buffer_cap:14", "buffer_cap:15", "buffer_cap:16", "buffer_cap:17", "buffer_cap:18", "buffer_cap:19", "buffer_cap:20", "buffer_cap:21", "buffer_cap:22", "buffer_cap:23",
       "null_string:2", "null_string:3",
       "nvptx_o2_ice:2",
       "strings:2", "strings:3", "strings:4", "strings:5", "strings:6", "strings:7", "strings:8", "strings:9", "strings:10", "strings:11", "strings:12", "strings:13", "strings:14", "strings:15", "strings:16"
@@ -353,12 +357,13 @@
     "previous_main_commit": "3f5ed33c19da956c6e5605887806c0ccd638c2ab",
     "device": "Intel(R) Data Center GPU Max 1550",
     "failed_to_compile": [
-      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18", "alternate:19",
-      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29", "binary:30",
-      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22", "dynamic:23", "dynamic:24",
+      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18",
+      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29",
+      "buffer_cap_buffer_only:1", "buffer_cap_buffer_only:2", "buffer_cap_buffer_only:3", "buffer_cap_buffer_only:4", "buffer_cap_buffer_only:5", "buffer_cap_buffer_only:6",
+      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22",
       "escape_percent_inplace:1", "escape_percent_inplace:2", "escape_percent_inplace:3", "escape_percent_inplace:4", "escape_percent_inplace:5", "escape_percent_inplace:6", "escape_percent_inplace:7", "escape_percent_inplace:8", "escape_percent_inplace:9", "escape_percent_inplace:10", "escape_percent_inplace:11", "escape_percent_inplace:12",
-      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32", "fill:33",
-      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22", "hexfloat_double:23",
+      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32",
+      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22",
       "hexfloat_layout:1", "hexfloat_layout:2",
       "hexfloat_rounding:1", "hexfloat_rounding:2", "hexfloat_rounding:3", "hexfloat_rounding:4", "hexfloat_rounding:5", "hexfloat_rounding:6", "hexfloat_rounding:7", "hexfloat_rounding:8", "hexfloat_rounding:9", "hexfloat_rounding:10",
       "hexfloat_sweep:1",
@@ -367,14 +372,13 @@
       "to_underlying:1", "to_underlying:2"
     ],
     "failed_to_run": [
-      "alternate_unsigned:5",
       "buffer_cap:1",
       "extra:readme1_sycl",
       "nvptx_o2_ice:1",
       "strings:1"
     ],
     "compiled_but_not_run": [
-      "buffer_cap:2", "buffer_cap:3", "buffer_cap:4", "buffer_cap:5", "buffer_cap:6", "buffer_cap:7", "buffer_cap:8", "buffer_cap:9",
+      "buffer_cap:2", "buffer_cap:3", "buffer_cap:4", "buffer_cap:5", "buffer_cap:6", "buffer_cap:7", "buffer_cap:8", "buffer_cap:9", "buffer_cap:10", "buffer_cap:11", "buffer_cap:12", "buffer_cap:13", "buffer_cap:14", "buffer_cap:15", "buffer_cap:16", "buffer_cap:17", "buffer_cap:18", "buffer_cap:19", "buffer_cap:20", "buffer_cap:21", "buffer_cap:22", "buffer_cap:23",
       "nvptx_o2_ice:2",
       "strings:2", "strings:3", "strings:4", "strings:5", "strings:6", "strings:7", "strings:8", "strings:9", "strings:10", "strings:11", "strings:12", "strings:13", "strings:14", "strings:15", "strings:16"
     ]
@@ -386,12 +390,13 @@
     "previous_main_commit": "3f5ed33c19da956c6e5605887806c0ccd638c2ab",
     "device": "OpenMP device 0",
     "failed_to_compile": [
-      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18", "alternate:19",
-      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29", "binary:30",
-      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22", "dynamic:23", "dynamic:24",
+      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18",
+      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29",
+      "buffer_cap_buffer_only:1", "buffer_cap_buffer_only:2", "buffer_cap_buffer_only:3", "buffer_cap_buffer_only:4", "buffer_cap_buffer_only:5", "buffer_cap_buffer_only:6",
+      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22",
       "escape_percent_inplace:1", "escape_percent_inplace:2", "escape_percent_inplace:3", "escape_percent_inplace:4", "escape_percent_inplace:5", "escape_percent_inplace:6", "escape_percent_inplace:7", "escape_percent_inplace:8", "escape_percent_inplace:9", "escape_percent_inplace:10", "escape_percent_inplace:11", "escape_percent_inplace:12",
-      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32", "fill:33",
-      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22", "hexfloat_double:23",
+      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32",
+      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22",
       "hexfloat_layout:1", "hexfloat_layout:2",
       "hexfloat_rounding:1", "hexfloat_rounding:2", "hexfloat_rounding:3", "hexfloat_rounding:4", "hexfloat_rounding:5", "hexfloat_rounding:6", "hexfloat_rounding:7", "hexfloat_rounding:8", "hexfloat_rounding:9", "hexfloat_rounding:10",
       "hexfloat_sweep:1",
@@ -402,7 +407,6 @@
       "to_underlying:1", "to_underlying:2"
     ],
     "failed_to_run": [
-      "alternate_unsigned:5",
       "bools:1",
       "buffer_cap:1",
       "extra:readme1_omp",
@@ -412,7 +416,7 @@
     ],
     "compiled_but_not_run": [
       "bools:2", "bools:3", "bools:4", "bools:5", "bools:6",
-      "buffer_cap:2", "buffer_cap:3", "buffer_cap:4", "buffer_cap:5", "buffer_cap:6", "buffer_cap:7", "buffer_cap:8", "buffer_cap:9",
+      "buffer_cap:2", "buffer_cap:3", "buffer_cap:4", "buffer_cap:5", "buffer_cap:6", "buffer_cap:7", "buffer_cap:8", "buffer_cap:9", "buffer_cap:10", "buffer_cap:11", "buffer_cap:12", "buffer_cap:13", "buffer_cap:14", "buffer_cap:15", "buffer_cap:16", "buffer_cap:17", "buffer_cap:18", "buffer_cap:19", "buffer_cap:20", "buffer_cap:21", "buffer_cap:22", "buffer_cap:23",
       "null_string:2", "null_string:3",
       "nvptx_o2_ice:2",
       "strings:2", "strings:3", "strings:4", "strings:5", "strings:6", "strings:7", "strings:8", "strings:9", "strings:10", "strings:11", "strings:12", "strings:13", "strings:14", "strings:15", "strings:16"
@@ -425,12 +429,13 @@
     "previous_main_commit": "3f5ed33c19da956c6e5605887806c0ccd638c2ab",
     "device": "OpenMP device 0",
     "failed_to_compile": [
-      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18", "alternate:19",
-      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29", "binary:30",
-      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22", "dynamic:23", "dynamic:24",
+      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18",
+      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29",
+      "buffer_cap_buffer_only:1", "buffer_cap_buffer_only:2", "buffer_cap_buffer_only:3", "buffer_cap_buffer_only:4", "buffer_cap_buffer_only:5", "buffer_cap_buffer_only:6",
+      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22",
       "escape_percent_inplace:1", "escape_percent_inplace:2", "escape_percent_inplace:3", "escape_percent_inplace:4", "escape_percent_inplace:5", "escape_percent_inplace:6", "escape_percent_inplace:7", "escape_percent_inplace:8", "escape_percent_inplace:9", "escape_percent_inplace:10", "escape_percent_inplace:11", "escape_percent_inplace:12",
-      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32", "fill:33",
-      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22", "hexfloat_double:23",
+      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32",
+      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22",
       "hexfloat_layout:1", "hexfloat_layout:2",
       "hexfloat_rounding:1", "hexfloat_rounding:2", "hexfloat_rounding:3", "hexfloat_rounding:4", "hexfloat_rounding:5", "hexfloat_rounding:6", "hexfloat_rounding:7", "hexfloat_rounding:8", "hexfloat_rounding:9", "hexfloat_rounding:10",
       "hexfloat_sweep:1",
@@ -441,14 +446,13 @@
       "to_underlying:1", "to_underlying:2"
     ],
     "failed_to_run": [
-      "alternate_unsigned:5",
       "buffer_cap:1",
       "extra:readme1_omp",
       "nvptx_o2_ice:1",
       "strings:1"
     ],
     "compiled_but_not_run": [
-      "buffer_cap:2", "buffer_cap:3", "buffer_cap:4", "buffer_cap:5", "buffer_cap:6", "buffer_cap:7", "buffer_cap:8", "buffer_cap:9",
+      "buffer_cap:2", "buffer_cap:3", "buffer_cap:4", "buffer_cap:5", "buffer_cap:6", "buffer_cap:7", "buffer_cap:8", "buffer_cap:9", "buffer_cap:10", "buffer_cap:11", "buffer_cap:12", "buffer_cap:13", "buffer_cap:14", "buffer_cap:15", "buffer_cap:16", "buffer_cap:17", "buffer_cap:18", "buffer_cap:19", "buffer_cap:20", "buffer_cap:21", "buffer_cap:22", "buffer_cap:23",
       "nvptx_o2_ice:2",
       "strings:2", "strings:3", "strings:4", "strings:5", "strings:6", "strings:7", "strings:8", "strings:9", "strings:10", "strings:11", "strings:12", "strings:13", "strings:14", "strings:15", "strings:16"
     ]
@@ -544,12 +548,13 @@
     "previous_main_commit": "4f07ddd7acad97714c904332cf1150cca945cde0",
     "device": "host",
     "failed_to_compile": [
-      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18", "alternate:19",
-      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29", "binary:30",
-      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22", "dynamic:23", "dynamic:24",
+      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18",
+      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29",
+      "buffer_cap_buffer_only:1", "buffer_cap_buffer_only:2", "buffer_cap_buffer_only:3", "buffer_cap_buffer_only:4", "buffer_cap_buffer_only:5", "buffer_cap_buffer_only:6",
+      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22",
       "escape_percent_inplace:1", "escape_percent_inplace:2", "escape_percent_inplace:3", "escape_percent_inplace:4", "escape_percent_inplace:5", "escape_percent_inplace:6", "escape_percent_inplace:7", "escape_percent_inplace:8", "escape_percent_inplace:9", "escape_percent_inplace:10", "escape_percent_inplace:11", "escape_percent_inplace:12",
-      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32", "fill:33",
-      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22", "hexfloat_double:23",
+      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32",
+      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22",
       "hexfloat_layout:1", "hexfloat_layout:2",
       "hexfloat_rounding:1", "hexfloat_rounding:2", "hexfloat_rounding:3", "hexfloat_rounding:4", "hexfloat_rounding:5", "hexfloat_rounding:6", "hexfloat_rounding:7", "hexfloat_rounding:8", "hexfloat_rounding:9", "hexfloat_rounding:10",
       "hexfloat_sweep:1",
@@ -560,6 +565,7 @@
       "to_underlying:1", "to_underlying:2"
     ],
     "failed_to_run": [
+      "buffer_cap:1", "buffer_cap:2", "buffer_cap:3", "buffer_cap:4", "buffer_cap:5", "buffer_cap:6", "buffer_cap:7", "buffer_cap:8", "buffer_cap:9", "buffer_cap:10", "buffer_cap:11", "buffer_cap:12", "buffer_cap:13", "buffer_cap:14", "buffer_cap:15", "buffer_cap:16", "buffer_cap:17", "buffer_cap:18", "buffer_cap:19", "buffer_cap:20", "buffer_cap:21", "buffer_cap:22", "buffer_cap:23",
       "strings:11"
     ],
     "compiled_but_not_run": []
@@ -585,12 +591,13 @@
     "previous_main_commit": "4f07ddd7acad97714c904332cf1150cca945cde0",
     "device": "host",
     "failed_to_compile": [
-      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18", "alternate:19",
-      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29", "binary:30",
-      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22", "dynamic:23", "dynamic:24",
+      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18",
+      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29",
+      "buffer_cap_buffer_only:1", "buffer_cap_buffer_only:2", "buffer_cap_buffer_only:3", "buffer_cap_buffer_only:4", "buffer_cap_buffer_only:5", "buffer_cap_buffer_only:6",
+      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22",
       "escape_percent_inplace:1", "escape_percent_inplace:2", "escape_percent_inplace:3", "escape_percent_inplace:4", "escape_percent_inplace:5", "escape_percent_inplace:6", "escape_percent_inplace:7", "escape_percent_inplace:8", "escape_percent_inplace:9", "escape_percent_inplace:10", "escape_percent_inplace:11", "escape_percent_inplace:12",
-      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32", "fill:33",
-      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22", "hexfloat_double:23",
+      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32",
+      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22",
       "hexfloat_layout:1", "hexfloat_layout:2",
       "hexfloat_rounding:1", "hexfloat_rounding:2", "hexfloat_rounding:3", "hexfloat_rounding:4", "hexfloat_rounding:5", "hexfloat_rounding:6", "hexfloat_rounding:7", "hexfloat_rounding:8", "hexfloat_rounding:9", "hexfloat_rounding:10",
       "hexfloat_sweep:1",
@@ -601,6 +608,7 @@
       "to_underlying:1", "to_underlying:2"
     ],
     "failed_to_run": [
+      "buffer_cap:1", "buffer_cap:2", "buffer_cap:3", "buffer_cap:4", "buffer_cap:5", "buffer_cap:6", "buffer_cap:7", "buffer_cap:8", "buffer_cap:9", "buffer_cap:10", "buffer_cap:11", "buffer_cap:12", "buffer_cap:13", "buffer_cap:14", "buffer_cap:15", "buffer_cap:16", "buffer_cap:17", "buffer_cap:18", "buffer_cap:19", "buffer_cap:20", "buffer_cap:21", "buffer_cap:22", "buffer_cap:23",
       "strings:11"
     ],
     "compiled_but_not_run": []
@@ -626,12 +634,13 @@
     "previous_main_commit": "4f07ddd7acad97714c904332cf1150cca945cde0",
     "device": "host",
     "failed_to_compile": [
-      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18", "alternate:19",
-      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29", "binary:30",
-      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22", "dynamic:23", "dynamic:24",
+      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18",
+      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29",
+      "buffer_cap_buffer_only:1", "buffer_cap_buffer_only:2", "buffer_cap_buffer_only:3", "buffer_cap_buffer_only:4", "buffer_cap_buffer_only:5", "buffer_cap_buffer_only:6",
+      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22",
       "escape_percent_inplace:1", "escape_percent_inplace:2", "escape_percent_inplace:3", "escape_percent_inplace:4", "escape_percent_inplace:5", "escape_percent_inplace:6", "escape_percent_inplace:7", "escape_percent_inplace:8", "escape_percent_inplace:9", "escape_percent_inplace:10", "escape_percent_inplace:11", "escape_percent_inplace:12",
-      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32", "fill:33",
-      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22", "hexfloat_double:23",
+      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32",
+      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22",
       "hexfloat_layout:1", "hexfloat_layout:2",
       "hexfloat_rounding:1", "hexfloat_rounding:2", "hexfloat_rounding:3", "hexfloat_rounding:4", "hexfloat_rounding:5", "hexfloat_rounding:6", "hexfloat_rounding:7", "hexfloat_rounding:8", "hexfloat_rounding:9", "hexfloat_rounding:10",
       "hexfloat_sweep:1",
@@ -642,6 +651,7 @@
       "to_underlying:1", "to_underlying:2"
     ],
     "failed_to_run": [
+      "buffer_cap:1", "buffer_cap:2", "buffer_cap:3", "buffer_cap:4", "buffer_cap:5", "buffer_cap:6", "buffer_cap:7", "buffer_cap:8", "buffer_cap:9", "buffer_cap:10", "buffer_cap:11", "buffer_cap:12", "buffer_cap:13", "buffer_cap:14", "buffer_cap:15", "buffer_cap:16", "buffer_cap:17", "buffer_cap:18", "buffer_cap:19", "buffer_cap:20", "buffer_cap:21", "buffer_cap:22", "buffer_cap:23",
       "strings:11"
     ],
     "compiled_but_not_run": []
@@ -667,12 +677,13 @@
     "previous_main_commit": "4f07ddd7acad97714c904332cf1150cca945cde0",
     "device": "host",
     "failed_to_compile": [
-      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18", "alternate:19",
-      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29", "binary:30",
-      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22", "dynamic:23", "dynamic:24",
+      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18",
+      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29",
+      "buffer_cap_buffer_only:1", "buffer_cap_buffer_only:2", "buffer_cap_buffer_only:3", "buffer_cap_buffer_only:4", "buffer_cap_buffer_only:5", "buffer_cap_buffer_only:6",
+      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22",
       "escape_percent_inplace:1", "escape_percent_inplace:2", "escape_percent_inplace:3", "escape_percent_inplace:4", "escape_percent_inplace:5", "escape_percent_inplace:6", "escape_percent_inplace:7", "escape_percent_inplace:8", "escape_percent_inplace:9", "escape_percent_inplace:10", "escape_percent_inplace:11", "escape_percent_inplace:12",
-      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32", "fill:33",
-      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22", "hexfloat_double:23",
+      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32",
+      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22",
       "hexfloat_layout:1", "hexfloat_layout:2",
       "hexfloat_rounding:1", "hexfloat_rounding:2", "hexfloat_rounding:3", "hexfloat_rounding:4", "hexfloat_rounding:5", "hexfloat_rounding:6", "hexfloat_rounding:7", "hexfloat_rounding:8", "hexfloat_rounding:9", "hexfloat_rounding:10",
       "hexfloat_sweep:1",
@@ -683,6 +694,7 @@
       "to_underlying:1", "to_underlying:2"
     ],
     "failed_to_run": [
+      "buffer_cap:1", "buffer_cap:2", "buffer_cap:3", "buffer_cap:4", "buffer_cap:5", "buffer_cap:6", "buffer_cap:7", "buffer_cap:8", "buffer_cap:9", "buffer_cap:10", "buffer_cap:11", "buffer_cap:12", "buffer_cap:13", "buffer_cap:14", "buffer_cap:15", "buffer_cap:16", "buffer_cap:17", "buffer_cap:18", "buffer_cap:19", "buffer_cap:20", "buffer_cap:21", "buffer_cap:22", "buffer_cap:23",
       "strings:11"
     ],
     "compiled_but_not_run": []
@@ -708,12 +720,13 @@
     "previous_main_commit": "a46e688ecb5e46aa0cc444de211922d4167cee0e",
     "device": "host",
     "failed_to_compile": [
-      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18", "alternate:19",
-      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29", "binary:30",
-      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22", "dynamic:23", "dynamic:24",
+      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18",
+      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29",
+      "buffer_cap_buffer_only:1", "buffer_cap_buffer_only:2", "buffer_cap_buffer_only:3", "buffer_cap_buffer_only:4", "buffer_cap_buffer_only:5", "buffer_cap_buffer_only:6",
+      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22",
       "escape_percent_inplace:1", "escape_percent_inplace:2", "escape_percent_inplace:3", "escape_percent_inplace:4", "escape_percent_inplace:5", "escape_percent_inplace:6", "escape_percent_inplace:7", "escape_percent_inplace:8", "escape_percent_inplace:9", "escape_percent_inplace:10", "escape_percent_inplace:11", "escape_percent_inplace:12",
-      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32", "fill:33",
-      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22", "hexfloat_double:23",
+      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32",
+      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22",
       "hexfloat_layout:1", "hexfloat_layout:2",
       "hexfloat_rounding:1", "hexfloat_rounding:2", "hexfloat_rounding:3", "hexfloat_rounding:4", "hexfloat_rounding:5", "hexfloat_rounding:6", "hexfloat_rounding:7", "hexfloat_rounding:8", "hexfloat_rounding:9", "hexfloat_rounding:10",
       "hexfloat_sweep:1",
@@ -724,8 +737,9 @@
       "to_underlying:1", "to_underlying:2"
     ],
     "failed_to_run": [
+      "buffer_cap:1", "buffer_cap:2", "buffer_cap:3", "buffer_cap:4", "buffer_cap:5", "buffer_cap:6", "buffer_cap:7", "buffer_cap:8", "buffer_cap:9", "buffer_cap:10", "buffer_cap:11", "buffer_cap:12", "buffer_cap:13", "buffer_cap:14", "buffer_cap:15", "buffer_cap:16", "buffer_cap:17", "buffer_cap:18", "buffer_cap:19", "buffer_cap:20", "buffer_cap:21", "buffer_cap:22", "buffer_cap:23",
       "fast_math:8", "fast_math:15",
-      "floats:169",
+      "floats:168",
       "strings:11"
     ],
     "compiled_but_not_run": []
@@ -750,14 +764,15 @@
     "previous_main_commit": "e4be59c18a34f56b8f92645171f4f4f6fa4a67be",
     "device": "host",
     "failed_to_compile": [
-      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18", "alternate:19",
-      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29", "binary:30",
-      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22", "dynamic:23", "dynamic:24",
+      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18",
+      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29",
+      "buffer_cap_buffer_only:1", "buffer_cap_buffer_only:2", "buffer_cap_buffer_only:3", "buffer_cap_buffer_only:4", "buffer_cap_buffer_only:5", "buffer_cap_buffer_only:6",
+      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22",
       "escape_percent_inplace:1", "escape_percent_inplace:2", "escape_percent_inplace:3", "escape_percent_inplace:4", "escape_percent_inplace:5", "escape_percent_inplace:6", "escape_percent_inplace:7", "escape_percent_inplace:8", "escape_percent_inplace:9", "escape_percent_inplace:10", "escape_percent_inplace:11", "escape_percent_inplace:12",
       "fast_math:1", "fast_math:2", "fast_math:3", "fast_math:4", "fast_math:5", "fast_math:6", "fast_math:7", "fast_math:8", "fast_math:9", "fast_math:10", "fast_math:11", "fast_math:12", "fast_math:13", "fast_math:14", "fast_math:15", "fast_math:16",
-      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32", "fill:33",
+      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32",
       "float_sweep:1", "float_sweep:2", "float_sweep:3", "float_sweep:4", "float_sweep:5", "float_sweep:6", "float_sweep:7", "float_sweep:8", "float_sweep:9", "float_sweep:10", "float_sweep:11", "float_sweep:12", "float_sweep:13", "float_sweep:14", "float_sweep:15", "float_sweep:16", "float_sweep:17", "float_sweep:18", "float_sweep:19", "float_sweep:20", "float_sweep:21", "float_sweep:22",
-      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22", "hexfloat_double:23",
+      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22",
       "hexfloat_layout:1", "hexfloat_layout:2",
       "hexfloat_rounding:1", "hexfloat_rounding:2", "hexfloat_rounding:3", "hexfloat_rounding:4", "hexfloat_rounding:5", "hexfloat_rounding:6", "hexfloat_rounding:7", "hexfloat_rounding:8", "hexfloat_rounding:9", "hexfloat_rounding:10",
       "hexfloat_sweep:1",
@@ -768,7 +783,8 @@
       "to_underlying:1", "to_underlying:2"
     ],
     "failed_to_run": [
-      "floats:90", "floats:91", "floats:92", "floats:93", "floats:96", "floats:97", "floats:100", "floats:101", "floats:102", "floats:105", "floats:106", "floats:107", "floats:110", "floats:111", "floats:112", "floats:139", "floats:140", "floats:141", "floats:142", "floats:143", "floats:144", "floats:145", "floats:147", "floats:148", "floats:153", "floats:154", "floats:155", "floats:158", "floats:166", "floats:167", "floats:168", "floats:169", "floats:171", "floats:172",
+      "buffer_cap:1", "buffer_cap:2", "buffer_cap:3", "buffer_cap:4", "buffer_cap:5", "buffer_cap:6", "buffer_cap:7", "buffer_cap:8", "buffer_cap:9", "buffer_cap:10", "buffer_cap:11", "buffer_cap:12", "buffer_cap:13", "buffer_cap:14", "buffer_cap:15", "buffer_cap:16", "buffer_cap:17", "buffer_cap:18", "buffer_cap:19", "buffer_cap:20", "buffer_cap:21", "buffer_cap:22", "buffer_cap:23",
+      "floats:90", "floats:91", "floats:92", "floats:93", "floats:96", "floats:97", "floats:100", "floats:101", "floats:102", "floats:105", "floats:106", "floats:107", "floats:110", "floats:111", "floats:112", "floats:139", "floats:140", "floats:141", "floats:142", "floats:143", "floats:144", "floats:145", "floats:147", "floats:148", "floats:153", "floats:154", "floats:155", "floats:165", "floats:166", "floats:167", "floats:168", "floats:170", "floats:171",
       "strings:11"
     ],
     "compiled_but_not_run": []
@@ -830,13 +846,14 @@
     "notes": "GitHub icpx SYCL, AOT for PVC, -O0, no fast-math, build only (no GPU)",
     "previous_main_commit": "74a2da909c84848e4240e6759860b7ac4302b439",
     "failed_to_compile": [
-      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18", "alternate:19", "alternate:20",
-      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29", "binary:30",
-      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22", "dynamic:23", "dynamic:24",
+      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18", "alternate:19",
+      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29",
+      "buffer_cap_buffer_only:1", "buffer_cap_buffer_only:2", "buffer_cap_buffer_only:3", "buffer_cap_buffer_only:4", "buffer_cap_buffer_only:5", "buffer_cap_buffer_only:6",
+      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22",
       "escape_percent_inplace:1", "escape_percent_inplace:2", "escape_percent_inplace:3", "escape_percent_inplace:4", "escape_percent_inplace:5", "escape_percent_inplace:6", "escape_percent_inplace:7", "escape_percent_inplace:8", "escape_percent_inplace:9", "escape_percent_inplace:10", "escape_percent_inplace:11", "escape_percent_inplace:12",
-      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32", "fill:33",
+      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32",
       "hexfloat:1", "hexfloat:2", "hexfloat:3", "hexfloat:4", "hexfloat:5", "hexfloat:6", "hexfloat:7", "hexfloat:8",
-      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22", "hexfloat_double:23",
+      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22",
       "hexfloat_layout:1", "hexfloat_layout:2",
       "hexfloat_rounding:1", "hexfloat_rounding:2", "hexfloat_rounding:3", "hexfloat_rounding:4", "hexfloat_rounding:5", "hexfloat_rounding:6", "hexfloat_rounding:7", "hexfloat_rounding:8", "hexfloat_rounding:9", "hexfloat_rounding:10",
       "hexfloat_sweep:1",
@@ -846,9 +863,9 @@
       "to_underlying:1", "to_underlying:2"
     ],
     "failed_to_run": [
-      "buffer_cap:3", "buffer_cap:4",
+      "buffer_cap:1", "buffer_cap:2", "buffer_cap:3", "buffer_cap:4", "buffer_cap:5", "buffer_cap:6", "buffer_cap:7", "buffer_cap:8", "buffer_cap:9", "buffer_cap:10", "buffer_cap:11", "buffer_cap:12", "buffer_cap:13", "buffer_cap:14", "buffer_cap:15", "buffer_cap:16", "buffer_cap:17", "buffer_cap:18", "buffer_cap:19", "buffer_cap:20", "buffer_cap:21", "buffer_cap:22", "buffer_cap:23",
       "characters:9",
-      "floats:104", "floats:105", "floats:106", "floats:107", "floats:110", "floats:111", "floats:114", "floats:115", "floats:116", "floats:119", "floats:120", "floats:121", "floats:124", "floats:125", "floats:126", "floats:162", "floats:163", "floats:164", "floats:165", "floats:166", "floats:167", "floats:168", "floats:170", "floats:171", "floats:176", "floats:177", "floats:178", "floats:181", "floats:190", "floats:191", "floats:192", "floats:193", "floats:195", "floats:196",
+      "floats:104", "floats:105", "floats:106", "floats:107", "floats:110", "floats:111", "floats:114", "floats:115", "floats:116", "floats:119", "floats:120", "floats:121", "floats:124", "floats:125", "floats:126", "floats:161", "floats:162", "floats:163", "floats:164", "floats:165", "floats:166", "floats:167", "floats:169", "floats:170", "floats:175", "floats:176", "floats:177", "floats:180", "floats:189", "floats:190", "floats:191", "floats:192", "floats:194", "floats:195",
       "strings:9", "strings:11"
     ],
     "compiled_but_not_run": []
@@ -860,12 +877,13 @@
     "goal": "build",
     "previous_main_commit": "e4be59c18a34f56b8f92645171f4f4f6fa4a67be",
     "failed_to_compile": [
-      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18", "alternate:19",
-      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29", "binary:30",
-      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22", "dynamic:23", "dynamic:24",
+      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18",
+      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29",
+      "buffer_cap_buffer_only:1", "buffer_cap_buffer_only:2", "buffer_cap_buffer_only:3", "buffer_cap_buffer_only:4", "buffer_cap_buffer_only:5", "buffer_cap_buffer_only:6",
+      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22",
       "escape_percent_inplace:1", "escape_percent_inplace:2", "escape_percent_inplace:3", "escape_percent_inplace:4", "escape_percent_inplace:5", "escape_percent_inplace:6", "escape_percent_inplace:7", "escape_percent_inplace:8", "escape_percent_inplace:9", "escape_percent_inplace:10", "escape_percent_inplace:11", "escape_percent_inplace:12",
-      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32", "fill:33",
-      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22", "hexfloat_double:23",
+      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32",
+      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22",
       "hexfloat_layout:1", "hexfloat_layout:2",
       "hexfloat_rounding:1", "hexfloat_rounding:2", "hexfloat_rounding:3", "hexfloat_rounding:4", "hexfloat_rounding:5", "hexfloat_rounding:6", "hexfloat_rounding:7", "hexfloat_rounding:8", "hexfloat_rounding:9", "hexfloat_rounding:10",
       "hexfloat_sweep:1",
@@ -874,9 +892,9 @@
       "to_underlying:1", "to_underlying:2"
     ],
     "failed_to_run": [
-      "buffer_cap:3", "buffer_cap:4",
+      "buffer_cap:1", "buffer_cap:2", "buffer_cap:3", "buffer_cap:4", "buffer_cap:5", "buffer_cap:6", "buffer_cap:7", "buffer_cap:8", "buffer_cap:9", "buffer_cap:10", "buffer_cap:11", "buffer_cap:12", "buffer_cap:13", "buffer_cap:14", "buffer_cap:15", "buffer_cap:16", "buffer_cap:17", "buffer_cap:18", "buffer_cap:19", "buffer_cap:20", "buffer_cap:21", "buffer_cap:22", "buffer_cap:23",
       "characters:9",
-      "floats:104", "floats:105", "floats:106", "floats:107", "floats:110", "floats:111", "floats:114", "floats:115", "floats:116", "floats:119", "floats:120", "floats:121", "floats:124", "floats:125", "floats:126", "floats:162", "floats:163", "floats:164", "floats:165", "floats:166", "floats:167", "floats:168", "floats:170", "floats:171", "floats:176", "floats:177", "floats:178", "floats:181", "floats:190", "floats:191", "floats:192", "floats:193", "floats:195", "floats:196",
+      "floats:104", "floats:105", "floats:106", "floats:107", "floats:110", "floats:111", "floats:114", "floats:115", "floats:116", "floats:119", "floats:120", "floats:121", "floats:124", "floats:125", "floats:126", "floats:161", "floats:162", "floats:163", "floats:164", "floats:165", "floats:166", "floats:167", "floats:169", "floats:170", "floats:175", "floats:176", "floats:177", "floats:180", "floats:189", "floats:190", "floats:191", "floats:192", "floats:194", "floats:195",
       "strings:9", "strings:11"
     ],
     "compiled_but_not_run": []
@@ -887,12 +905,13 @@
     "previous_main_commit": "e4be59c18a34f56b8f92645171f4f4f6fa4a67be",
     "device": "OpenMP device 0",
     "failed_to_compile": [
-      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18", "alternate:19",
-      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29", "binary:30",
-      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22", "dynamic:23", "dynamic:24",
+      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18",
+      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29",
+      "buffer_cap_buffer_only:1", "buffer_cap_buffer_only:2", "buffer_cap_buffer_only:3", "buffer_cap_buffer_only:4", "buffer_cap_buffer_only:5", "buffer_cap_buffer_only:6",
+      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22",
       "escape_percent_inplace:1", "escape_percent_inplace:2", "escape_percent_inplace:3", "escape_percent_inplace:4", "escape_percent_inplace:5", "escape_percent_inplace:6", "escape_percent_inplace:7", "escape_percent_inplace:8", "escape_percent_inplace:9", "escape_percent_inplace:10", "escape_percent_inplace:11", "escape_percent_inplace:12",
-      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32", "fill:33",
-      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22", "hexfloat_double:23",
+      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32",
+      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22",
       "hexfloat_layout:1", "hexfloat_layout:2",
       "hexfloat_rounding:1", "hexfloat_rounding:2", "hexfloat_rounding:3", "hexfloat_rounding:4", "hexfloat_rounding:5", "hexfloat_rounding:6", "hexfloat_rounding:7", "hexfloat_rounding:8", "hexfloat_rounding:9", "hexfloat_rounding:10",
       "hexfloat_sweep:1",
@@ -903,9 +922,8 @@
       "to_underlying:1", "to_underlying:2"
     ],
     "failed_to_run": [
-      "alternate_unsigned:5",
-      "buffer_cap:3", "buffer_cap:4",
-      "floats:104", "floats:105", "floats:106", "floats:107", "floats:110", "floats:111", "floats:114", "floats:115", "floats:116", "floats:119", "floats:120", "floats:121", "floats:124", "floats:125", "floats:126", "floats:162", "floats:163", "floats:164", "floats:165", "floats:166", "floats:167", "floats:168", "floats:170", "floats:171", "floats:176", "floats:177", "floats:178", "floats:181", "floats:190", "floats:191", "floats:192", "floats:193", "floats:195", "floats:196",
+      "buffer_cap:1", "buffer_cap:2", "buffer_cap:3", "buffer_cap:4", "buffer_cap:5", "buffer_cap:6", "buffer_cap:7", "buffer_cap:8", "buffer_cap:9", "buffer_cap:10", "buffer_cap:11", "buffer_cap:12", "buffer_cap:13", "buffer_cap:14", "buffer_cap:15", "buffer_cap:16", "buffer_cap:17", "buffer_cap:18", "buffer_cap:19", "buffer_cap:20", "buffer_cap:21", "buffer_cap:22", "buffer_cap:23",
+      "floats:104", "floats:105", "floats:106", "floats:107", "floats:110", "floats:111", "floats:114", "floats:115", "floats:116", "floats:119", "floats:120", "floats:121", "floats:124", "floats:125", "floats:126", "floats:161", "floats:162", "floats:163", "floats:164", "floats:165", "floats:166", "floats:167", "floats:169", "floats:170", "floats:175", "floats:176", "floats:177", "floats:180", "floats:189", "floats:190", "floats:191", "floats:192", "floats:194", "floats:195",
       "strings:9", "strings:11"
     ],
     "compiled_but_not_run": []
@@ -918,12 +936,13 @@
     "previous_main_commit": "e4be59c18a34f56b8f92645171f4f4f6fa4a67be",
     "device": "OpenMP device 0",
     "failed_to_compile": [
-      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18", "alternate:19",
-      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29", "binary:30",
-      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22", "dynamic:23", "dynamic:24",
+      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18",
+      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29",
+      "buffer_cap_buffer_only:1", "buffer_cap_buffer_only:2", "buffer_cap_buffer_only:3", "buffer_cap_buffer_only:4", "buffer_cap_buffer_only:5", "buffer_cap_buffer_only:6",
+      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22",
       "escape_percent_inplace:1", "escape_percent_inplace:2", "escape_percent_inplace:3", "escape_percent_inplace:4", "escape_percent_inplace:5", "escape_percent_inplace:6", "escape_percent_inplace:7", "escape_percent_inplace:8", "escape_percent_inplace:9", "escape_percent_inplace:10", "escape_percent_inplace:11", "escape_percent_inplace:12",
-      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32", "fill:33",
-      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22", "hexfloat_double:23",
+      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32",
+      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22",
       "hexfloat_layout:1", "hexfloat_layout:2",
       "hexfloat_rounding:1", "hexfloat_rounding:2", "hexfloat_rounding:3", "hexfloat_rounding:4", "hexfloat_rounding:5", "hexfloat_rounding:6", "hexfloat_rounding:7", "hexfloat_rounding:8", "hexfloat_rounding:9", "hexfloat_rounding:10",
       "hexfloat_sweep:1",
@@ -934,7 +953,8 @@
       "to_underlying:1", "to_underlying:2"
     ],
     "failed_to_run": [
-      "floats:104", "floats:105", "floats:106", "floats:107", "floats:110", "floats:111", "floats:114", "floats:115", "floats:116", "floats:119", "floats:120", "floats:121", "floats:124", "floats:125", "floats:126", "floats:162", "floats:163", "floats:164", "floats:165", "floats:166", "floats:167", "floats:168", "floats:170", "floats:171", "floats:176", "floats:177", "floats:178", "floats:181", "floats:190", "floats:191", "floats:192", "floats:193", "floats:195", "floats:196",
+      "buffer_cap:1", "buffer_cap:2", "buffer_cap:3", "buffer_cap:4", "buffer_cap:5", "buffer_cap:6", "buffer_cap:7", "buffer_cap:8", "buffer_cap:9", "buffer_cap:10", "buffer_cap:11", "buffer_cap:12", "buffer_cap:13", "buffer_cap:14", "buffer_cap:15", "buffer_cap:16", "buffer_cap:17", "buffer_cap:18", "buffer_cap:19", "buffer_cap:20", "buffer_cap:21", "buffer_cap:22", "buffer_cap:23",
+      "floats:104", "floats:105", "floats:106", "floats:107", "floats:110", "floats:111", "floats:114", "floats:115", "floats:116", "floats:119", "floats:120", "floats:121", "floats:124", "floats:125", "floats:126", "floats:161", "floats:162", "floats:163", "floats:164", "floats:165", "floats:166", "floats:167", "floats:169", "floats:170", "floats:175", "floats:176", "floats:177", "floats:180", "floats:189", "floats:190", "floats:191", "floats:192", "floats:194", "floats:195",
       "strings:11"
     ],
     "compiled_but_not_run": []
@@ -955,17 +975,16 @@
   {
     "id": 44,
     "notes": "icpx SYCL (DPC++) on Aurora PVC, oneapi/release/2026.1.0, -O2, no fast-math",
-    "previous_main_commit": "e4be59c18a34f56b8f92645171f4f4f6fa4a67be",
+    "previous_main_commit": "05ab54df09dadbb3157359079a4c5df042c5d4f3",
     "device": "Intel(R) Data Center GPU Max 1550",
     "failed_to_compile": [
-      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18", "alternate:19", "alternate:20",
-      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29", "binary:30",
-      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22", "dynamic:23", "dynamic:24",
+      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18",
+      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29",
+      "buffer_cap_buffer_only:1", "buffer_cap_buffer_only:2", "buffer_cap_buffer_only:3", "buffer_cap_buffer_only:4", "buffer_cap_buffer_only:5", "buffer_cap_buffer_only:6",
+      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22",
       "escape_percent_inplace:1", "escape_percent_inplace:2", "escape_percent_inplace:3", "escape_percent_inplace:4", "escape_percent_inplace:5", "escape_percent_inplace:6", "escape_percent_inplace:7", "escape_percent_inplace:8", "escape_percent_inplace:9", "escape_percent_inplace:10", "escape_percent_inplace:11", "escape_percent_inplace:12",
-      "fast_math:1", "fast_math:2", "fast_math:3", "fast_math:4", "fast_math:5", "fast_math:6", "fast_math:7", "fast_math:8", "fast_math:9", "fast_math:10", "fast_math:11", "fast_math:12", "fast_math:13", "fast_math:14", "fast_math:15", "fast_math:16",
-      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32", "fill:33",
-      "float_sweep:1", "float_sweep:2", "float_sweep:3", "float_sweep:4", "float_sweep:5", "float_sweep:6", "float_sweep:7", "float_sweep:8", "float_sweep:9", "float_sweep:10", "float_sweep:11", "float_sweep:12", "float_sweep:13", "float_sweep:14", "float_sweep:15", "float_sweep:16", "float_sweep:17", "float_sweep:18", "float_sweep:19", "float_sweep:20", "float_sweep:21", "float_sweep:22",
-      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22", "hexfloat_double:23",
+      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32",
+      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22",
       "hexfloat_layout:1", "hexfloat_layout:2",
       "hexfloat_rounding:1", "hexfloat_rounding:2", "hexfloat_rounding:3", "hexfloat_rounding:4", "hexfloat_rounding:5", "hexfloat_rounding:6", "hexfloat_rounding:7", "hexfloat_rounding:8", "hexfloat_rounding:9", "hexfloat_rounding:10",
       "hexfloat_sweep:1",
@@ -974,26 +993,30 @@
       "to_underlying:1", "to_underlying:2"
     ],
     "failed_to_run": [
-      "buffer_cap:3", "buffer_cap:4",
-      "floats:90", "floats:91", "floats:92", "floats:93", "floats:96", "floats:97", "floats:100", "floats:101", "floats:102", "floats:105", "floats:106", "floats:107", "floats:110", "floats:111", "floats:112", "floats:139", "floats:140", "floats:141", "floats:142", "floats:143", "floats:144", "floats:145", "floats:147", "floats:148", "floats:153", "floats:154", "floats:155", "floats:158", "floats:166", "floats:167", "floats:168", "floats:169", "floats:171", "floats:172",
-      "strings:9", "strings:11"
+      "buffer_cap:1",
+      "extra:readme1_sycl",
+      "nvptx_o2_ice:1",
+      "strings:1"
     ],
-    "compiled_but_not_run": []
+    "compiled_but_not_run": [
+      "buffer_cap:2", "buffer_cap:3", "buffer_cap:4", "buffer_cap:5", "buffer_cap:6", "buffer_cap:7", "buffer_cap:8", "buffer_cap:9", "buffer_cap:10", "buffer_cap:11", "buffer_cap:12", "buffer_cap:13", "buffer_cap:14", "buffer_cap:15", "buffer_cap:16", "buffer_cap:17", "buffer_cap:18", "buffer_cap:19", "buffer_cap:20", "buffer_cap:21", "buffer_cap:22", "buffer_cap:23",
+      "nvptx_o2_ice:2",
+      "strings:2", "strings:3", "strings:4", "strings:5", "strings:6", "strings:7", "strings:8", "strings:9", "strings:10", "strings:11", "strings:12", "strings:13", "strings:14", "strings:15", "strings:16"
+    ]
   },
   {
     "id": 45,
     "notes": "icpx OpenMP offload to SPIR-V on Aurora PVC, oneapi/release/2026.1.0, -O2, no fast-math",
-    "previous_main_commit": "e4be59c18a34f56b8f92645171f4f4f6fa4a67be",
+    "previous_main_commit": "05ab54df09dadbb3157359079a4c5df042c5d4f3",
     "device": "OpenMP device 0",
     "failed_to_compile": [
-      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18", "alternate:19", "alternate:20",
-      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29", "binary:30",
-      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22", "dynamic:23", "dynamic:24",
+      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18",
+      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29",
+      "buffer_cap_buffer_only:1", "buffer_cap_buffer_only:2", "buffer_cap_buffer_only:3", "buffer_cap_buffer_only:4", "buffer_cap_buffer_only:5", "buffer_cap_buffer_only:6",
+      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22",
       "escape_percent_inplace:1", "escape_percent_inplace:2", "escape_percent_inplace:3", "escape_percent_inplace:4", "escape_percent_inplace:5", "escape_percent_inplace:6", "escape_percent_inplace:7", "escape_percent_inplace:8", "escape_percent_inplace:9", "escape_percent_inplace:10", "escape_percent_inplace:11", "escape_percent_inplace:12",
-      "fast_math:1", "fast_math:2", "fast_math:3", "fast_math:4", "fast_math:5", "fast_math:6", "fast_math:7", "fast_math:8", "fast_math:9", "fast_math:10", "fast_math:11", "fast_math:12", "fast_math:13", "fast_math:14", "fast_math:15", "fast_math:16",
-      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32", "fill:33",
-      "float_sweep:1", "float_sweep:2", "float_sweep:3", "float_sweep:4", "float_sweep:5", "float_sweep:6", "float_sweep:7", "float_sweep:8", "float_sweep:9", "float_sweep:10", "float_sweep:11", "float_sweep:12", "float_sweep:13", "float_sweep:14", "float_sweep:15", "float_sweep:16", "float_sweep:17", "float_sweep:18", "float_sweep:19", "float_sweep:20", "float_sweep:21", "float_sweep:22",
-      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22", "hexfloat_double:23",
+      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32",
+      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22",
       "hexfloat_layout:1", "hexfloat_layout:2",
       "hexfloat_rounding:1", "hexfloat_rounding:2", "hexfloat_rounding:3", "hexfloat_rounding:4", "hexfloat_rounding:5", "hexfloat_rounding:6", "hexfloat_rounding:7", "hexfloat_rounding:8", "hexfloat_rounding:9", "hexfloat_rounding:10",
       "hexfloat_sweep:1",
@@ -1004,38 +1027,41 @@
       "to_underlying:1", "to_underlying:2"
     ],
     "failed_to_run": [
-      "buffer_cap:3", "buffer_cap:4",
-      "floats:90", "floats:91", "floats:92", "floats:93", "floats:96", "floats:97", "floats:100", "floats:101", "floats:102", "floats:105", "floats:106", "floats:107", "floats:110", "floats:111", "floats:112", "floats:139", "floats:140", "floats:141", "floats:142", "floats:143", "floats:144", "floats:145", "floats:147", "floats:148", "floats:153", "floats:154", "floats:155", "floats:158", "floats:166", "floats:167", "floats:168", "floats:169", "floats:171", "floats:172",
-      "strings:9", "strings:11"
+      "buffer_cap:1",
+      "extra:readme1_omp",
+      "nvptx_o2_ice:1",
+      "strings:1"
     ],
-    "compiled_but_not_run": []
+    "compiled_but_not_run": [
+      "buffer_cap:2", "buffer_cap:3", "buffer_cap:4", "buffer_cap:5", "buffer_cap:6", "buffer_cap:7", "buffer_cap:8", "buffer_cap:9", "buffer_cap:10", "buffer_cap:11", "buffer_cap:12", "buffer_cap:13", "buffer_cap:14", "buffer_cap:15", "buffer_cap:16", "buffer_cap:17", "buffer_cap:18", "buffer_cap:19", "buffer_cap:20", "buffer_cap:21", "buffer_cap:22", "buffer_cap:23",
+      "nvptx_o2_ice:2",
+      "strings:2", "strings:3", "strings:4", "strings:5", "strings:6", "strings:7", "strings:8", "strings:9", "strings:10", "strings:11", "strings:12", "strings:13", "strings:14", "strings:15", "strings:16"
+    ]
   },
   {
     "id": 46,
     "notes": "Aurora g++ 14.3 (module gcc/14.3.0), specifiers path, -O2, no fast-math",
-    "previous_main_commit": "e4be59c18a34f56b8f92645171f4f4f6fa4a67be",
+    "previous_main_commit": "05ab54df09dadbb3157359079a4c5df042c5d4f3",
     "device": "host",
     "failed_to_compile": [
-      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18", "alternate:19", "alternate:20",
-      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29", "binary:30",
-      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22", "dynamic:23", "dynamic:24",
+      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18",
+      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29",
+      "buffer_cap_buffer_only:1", "buffer_cap_buffer_only:2", "buffer_cap_buffer_only:3", "buffer_cap_buffer_only:4", "buffer_cap_buffer_only:5", "buffer_cap_buffer_only:6",
+      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22",
       "escape_percent_inplace:1", "escape_percent_inplace:2", "escape_percent_inplace:3", "escape_percent_inplace:4", "escape_percent_inplace:5", "escape_percent_inplace:6", "escape_percent_inplace:7", "escape_percent_inplace:8", "escape_percent_inplace:9", "escape_percent_inplace:10", "escape_percent_inplace:11", "escape_percent_inplace:12",
-      "fast_math:1", "fast_math:2", "fast_math:3", "fast_math:4", "fast_math:5", "fast_math:6", "fast_math:7", "fast_math:8", "fast_math:9", "fast_math:10", "fast_math:11", "fast_math:12", "fast_math:13", "fast_math:14", "fast_math:15", "fast_math:16",
-      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32", "fill:33",
-      "float_sweep:1", "float_sweep:2", "float_sweep:3", "float_sweep:4", "float_sweep:5", "float_sweep:6", "float_sweep:7", "float_sweep:8", "float_sweep:9", "float_sweep:10", "float_sweep:11", "float_sweep:12", "float_sweep:13", "float_sweep:14", "float_sweep:15", "float_sweep:16", "float_sweep:17", "float_sweep:18", "float_sweep:19", "float_sweep:20", "float_sweep:21", "float_sweep:22",
-      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22", "hexfloat_double:23",
+      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32",
+      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22",
       "hexfloat_layout:1", "hexfloat_layout:2",
       "hexfloat_rounding:1", "hexfloat_rounding:2", "hexfloat_rounding:3", "hexfloat_rounding:4", "hexfloat_rounding:5", "hexfloat_rounding:6", "hexfloat_rounding:7", "hexfloat_rounding:8", "hexfloat_rounding:9", "hexfloat_rounding:10",
       "hexfloat_sweep:1",
       "hexfloat_sweep_rounding:1", "hexfloat_sweep_rounding:2", "hexfloat_sweep_rounding:3", "hexfloat_sweep_rounding:4",
-      "null_string:1", "null_string:2", "null_string:3",
       "signed_radix:1", "signed_radix:2", "signed_radix:3", "signed_radix:4", "signed_radix:5", "signed_radix:6", "signed_radix:7", "signed_radix:8", "signed_radix:9", "signed_radix:10", "signed_radix:11", "signed_radix:12", "signed_radix:13", "signed_radix:14", "signed_radix:15", "signed_radix:16", "signed_radix:17", "signed_radix:18", "signed_radix:19",
       "sycl_types:1", "sycl_types:2", "sycl_types:3", "sycl_types:4", "sycl_types:5", "sycl_types:6", "sycl_types:7", "sycl_types:8",
       "sycl_usm_string:1",
       "to_underlying:1", "to_underlying:2"
     ],
     "failed_to_run": [
-      "floats:90", "floats:91", "floats:92", "floats:93", "floats:96", "floats:97", "floats:100", "floats:101", "floats:102", "floats:105", "floats:106", "floats:107", "floats:110", "floats:111", "floats:112", "floats:139", "floats:140", "floats:141", "floats:142", "floats:143", "floats:144", "floats:145", "floats:147", "floats:148", "floats:153", "floats:154", "floats:155", "floats:158", "floats:166", "floats:167", "floats:168", "floats:169", "floats:171", "floats:172",
+      "buffer_cap:1", "buffer_cap:2", "buffer_cap:3", "buffer_cap:4", "buffer_cap:5", "buffer_cap:6", "buffer_cap:7", "buffer_cap:8", "buffer_cap:9", "buffer_cap:10", "buffer_cap:11", "buffer_cap:12", "buffer_cap:13", "buffer_cap:14", "buffer_cap:15", "buffer_cap:16", "buffer_cap:17", "buffer_cap:18", "buffer_cap:19", "buffer_cap:20", "buffer_cap:21", "buffer_cap:22", "buffer_cap:23",
       "strings:11"
     ],
     "compiled_but_not_run": []
@@ -1227,12 +1253,13 @@
     "previous_main_commit": "3f5ed33c19da956c6e5605887806c0ccd638c2ab",
     "device": "host",
     "failed_to_compile": [
-      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18", "alternate:19",
-      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29", "binary:30",
-      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22", "dynamic:23", "dynamic:24",
+      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18",
+      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29",
+      "buffer_cap_buffer_only:1", "buffer_cap_buffer_only:2", "buffer_cap_buffer_only:3", "buffer_cap_buffer_only:4", "buffer_cap_buffer_only:5", "buffer_cap_buffer_only:6",
+      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22",
       "escape_percent_inplace:1", "escape_percent_inplace:2", "escape_percent_inplace:3", "escape_percent_inplace:4", "escape_percent_inplace:5", "escape_percent_inplace:6", "escape_percent_inplace:7", "escape_percent_inplace:8", "escape_percent_inplace:9", "escape_percent_inplace:10", "escape_percent_inplace:11", "escape_percent_inplace:12",
-      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32", "fill:33",
-      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22", "hexfloat_double:23",
+      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32",
+      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22",
       "hexfloat_layout:1", "hexfloat_layout:2",
       "hexfloat_rounding:1", "hexfloat_rounding:2", "hexfloat_rounding:3", "hexfloat_rounding:4", "hexfloat_rounding:5", "hexfloat_rounding:6", "hexfloat_rounding:7", "hexfloat_rounding:8", "hexfloat_rounding:9", "hexfloat_rounding:10",
       "hexfloat_sweep:1",
@@ -1243,6 +1270,7 @@
       "to_underlying:1", "to_underlying:2"
     ],
     "failed_to_run": [
+      "buffer_cap:1", "buffer_cap:2", "buffer_cap:3", "buffer_cap:4", "buffer_cap:5", "buffer_cap:6", "buffer_cap:7", "buffer_cap:8", "buffer_cap:9", "buffer_cap:10", "buffer_cap:11", "buffer_cap:12", "buffer_cap:13", "buffer_cap:14", "buffer_cap:15", "buffer_cap:16", "buffer_cap:17", "buffer_cap:18", "buffer_cap:19", "buffer_cap:20", "buffer_cap:21", "buffer_cap:22", "buffer_cap:23",
       "strings:11"
     ],
     "compiled_but_not_run": []
@@ -1268,12 +1296,13 @@
     "previous_main_commit": "3f5ed33c19da956c6e5605887806c0ccd638c2ab",
     "device": "host",
     "failed_to_compile": [
-      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18", "alternate:19",
-      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29", "binary:30",
-      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22", "dynamic:23", "dynamic:24",
+      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18",
+      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29",
+      "buffer_cap_buffer_only:1", "buffer_cap_buffer_only:2", "buffer_cap_buffer_only:3", "buffer_cap_buffer_only:4", "buffer_cap_buffer_only:5", "buffer_cap_buffer_only:6",
+      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22",
       "escape_percent_inplace:1", "escape_percent_inplace:2", "escape_percent_inplace:3", "escape_percent_inplace:4", "escape_percent_inplace:5", "escape_percent_inplace:6", "escape_percent_inplace:7", "escape_percent_inplace:8", "escape_percent_inplace:9", "escape_percent_inplace:10", "escape_percent_inplace:11", "escape_percent_inplace:12",
-      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32", "fill:33",
-      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22", "hexfloat_double:23",
+      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32",
+      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22",
       "hexfloat_layout:1", "hexfloat_layout:2",
       "hexfloat_rounding:1", "hexfloat_rounding:2", "hexfloat_rounding:3", "hexfloat_rounding:4", "hexfloat_rounding:5", "hexfloat_rounding:6", "hexfloat_rounding:7", "hexfloat_rounding:8", "hexfloat_rounding:9", "hexfloat_rounding:10",
       "hexfloat_sweep:1",
@@ -1284,6 +1313,7 @@
       "to_underlying:1", "to_underlying:2"
     ],
     "failed_to_run": [
+      "buffer_cap:1", "buffer_cap:2", "buffer_cap:3", "buffer_cap:4", "buffer_cap:5", "buffer_cap:6", "buffer_cap:7", "buffer_cap:8", "buffer_cap:9", "buffer_cap:10", "buffer_cap:11", "buffer_cap:12", "buffer_cap:13", "buffer_cap:14", "buffer_cap:15", "buffer_cap:16", "buffer_cap:17", "buffer_cap:18", "buffer_cap:19", "buffer_cap:20", "buffer_cap:21", "buffer_cap:22", "buffer_cap:23",
       "strings:11"
     ],
     "compiled_but_not_run": []
@@ -1309,12 +1339,13 @@
     "previous_main_commit": "3f5ed33c19da956c6e5605887806c0ccd638c2ab",
     "device": "Intel(R) Data Center GPU Max 1550",
     "failed_to_compile": [
-      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18", "alternate:19",
-      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29", "binary:30",
-      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22", "dynamic:23", "dynamic:24",
+      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18",
+      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29",
+      "buffer_cap_buffer_only:1", "buffer_cap_buffer_only:2", "buffer_cap_buffer_only:3", "buffer_cap_buffer_only:4", "buffer_cap_buffer_only:5", "buffer_cap_buffer_only:6",
+      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22",
       "escape_percent_inplace:1", "escape_percent_inplace:2", "escape_percent_inplace:3", "escape_percent_inplace:4", "escape_percent_inplace:5", "escape_percent_inplace:6", "escape_percent_inplace:7", "escape_percent_inplace:8", "escape_percent_inplace:9", "escape_percent_inplace:10", "escape_percent_inplace:11", "escape_percent_inplace:12",
-      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32", "fill:33",
-      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22", "hexfloat_double:23",
+      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32",
+      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22",
       "hexfloat_layout:1", "hexfloat_layout:2",
       "hexfloat_rounding:1", "hexfloat_rounding:2", "hexfloat_rounding:3", "hexfloat_rounding:4", "hexfloat_rounding:5", "hexfloat_rounding:6", "hexfloat_rounding:7", "hexfloat_rounding:8", "hexfloat_rounding:9", "hexfloat_rounding:10",
       "hexfloat_sweep:1",
@@ -1323,7 +1354,6 @@
       "to_underlying:1", "to_underlying:2"
     ],
     "failed_to_run": [
-      "alternate_unsigned:5",
       "bools:1",
       "buffer_cap:1",
       "extra:readme1_sycl",
@@ -1333,7 +1363,7 @@
     ],
     "compiled_but_not_run": [
       "bools:2", "bools:3", "bools:4", "bools:5", "bools:6",
-      "buffer_cap:2", "buffer_cap:3", "buffer_cap:4", "buffer_cap:5", "buffer_cap:6", "buffer_cap:7", "buffer_cap:8", "buffer_cap:9",
+      "buffer_cap:2", "buffer_cap:3", "buffer_cap:4", "buffer_cap:5", "buffer_cap:6", "buffer_cap:7", "buffer_cap:8", "buffer_cap:9", "buffer_cap:10", "buffer_cap:11", "buffer_cap:12", "buffer_cap:13", "buffer_cap:14", "buffer_cap:15", "buffer_cap:16", "buffer_cap:17", "buffer_cap:18", "buffer_cap:19", "buffer_cap:20", "buffer_cap:21", "buffer_cap:22", "buffer_cap:23",
       "null_string:2", "null_string:3",
       "nvptx_o2_ice:2",
       "strings:2", "strings:3", "strings:4", "strings:5", "strings:6", "strings:7", "strings:8", "strings:9", "strings:10", "strings:11", "strings:12", "strings:13", "strings:14", "strings:15", "strings:16"
@@ -1346,12 +1376,13 @@
     "previous_main_commit": "3f5ed33c19da956c6e5605887806c0ccd638c2ab",
     "device": "Intel(R) Data Center GPU Max 1550",
     "failed_to_compile": [
-      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18", "alternate:19",
-      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29", "binary:30",
-      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22", "dynamic:23", "dynamic:24",
+      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18",
+      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29",
+      "buffer_cap_buffer_only:1", "buffer_cap_buffer_only:2", "buffer_cap_buffer_only:3", "buffer_cap_buffer_only:4", "buffer_cap_buffer_only:5", "buffer_cap_buffer_only:6",
+      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22",
       "escape_percent_inplace:1", "escape_percent_inplace:2", "escape_percent_inplace:3", "escape_percent_inplace:4", "escape_percent_inplace:5", "escape_percent_inplace:6", "escape_percent_inplace:7", "escape_percent_inplace:8", "escape_percent_inplace:9", "escape_percent_inplace:10", "escape_percent_inplace:11", "escape_percent_inplace:12",
-      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32", "fill:33",
-      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22", "hexfloat_double:23",
+      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32",
+      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22",
       "hexfloat_layout:1", "hexfloat_layout:2",
       "hexfloat_rounding:1", "hexfloat_rounding:2", "hexfloat_rounding:3", "hexfloat_rounding:4", "hexfloat_rounding:5", "hexfloat_rounding:6", "hexfloat_rounding:7", "hexfloat_rounding:8", "hexfloat_rounding:9", "hexfloat_rounding:10",
       "hexfloat_sweep:1",
@@ -1360,14 +1391,13 @@
       "to_underlying:1", "to_underlying:2"
     ],
     "failed_to_run": [
-      "alternate_unsigned:5",
       "buffer_cap:1",
       "extra:readme1_sycl",
       "nvptx_o2_ice:1",
       "strings:1"
     ],
     "compiled_but_not_run": [
-      "buffer_cap:2", "buffer_cap:3", "buffer_cap:4", "buffer_cap:5", "buffer_cap:6", "buffer_cap:7", "buffer_cap:8", "buffer_cap:9",
+      "buffer_cap:2", "buffer_cap:3", "buffer_cap:4", "buffer_cap:5", "buffer_cap:6", "buffer_cap:7", "buffer_cap:8", "buffer_cap:9", "buffer_cap:10", "buffer_cap:11", "buffer_cap:12", "buffer_cap:13", "buffer_cap:14", "buffer_cap:15", "buffer_cap:16", "buffer_cap:17", "buffer_cap:18", "buffer_cap:19", "buffer_cap:20", "buffer_cap:21", "buffer_cap:22", "buffer_cap:23",
       "nvptx_o2_ice:2",
       "strings:2", "strings:3", "strings:4", "strings:5", "strings:6", "strings:7", "strings:8", "strings:9", "strings:10", "strings:11", "strings:12", "strings:13", "strings:14", "strings:15", "strings:16"
     ]
@@ -1379,12 +1409,13 @@
     "previous_main_commit": "3f5ed33c19da956c6e5605887806c0ccd638c2ab",
     "device": "host",
     "failed_to_compile": [
-      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18", "alternate:19",
-      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29", "binary:30",
-      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22", "dynamic:23", "dynamic:24",
+      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18",
+      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29",
+      "buffer_cap_buffer_only:1", "buffer_cap_buffer_only:2", "buffer_cap_buffer_only:3", "buffer_cap_buffer_only:4", "buffer_cap_buffer_only:5", "buffer_cap_buffer_only:6",
+      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22",
       "escape_percent_inplace:1", "escape_percent_inplace:2", "escape_percent_inplace:3", "escape_percent_inplace:4", "escape_percent_inplace:5", "escape_percent_inplace:6", "escape_percent_inplace:7", "escape_percent_inplace:8", "escape_percent_inplace:9", "escape_percent_inplace:10", "escape_percent_inplace:11", "escape_percent_inplace:12",
-      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32", "fill:33",
-      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22", "hexfloat_double:23",
+      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32",
+      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22",
       "hexfloat_layout:1", "hexfloat_layout:2",
       "hexfloat_rounding:1", "hexfloat_rounding:2", "hexfloat_rounding:3", "hexfloat_rounding:4", "hexfloat_rounding:5", "hexfloat_rounding:6", "hexfloat_rounding:7", "hexfloat_rounding:8", "hexfloat_rounding:9", "hexfloat_rounding:10",
       "hexfloat_sweep:1",
@@ -1395,6 +1426,7 @@
       "to_underlying:1", "to_underlying:2"
     ],
     "failed_to_run": [
+      "buffer_cap:1", "buffer_cap:2", "buffer_cap:3", "buffer_cap:4", "buffer_cap:5", "buffer_cap:6", "buffer_cap:7", "buffer_cap:8", "buffer_cap:9", "buffer_cap:10", "buffer_cap:11", "buffer_cap:12", "buffer_cap:13", "buffer_cap:14", "buffer_cap:15", "buffer_cap:16", "buffer_cap:17", "buffer_cap:18", "buffer_cap:19", "buffer_cap:20", "buffer_cap:21", "buffer_cap:22", "buffer_cap:23",
       "strings:11"
     ],
     "compiled_but_not_run": []
@@ -1420,12 +1452,13 @@
     "previous_main_commit": "3f5ed33c19da956c6e5605887806c0ccd638c2ab",
     "device": "host",
     "failed_to_compile": [
-      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18", "alternate:19",
-      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29", "binary:30",
-      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22", "dynamic:23", "dynamic:24",
+      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18",
+      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29",
+      "buffer_cap_buffer_only:1", "buffer_cap_buffer_only:2", "buffer_cap_buffer_only:3", "buffer_cap_buffer_only:4", "buffer_cap_buffer_only:5", "buffer_cap_buffer_only:6",
+      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22",
       "escape_percent_inplace:1", "escape_percent_inplace:2", "escape_percent_inplace:3", "escape_percent_inplace:4", "escape_percent_inplace:5", "escape_percent_inplace:6", "escape_percent_inplace:7", "escape_percent_inplace:8", "escape_percent_inplace:9", "escape_percent_inplace:10", "escape_percent_inplace:11", "escape_percent_inplace:12",
-      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32", "fill:33",
-      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22", "hexfloat_double:23",
+      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32",
+      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22",
       "hexfloat_layout:1", "hexfloat_layout:2",
       "hexfloat_rounding:1", "hexfloat_rounding:2", "hexfloat_rounding:3", "hexfloat_rounding:4", "hexfloat_rounding:5", "hexfloat_rounding:6", "hexfloat_rounding:7", "hexfloat_rounding:8", "hexfloat_rounding:9", "hexfloat_rounding:10",
       "hexfloat_sweep:1",
@@ -1436,6 +1469,7 @@
       "to_underlying:1", "to_underlying:2"
     ],
     "failed_to_run": [
+      "buffer_cap:1", "buffer_cap:2", "buffer_cap:3", "buffer_cap:4", "buffer_cap:5", "buffer_cap:6", "buffer_cap:7", "buffer_cap:8", "buffer_cap:9", "buffer_cap:10", "buffer_cap:11", "buffer_cap:12", "buffer_cap:13", "buffer_cap:14", "buffer_cap:15", "buffer_cap:16", "buffer_cap:17", "buffer_cap:18", "buffer_cap:19", "buffer_cap:20", "buffer_cap:21", "buffer_cap:22", "buffer_cap:23",
       "strings:11"
     ],
     "compiled_but_not_run": []
@@ -1621,12 +1655,13 @@
     "previous_main_commit": "3f5ed33c19da956c6e5605887806c0ccd638c2ab",
     "device": "Kokkos SYCL",
     "failed_to_compile": [
-      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18", "alternate:19",
-      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29", "binary:30",
-      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22", "dynamic:23", "dynamic:24",
+      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18",
+      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29",
+      "buffer_cap_buffer_only:1", "buffer_cap_buffer_only:2", "buffer_cap_buffer_only:3", "buffer_cap_buffer_only:4", "buffer_cap_buffer_only:5", "buffer_cap_buffer_only:6",
+      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22",
       "escape_percent_inplace:1", "escape_percent_inplace:2", "escape_percent_inplace:3", "escape_percent_inplace:4", "escape_percent_inplace:5", "escape_percent_inplace:6", "escape_percent_inplace:7", "escape_percent_inplace:8", "escape_percent_inplace:9", "escape_percent_inplace:10", "escape_percent_inplace:11", "escape_percent_inplace:12",
-      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32", "fill:33",
-      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22", "hexfloat_double:23",
+      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32",
+      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22",
       "hexfloat_layout:1", "hexfloat_layout:2",
       "hexfloat_rounding:1", "hexfloat_rounding:2", "hexfloat_rounding:3", "hexfloat_rounding:4", "hexfloat_rounding:5", "hexfloat_rounding:6", "hexfloat_rounding:7", "hexfloat_rounding:8", "hexfloat_rounding:9", "hexfloat_rounding:10",
       "hexfloat_sweep:1",
@@ -1636,7 +1671,6 @@
       "to_underlying:1", "to_underlying:2"
     ],
     "failed_to_run": [
-      "alternate_unsigned:5",
       "bools:1",
       "buffer_cap:1",
       "extra:readme1_sycl",
@@ -1646,7 +1680,7 @@
     ],
     "compiled_but_not_run": [
       "bools:2", "bools:3", "bools:4", "bools:5", "bools:6",
-      "buffer_cap:2", "buffer_cap:3", "buffer_cap:4", "buffer_cap:5", "buffer_cap:6", "buffer_cap:7", "buffer_cap:8", "buffer_cap:9",
+      "buffer_cap:2", "buffer_cap:3", "buffer_cap:4", "buffer_cap:5", "buffer_cap:6", "buffer_cap:7", "buffer_cap:8", "buffer_cap:9", "buffer_cap:10", "buffer_cap:11", "buffer_cap:12", "buffer_cap:13", "buffer_cap:14", "buffer_cap:15", "buffer_cap:16", "buffer_cap:17", "buffer_cap:18", "buffer_cap:19", "buffer_cap:20", "buffer_cap:21", "buffer_cap:22", "buffer_cap:23",
       "null_string:2", "null_string:3",
       "nvptx_o2_ice:2",
       "strings:2", "strings:3", "strings:4", "strings:5", "strings:6", "strings:7", "strings:8", "strings:9", "strings:10", "strings:11", "strings:12", "strings:13", "strings:14", "strings:15", "strings:16"
@@ -1659,12 +1693,13 @@
     "previous_main_commit": "3f5ed33c19da956c6e5605887806c0ccd638c2ab",
     "device": "Kokkos SYCL",
     "failed_to_compile": [
-      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18", "alternate:19",
-      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29", "binary:30",
-      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22", "dynamic:23", "dynamic:24",
+      "alternate:1", "alternate:2", "alternate:3", "alternate:4", "alternate:5", "alternate:6", "alternate:7", "alternate:8", "alternate:9", "alternate:10", "alternate:11", "alternate:12", "alternate:13", "alternate:14", "alternate:15", "alternate:16", "alternate:17", "alternate:18",
+      "binary:1", "binary:2", "binary:3", "binary:4", "binary:5", "binary:6", "binary:7", "binary:8", "binary:9", "binary:10", "binary:11", "binary:12", "binary:13", "binary:14", "binary:15", "binary:16", "binary:17", "binary:18", "binary:19", "binary:20", "binary:21", "binary:22", "binary:23", "binary:24", "binary:25", "binary:26", "binary:27", "binary:28", "binary:29",
+      "buffer_cap_buffer_only:1", "buffer_cap_buffer_only:2", "buffer_cap_buffer_only:3", "buffer_cap_buffer_only:4", "buffer_cap_buffer_only:5", "buffer_cap_buffer_only:6",
+      "dynamic:1", "dynamic:2", "dynamic:3", "dynamic:4", "dynamic:5", "dynamic:6", "dynamic:7", "dynamic:8", "dynamic:9", "dynamic:10", "dynamic:11", "dynamic:12", "dynamic:13", "dynamic:14", "dynamic:15", "dynamic:16", "dynamic:17", "dynamic:18", "dynamic:19", "dynamic:20", "dynamic:21", "dynamic:22",
       "escape_percent_inplace:1", "escape_percent_inplace:2", "escape_percent_inplace:3", "escape_percent_inplace:4", "escape_percent_inplace:5", "escape_percent_inplace:6", "escape_percent_inplace:7", "escape_percent_inplace:8", "escape_percent_inplace:9", "escape_percent_inplace:10", "escape_percent_inplace:11", "escape_percent_inplace:12",
-      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32", "fill:33",
-      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22", "hexfloat_double:23",
+      "fill:1", "fill:2", "fill:3", "fill:4", "fill:5", "fill:6", "fill:7", "fill:8", "fill:9", "fill:10", "fill:11", "fill:12", "fill:13", "fill:14", "fill:15", "fill:16", "fill:17", "fill:18", "fill:19", "fill:20", "fill:21", "fill:22", "fill:23", "fill:24", "fill:25", "fill:26", "fill:27", "fill:28", "fill:29", "fill:30", "fill:31", "fill:32",
+      "hexfloat_double:1", "hexfloat_double:2", "hexfloat_double:3", "hexfloat_double:4", "hexfloat_double:5", "hexfloat_double:6", "hexfloat_double:7", "hexfloat_double:8", "hexfloat_double:9", "hexfloat_double:10", "hexfloat_double:11", "hexfloat_double:12", "hexfloat_double:13", "hexfloat_double:14", "hexfloat_double:15", "hexfloat_double:16", "hexfloat_double:17", "hexfloat_double:18", "hexfloat_double:19", "hexfloat_double:20", "hexfloat_double:21", "hexfloat_double:22",
       "hexfloat_layout:1", "hexfloat_layout:2",
       "hexfloat_rounding:1", "hexfloat_rounding:2", "hexfloat_rounding:3", "hexfloat_rounding:4", "hexfloat_rounding:5", "hexfloat_rounding:6", "hexfloat_rounding:7", "hexfloat_rounding:8", "hexfloat_rounding:9", "hexfloat_rounding:10",
       "hexfloat_sweep:1",
@@ -1674,14 +1709,13 @@
       "to_underlying:1", "to_underlying:2"
     ],
     "failed_to_run": [
-      "alternate_unsigned:5",
       "buffer_cap:1",
       "extra:readme1_sycl",
       "nvptx_o2_ice:1",
       "strings:1"
     ],
     "compiled_but_not_run": [
-      "buffer_cap:2", "buffer_cap:3", "buffer_cap:4", "buffer_cap:5", "buffer_cap:6", "buffer_cap:7", "buffer_cap:8", "buffer_cap:9",
+      "buffer_cap:2", "buffer_cap:3", "buffer_cap:4", "buffer_cap:5", "buffer_cap:6", "buffer_cap:7", "buffer_cap:8", "buffer_cap:9", "buffer_cap:10", "buffer_cap:11", "buffer_cap:12", "buffer_cap:13", "buffer_cap:14", "buffer_cap:15", "buffer_cap:16", "buffer_cap:17", "buffer_cap:18", "buffer_cap:19", "buffer_cap:20", "buffer_cap:21", "buffer_cap:22", "buffer_cap:23",
       "nvptx_o2_ice:2",
       "strings:2", "strings:3", "strings:4", "strings:5", "strings:6", "strings:7", "strings:8", "strings:9", "strings:10", "strings:11", "strings:12", "strings:13", "strings:14", "strings:15", "strings:16"
     ]

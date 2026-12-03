@@ -10,5 +10,7 @@
 SWEEP_DOUBLES("{:a}");
 #undef SWEEP_FLOATS
 #undef SWEEP_DOUBLES
+#undef SWEEP_DOUBLES_EXP
+#undef SWEEP_FIXED_FITS
 #undef XORSHIFT
 #endif

@@ -31,7 +31,4 @@ RUN(PRINT("{:#o}\n", 8));
 // ── Type-instantiation coverage ───────────────────────────────────────────────
 RUN(PRINT("{:#x}\n", -1L));
 
-// ── Width overflow ──────────────────────────────────────────────────────────
-RUN(PRINT("{:#200x}\n", 0xff));     // prefix+overflow: hits prefix-bound check
-
 #endif

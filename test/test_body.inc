@@ -19,9 +19,8 @@ int main() try {
   [&]() {
     [[maybe_unused]] ieee_subnormals _ieee;  // {fmt} without FTZ/DAZ
 #define FFMT_STD_PATH
-// The buffer path cuts each print at FFMT_BUFFER_SIZE: so does the reference.
-#define PRINT(fmt_str, ...) std::cout << ::fmt::format(fmt_str __VA_OPT__(,) __VA_ARGS__) \
-  .substr(0, FFMT_BUFFER_PATH ? static_cast<size_t>(FFMT_BUFFER_SIZE) : std::string::npos)
+#define PRINT(fmt_str, ...) \
+  std::cout << ffmt_reference(::fmt::format(fmt_str __VA_OPT__(,) __VA_ARGS__))
 #define PRINTLN(fmt_str, ...) PRINT(fmt_str __VA_OPT__(,) __VA_ARGS__) << '\n'
 #define RUN(...) do { _t.reference_begin(); \
   for (int _i = 0; _i < N; _i++) { __VA_ARGS__; } _t.reference_end(); } while (0)

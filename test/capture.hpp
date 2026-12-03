@@ -210,6 +210,16 @@ struct ieee_subnormals {  // FPCR: FZ is bit 24
 struct ieee_subnormals {};
 #endif
 
+// The reference of one print (test_body.inc): what {fmt} prints, cut at
+// FFMT_BUFFER_SIZE bytes like the buffer path's output; a println adds its
+// '\n' after the cut, as ffmt::println does. Only test_buffer_cap.cpp and
+// test_buffer_cap_buffer_only.cpp print that much. The specifiers path does
+// not cut: test/configs.json expects buffer_cap's cases to fail there.
+[[maybe_unused]] static std::string ffmt_reference(std::string text) {
+  if (text.size() > static_cast<size_t>(FFMT_BUFFER_SIZE)) text.resize(FFMT_BUFFER_SIZE);
+  return text;
+}
+
 // Sends stdout to an anonymous file from start() to stop(), which returns
 // what was written meanwhile.
 struct stdout_capture {

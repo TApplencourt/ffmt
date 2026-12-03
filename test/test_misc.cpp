@@ -53,15 +53,6 @@ RUN(PRINT("[{:20}]\n",    reinterpret_cast<void*>(0xdeadbeef)));
 RUN(PRINT("[{:20p}]\n",   reinterpret_cast<void*>(0xdeadbeef)));
 RUN(PRINT("[{:20p}]\n",   reinterpret_cast<const char*>(0xdeadbeef)));
 
-// Wide widths — on the buffer path these exercise the truncation branches in
-// pad_in_place (test_body.inc truncates the {fmt} reference to
-// FFMT_BUFFER_SIZE to match). On the specifiers path the output is
-// full-length, like the reference.
-RUN(PRINT("{:200d}\n", 7));         // plain lpad overflow
-RUN(PRINT("{:+200d}\n", 7));        // sign+overflow: hits sign-bound check
-RUN(PRINT("{:0200d}\n", 7));        // zero-pad+overflow: hits zfill-bound check
-RUN(PRINT("{:150.2f}\n", 3.14));
-
 // No arguments: on the specifiers path the literal is printed through "%s"
 // ('%' kept as is: it used to come out doubled, "100%%").
 RUN(PRINT("no args\n"));
