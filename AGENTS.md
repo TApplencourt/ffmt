@@ -124,7 +124,8 @@ Reuse the existing framework; do not add a new test harness.
   `test/configs.json` lists every test that is not expected to pass there:
   `failed_to_compile` (its file does not build), `failed_to_run` (its
   output differs, or it crashes), `compiled_but_not_run` (an earlier test
-  of its file crashed the binary). The same lists hold `extra:<name>`, a
+  of its file crashed the binary). A list holds one item per file, its
+  tests as ranges (`floats:1-3,7`). The same lists hold `extra:<name>`, a
   program of the id's `FFMT_EXTRA_FILES` that does not build or run, and
   `negative:accept_valid` where nothing builds through ffmt. A negative
   test passes when ffmt rejects it; no id may expect otherwise. Never change expected output to hide a

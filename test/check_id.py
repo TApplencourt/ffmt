@@ -18,11 +18,12 @@ artifact) and gives every test one state:
     compiled_but_not_run  an earlier test of its file crashed the binary
 
 A test is <file>:<number> (floats:104 is the 104th RUN of
-test/test_floats.cpp). Two more things have a state, as they fail on some
-ids: extra:<name>, a program of the id's FFMT_EXTRA_FILES (it passes when it
-builds and exits 0), and negative:accept_valid, the control of the negative
-tests (when it does not build through ffmt, nothing does, and the negative
-tests are not judged).
+test/test_floats.cpp); test/configs.json writes the tests of a file as one
+item, their numbers as ranges (floats:1-3,7). Two more things have a state,
+as they fail on some ids: extra:<name>, a program of the id's
+FFMT_EXTRA_FILES (it passes when it builds and exits 0), and
+negative:accept_valid, the control of the negative tests (when it does not
+build through ffmt, nothing does, and the negative tests are not judged).
 
 test/configs.json is the one description of every id. Per id: every test
 that is not expected to pass, under its state; `device`, what its tests ran
@@ -79,12 +80,16 @@ def tests_of(name, numbers):
 
 
 def ranges(tests):
-    """floats:1 floats:2 floats:3 floats:7 -> ['floats:1-3,7'], one item per file."""
+    """floats:1 floats:2 floats:3 floats:7 -> ['floats:1-3,7'], one item per
+    file (but one per extra:<name> and negative:<name>), sorted by file."""
     by_file = collections.defaultdict(list)
     for name, n in sorted(map(key, tests)):
         by_file[name].append(n)
-    out = [f"{name}:{n}" for name in ("extra", "negative") for n in by_file.pop(name, [])]
+    out = []
     for name, ns in by_file.items():
+        if name in ("extra", "negative"):
+            out += tests_of(name, ns)
+            continue
         spans, start = [], ns[0]
         for n, following in zip(ns, [*ns[1:], None]):
             if following != n + 1:
@@ -94,14 +99,36 @@ def ranges(tests):
     return out
 
 
+def expand(items):
+    """['floats:1-3,7'] -> floats:1 floats:2 floats:3 floats:7: what ranges() wrote."""
+    out = []
+    for item in items:
+        name, spans = item.split(":", 1)
+        if name in ("extra", "negative"):
+            out.append(item)
+            continue
+        for span in spans.split(","):
+            first, _, last = span.partition("-")
+            out += tests_of(name, range(int(first), int(last or first) + 1))
+    return out
+
+
+def load_configs():
+    """test/configs.json, each list of tests expanded to one item per test."""
+    with open(CONFIGS) as f:
+        rows = json.load(f)
+    for r in rows:
+        for s in STATES:
+            r[s] = expand(r[s])
+    return rows
+
+
 def dump_configs(rows):
-    """test/configs.json: plain JSON, each list with one line per test file."""
+    """test/configs.json: plain JSON, each list with one line per test file,
+    its tests as ranges (floats:1-3,7)."""
 
     def tests(names):
-        by_file = collections.defaultdict(list)
-        for t in sorted(names, key=key):
-            by_file[key(t)[0]].append(json.dumps(t))
-        lines = ",\n".join("      " + ", ".join(v) for v in by_file.values())
+        lines = ",\n".join("      " + json.dumps(t) for t in ranges(names))
         return f"[\n{lines}\n    ]" if names else "[]"
 
     out = []
@@ -391,8 +418,7 @@ def main():
     ap.add_argument("--list", metavar="CI",
                     help="print the ids of a CI job (jlse:chiatta) or of a whole CI (github:)")
     args = ap.parse_args()
-    with open(CONFIGS) as f:
-        rows = json.load(f)
+    rows = load_configs()
     if args.summary:
         return summary(rows)
     if args.list:

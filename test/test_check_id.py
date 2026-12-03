@@ -126,8 +126,18 @@ class CheckIdTest(unittest.TestCase):
     def test_file_that_does_not_build(self):
         self.write("tests.log", "1 build a\n0 build b\n0 run b\n")
         self.assertIn("a:1-3: expected passed, got failed_to_compile", self.check().stdout)
-        self.configure(failed_to_compile=["a:1", "a:2", "a:3"])
+        self.configure(failed_to_compile=["a:1-3"])
         self.assertEqual(self.check().returncode, 0)
+
+    def test_config_lists_ranges_of_tests(self):
+        self.write("tests.log", "0 build a\n0 build b\n88 run a\n88 run b\n")
+        self.write("a.run.log", tap(3, not_ok=[1, 3]))
+        self.write("b.run.log", tap(2, not_ok=[1, 2]))
+        self.configure(failed_to_run=["a:1,3", "b:1-2"])
+        result = self.check()
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.configure(failed_to_run=["a:1-3", "b:1-2"])
+        self.assertIn("a:2: expected failed_to_run, got passed", self.check().stdout)
 
     def test_crash_names_its_test_and_those_not_run(self):
         self.write("tests.log", "0 build a\n0 build b\n139 run a\n0 run b\n")
@@ -201,7 +211,7 @@ class CheckIdTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertEqual(self.row(), {
             "id": 1, "notes": "synthetic", "previous_main_commit": self.main(), "device": "gpu",
-            "failed_to_compile": ["b:1", "b:2"], "failed_to_run": ["a:1", "a:3"],
+            "failed_to_compile": ["b:1-2"], "failed_to_run": ["a:1,3"],
             "compiled_but_not_run": ["a:4"]})
         self.assertEqual(json.loads((self.root / "test/tests.json").read_text()), {"a": 4, "b": 2})
         self.assertEqual(self.check().returncode, 0)
