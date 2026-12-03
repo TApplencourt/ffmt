@@ -2666,7 +2666,7 @@ struct formatter<::sycl::nd_item<N>> {
 
 } // namespace ffmt
 
-#endif // SYCL_LANGUAGE_VERSION || ACPP
+#endif // FFMT_ACPP || FFMT_DPCPP
 
 // Convenience macro — nicer syntax without explicit template angle brackets
 #if FFMT_BUFFER_PATH
