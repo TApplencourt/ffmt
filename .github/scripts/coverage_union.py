@@ -15,6 +15,7 @@ count a code region (file position) as covered if any binary covers it.
 usage: coverage_union.py LLVM_COV LLVM_PROFDATA SOURCE BINARY...
 Prints the percentage of covered regions.
 """
+
 import json
 import os
 import subprocess
@@ -30,13 +31,22 @@ with tempfile.TemporaryDirectory() as tmp:
         # failing test, expected on the specifiers path; it still covered what
         # it ran, and test/check_id.py judges the results. Anything else is a
         # crash.
-        status = subprocess.run([binary], env=dict(os.environ, LLVM_PROFILE_FILE=raw),
-                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode
+        status = subprocess.run(
+            [binary],
+            env=dict(os.environ, LLVM_PROFILE_FILE=raw),
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            check=False,
+        ).returncode
         if status not in (0, 88):
-            sys.exit("%s exited %d: it did not finish" % (binary, status))
+            sys.exit(f"{binary} exited {status}: it did not finish")
         subprocess.run([profdata, "merge", "-o", prof, raw], check=True)
-        out = subprocess.run([cov, "export", binary, "-instr-profile=" + prof, "-sources", source],
-                             check=True, capture_output=True, text=True).stdout
+        out = subprocess.run(
+            [cov, "export", binary, "-instr-profile=" + prof, "-sources", source],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout
         for fn in json.loads(out)["data"][0]["functions"]:
             for ls, cs, le, ce, count, fid, _, kind, *_ in fn["regions"]:
                 if kind == 0 and os.path.samefile(fn["filenames"][fid], source):

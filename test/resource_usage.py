@@ -160,11 +160,7 @@ def parse_amd_remarks(text):
             kernels[name] = new_kernel()
         elif (
             name
-            and (
-                m := re.search(
-                    r":\d+:\d+:(?: remark:)?\s+([^:\[]+(?: \[[^\]]+\])?): (\d+)", line
-                )
-            )
+            and (m := re.search(r":\d+:\d+:(?: remark:)?\s+([^:\[]+(?: \[[^\]]+\])?): (\d+)", line))
             and (key := fields.get(m.group(1).strip()))
         ):
             kernels[name][key] += int(m.group(2))
@@ -182,12 +178,7 @@ def embedded_sections(path, want):
         try:
             (shoff,) = struct.unpack_from("<Q", data, off + 0x28)
             shentsize, shnum, shstrndx = struct.unpack_from("<HHH", data, off + 0x3A)
-            if (
-                data[off + 4] != 2
-                or shentsize != 64
-                or not 0 < shnum < 65536
-                or shstrndx >= shnum
-            ):
+            if data[off + 4] != 2 or shentsize != 64 or not 0 < shnum < 65536 or shstrndx >= shnum:
                 continue  # not an ELF64 image, or bytes that only look like one
 
             def header(i, off=off, shoff=shoff):
@@ -196,10 +187,7 @@ def embedded_sections(path, want):
             strings = off + header(shstrndx)[4]
             for i in range(shnum):
                 name, _, _, _, offset, size, *_ = header(i)
-                if (
-                    data[strings + name : data.index(b"\0", strings + name)]
-                    == want.encode()
-                ):
+                if data[strings + name : data.index(b"\0", strings + name)] == want.encode():
                     found.append(data[off + offset : off + offset + size].decode())
         except (struct.error, ValueError, UnicodeDecodeError):
             continue
@@ -292,9 +280,7 @@ def run_cases(path):
 def kernel_place(kernel):
     if match := re.search(r"_l(\d+)$", kernel):
         return "line", int(match.group(1))
-    if match := re.search(r"UlvE(\d*)_EvT_$", kernel) or re.search(
-        r"E(\d*)_E*$", kernel
-    ):
+    if match := re.search(r"UlvE(\d*)_EvT_$", kernel) or re.search(r"E(\d*)_E*$", kernel):
         return "lambda", int(match.group(1) or -1) + 2
     return None
 
@@ -375,9 +361,7 @@ def igc_registers(stem):
         with open(asm, errors="replace") as f:
             text = f.read()
         if name := re.search(r"^//\.kernel (\S+)", text, re.MULTILINE):
-            code = "\n".join(
-                line for line in text.splitlines() if not line.startswith("//")
-            )
+            code = "\n".join(line for line in text.splitlines() if not line.startswith("//"))
             regs[name.group(1)] = len(set(re.findall(r"\br(\d+)", code)))
     return regs
 
@@ -409,18 +393,14 @@ def measure(id_, out, tree):
     except FileNotFoundError:
         status = None
         result["missing"] = f"no build (test/run_id.sh {id_} build did not run)"
-    for code, step, name in (
-        s for s in status or [] if len(s) == 3 and s[1] == "build"
-    ):
+    for code, step, name in (s for s in status or [] if len(s) == 3 and s[1] == "build"):
         if code != "0":
             result["files"][name] = None
             continue
         with open(os.path.join(logs, f"{name}.build.log"), errors="replace") as f:
             text = f.read()
         ptx = None
-        for path in glob.glob(
-            os.path.join(tree, f"build/id-{id_}/obj/test_{name}-*nvptx*.s")
-        ):
+        for path in glob.glob(os.path.join(tree, f"build/id-{id_}/obj/test_{name}-*nvptx*.s")):
             with open(path, errors="replace") as f:
                 ptx = (ptx or "") + f.read()
         kernels, kind = file_kernels(
@@ -434,9 +414,7 @@ def measure(id_, out, tree):
         cases = run_cases(source) if os.path.exists(source) else ()
         result["files"][name] = summary(kernels, cases)
     if status is not None and result["backend"] is None:
-        result["missing"] = (
-            "no kernel numbers in its build (FFMT_TEST_FLAGS of its setup)"
-        )
+        result["missing"] = "no kernel numbers in its build (FFMT_TEST_FLAGS of its setup)"
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     with open(out, "w") as f:
         json.dump(result, f, indent=1, sort_keys=True)
@@ -470,15 +448,12 @@ def change(old, new):
 
 
 def details(summary, lines):
-    return (
-        f"<details><summary>{summary}</summary>\n\n"
-        + "\n".join(lines)
-        + "\n\n</details>\n"
-    )
+    return f"<details><summary>{summary}</summary>\n\n" + "\n".join(lines) + "\n\n</details>\n"
 
 
 def pair_kernels(base, head):
     """Pair unchanged kernels by unique source content, then by their old key."""
+
     def entries(run):
         out = {}
         for name, file in run["files"].items():
@@ -554,12 +529,8 @@ def compare(base_dir, head_dir, configs_path="test/configs.json"):
         for entry in unmatched:
             unmatched_by_file.setdefault(entry[0], []).append(entry)
         for name, entries_ in sorted(unmatched_by_file.items()):
-            if b["files"].get(name) is None and len(entries_) == len(
-                h["files"][name]["kernels"]
-            ):
-                missing.append(
-                    f"id {id_} {name}: the whole file (new, or it did not build there)"
-                )
+            if b["files"].get(name) is None and len(entries_) == len(h["files"][name]["kernels"]):
+                missing.append(f"id {id_} {name}: the whole file (new, or it did not build there)")
             else:
                 for _, kernel, _, _ in entries_:
                     missing.append(f"id {id_} {name}, {short(kernel)}")
@@ -583,9 +554,7 @@ def compare(base_dir, head_dir, configs_path="test/configs.json"):
             if up:
                 id_grew += 1
                 grew_groups.add(group)
-                name = (
-                    new_name if old_name == new_name else f"{old_name} → {new_name}"
-                )
+                name = new_name if old_name == new_name else f"{old_name} → {new_name}"
                 grown.append(f"id {id_} {name}, {short(new_kernel)}: " + ", ".join(up))
         for (old_name, new_name), pairs_ in sorted(groups.items()):
             bf = metrics_summary([old for old, _ in pairs_])
@@ -595,8 +564,7 @@ def compare(base_dir, head_dir, configs_path="test/configs.json"):
                 unchanged += 1
                 continue
             cells = [
-                show(hf[m]) if hf[m] == bf[m] else f"{show(bf[m])} → {show(hf[m])}"
-                for m in METRICS
+                show(hf[m]) if hf[m] == bf[m] else f"{show(bf[m])} → {show(hf[m])}" for m in METRICS
             ]
             if file_grew:
                 cells = [f"**{c}**" if "→" in c else c for c in cells]
@@ -604,9 +572,7 @@ def compare(base_dir, head_dir, configs_path="test/configs.json"):
             shown = f"**{name}**" if file_grew else name
             rows.append(f"| {label} | {shown} | " + " | ".join(cells) + " |")
         cells = [
-            change(*(round(t / counted[m], 1) for t in totals[m]))
-            if counted[m]
-            else "n/a"
+            change(*(round(t / counted[m], 1) for t in totals[m])) if counted[m] else "n/a"
             for m in METRICS
         ]
         grew = f"**{id_grew}**" if id_grew else "0"
