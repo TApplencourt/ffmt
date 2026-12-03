@@ -154,15 +154,18 @@ class Results:
             self.commit, self.ran = "", False
             self.problems.append(f"no {self.logs}config.txt: test/run_id.sh did not run")
             return
-        config = dict(re.findall(r"^(goal|commit|fmt)=(.*)$", self.read("config.txt"), re.MULTILINE))
+        config = dict(
+            re.findall(r"^(goal|commit|fmt)=(.*)$", self.read("config.txt"), re.MULTILINE)
+        )
         self.commit = config.get("commit", "")
         self.ran = config.get("goal") == "test"
         if config.get("goal") not in ("test", "build"):
             self.problems.append(f"no goal in {self.logs}config.txt: test/run_id.sh did not run")
         fmt, _, pinned = config.get("fmt", "unknown pinned=unknown").partition(" pinned=")
         if fmt != pinned:
-            self.problems.append(f"the reference is {{fmt}} {fmt}, not the pinned {pinned} "
-                                 "(FMT_DIR of the setup)")
+            self.problems.append(
+                f"the reference is {{fmt}} {fmt}, not the pinned {pinned} (FMT_DIR of the setup)"
+            )
 
         status = collections.defaultdict(dict)
         for code, step, name in self.lines("tests.log"):
@@ -174,11 +177,14 @@ class Results:
             elif name in counts:
                 self.set(name, range(1, counts[name] + 1), "failed_to_compile")
             else:
-                self.problems.append(f"{name} does not build and {TESTS} does not know how many "
-                                     "tests it holds: accept an id that builds it first")
+                self.problems.append(
+                    f"{name} does not build and {TESTS} does not know how many "
+                    "tests it holds: accept an id that builds it first"
+                )
         for name in sorted(set(counts) - set(status)) if status else ():
-            self.problems.append(f"{name} is in {TESTS} but was not built: "
-                                 "remove it there if the file is gone")
+            self.problems.append(
+                f"{name} is in {TESTS} but was not built: remove it there if the file is gone"
+            )
         self.negative()
         # FFMT_EXTRA_FILES (e.g. the README examples): see extra-<name>.log.
         for code, step, name in self.lines("extra.log"):
@@ -209,8 +215,9 @@ class Results:
             self.problems.append(f"{name} did not finish: the run was interrupted")
             return
         if not plan or not started:
-            self.problems.append(f"{name}: exit status {status} before its first test "
-                                 f"(see {name}.run.log)")
+            self.problems.append(
+                f"{name}: exit status {status} before its first test (see {name}.run.log)"
+            )
             return
         count = self.counts[name] = int(plan.group(1))
         result = {int(n): r for r, n in re.findall(r"^(ok|not ok) (\d+) - ", log, re.MULTILINE)}
@@ -222,8 +229,9 @@ class Results:
         last = started[-1]
         if last in result:
             # Not in a test: nothing a test's state can express.
-            self.problems.append(f"{name}: exit status {status} after test {last} of {count} "
-                                 f"(see {name}.run.log)")
+            self.problems.append(
+                f"{name}: exit status {status} after test {last} of {count} (see {name}.run.log)"
+            )
             return
         # It died in test `last`: that one failed, the ones after it did not run.
         self.set(name, [last], "failed_to_run")
@@ -242,11 +250,14 @@ class Results:
             return
         for (name, kind), compiled in sorted(status.items()):
             if kind == "syntax" and not compiled:
-                self.problems.append(f"negative:{name} is broken: it fails to compile even "
-                                     "with the format call made a no-op")
+                self.problems.append(
+                    f"negative:{name} is broken: it fails to compile even "
+                    "with the format call made a no-op"
+                )
             elif kind == "fmt" and compiled:
-                self.problems.append(f"negative:{name}: {{fmt}} accepts it, so it is not a "
-                                     "real restriction")
+                self.problems.append(
+                    f"negative:{name}: {{fmt}} accepts it, so it is not a real restriction"
+                )
             elif kind == "ffmt" and compiled:
                 self.problems.append(f"negative:{name}: ffmt accepts what {{fmt}} rejects")
 
@@ -256,15 +267,20 @@ def not_this_tree(commit):
     The rows describe the files next to them, so the tree tested must be
     this one, apart from the two files an accept writes: results of an
     older commit are fine as long as only those changed since."""
+
     def git(*args):
         return subprocess.run(["git", *args], capture_output=True, check=False).returncode
 
     if git("cat-file", "-e", f"{commit}^{{commit}}"):
-        return (f"these results come from {commit}, which is not in this clone "
-                "(a merge commit a CI made for its run?)")
+        return (
+            f"these results come from {commit}, which is not in this clone "
+            "(a merge commit a CI made for its run?)"
+        )
     if git("diff", "--quiet", commit, "--", ".", f":!{CONFIGS}", f":!{TESTS}"):
-        return (f"these results come from {commit}, and this checkout differs from it "
-                f"(git diff {commit}); check it out, or run again here")
+        return (
+            f"these results come from {commit}, and this checkout differs from it "
+            f"(git diff {commit}); check it out, or run again here"
+        )
     if git("merge-base", commit, "origin/main"):
         return f"origin/main shares no commit with {commit} (git fetch origin main)"
     return None
@@ -272,8 +288,9 @@ def not_this_tree(commit):
 
 def previous_main_commit(commit):
     """The commit of origin/main that `commit` is based on."""
-    return subprocess.run(["git", "merge-base", commit, "origin/main"],
-                          capture_output=True, text=True, check=True).stdout.strip()
+    return subprocess.run(
+        ["git", "merge-base", commit, "origin/main"], capture_output=True, text=True, check=True
+    ).stdout.strip()
 
 
 def check(row, counts, accept):
@@ -281,11 +298,13 @@ def check(row, counts, accept):
     results. Returns (problems, the test counts the run reported)."""
     res = Results(row["id"], counts)
     problems = list(res.problems)
-    reason = (not_this_tree(res.commit)
-              if accept and not res.commit.endswith("-dirty") else None)
+    reason = not_this_tree(res.commit) if accept and not res.commit.endswith("-dirty") else None
     if not accept:
-        problems += [f"{name} holds {n} tests, {TESTS} says {counts.get(name)}"
-                     for name, n in sorted(res.counts.items()) if counts.get(name) != n]
+        problems += [
+            f"{name} holds {n} tests, {TESTS} says {counts.get(name)}"
+            for name, n in sorted(res.counts.items())
+            if counts.get(name) != n
+        ]
 
     # The device the tests ran on, as the binaries name it: the setup script
     # selects it, and this is what tells when it selected another one.
@@ -301,15 +320,20 @@ def check(row, counts, accept):
     for t in () if res.problems else set(expected) | set(actual):
         if expected.get(t) != actual.get(t):
             moved[expected.get(t, "passed"), actual.get(t, "passed")].append(t)
-    changes = [f"{r}: expected {exp}, got {got}"
-               for (exp, got), tests in sorted(moved.items()) for r in ranges(tests)]
+    changes = [
+        f"{r}: expected {exp}, got {got}"
+        for (exp, got), tests in sorted(moved.items())
+        for r in ranges(tests)
+    ]
 
     if not accept:
         problems += changes
     elif res.commit.endswith("-dirty"):
         # previous_main_commit must name what the tested tree is based on.
-        problems.append("not accepted: these results come from uncommitted changes "
-                        f"({res.commit}); commit, run again, then accept")
+        problems.append(
+            "not accepted: these results come from uncommitted changes "
+            f"({res.commit}); commit, run again, then accept"
+        )
     elif reason:
         problems.append(f"not accepted: {reason}")
     elif problems:
@@ -323,14 +347,16 @@ def check(row, counts, accept):
         expected = {t: s for s in states for t in row[s]}
         moved = {}
 
-    matched = collections.Counter(state for t, state in actual.items()
-                                  if expected.get(t) == state)
+    matched = collections.Counter(state for t, state in actual.items() if expected.get(t) == state)
     differences = sum(map(len, moved.values()))
-    result = ("FAIL — configuration conformance failed" if problems else
-              "PASS — results match config")
+    result = (
+        "FAIL — configuration conformance failed" if problems else "PASS — results match config"
+    )
     matched_states = ", ".join(f"{matched[s]} {s}" for s in states)
-    detail = [f"matched expected states: {matched_states}",
-              f"unexpected state differences: {differences}"]
+    detail = [
+        f"matched expected states: {matched_states}",
+        f"unexpected state differences: {differences}",
+    ]
     print(f"id {row['id']} ({row['notes']}): {result}")
     for line in detail + (problems or [f"accepted: {c}" for c in changes]):
         print("  " + line)
@@ -392,13 +418,17 @@ def table(by_id, ids):
             row = f"| ⚠️ {id_} | {by_id[id_]['notes']} | no result: test/check_id.py did not run |"
             incomplete += 1
         records.append(row)
-    print(f"**Configuration conformance:** {len(ids)} IDs — {passed} PASS, "
-          f"{failed} FAIL, {incomplete} incomplete.\n")
-    print("**Legend:** `PASS — results match config` requires complete artifacts and matching "
-          "observed states. Matched expected failure-state counts are separate from unexpected "
-          "state differences. Raw TAP `not ok` lines describe observed failures, including "
-          "expected ones; checker success means they match `test/configs.json`. Negative "
-          "compile rejections are passing behavior, not XFAILs. Incomplete artifacts fail.\n")
+    print(
+        f"**Configuration conformance:** {len(ids)} IDs — {passed} PASS, "
+        f"{failed} FAIL, {incomplete} incomplete.\n"
+    )
+    print(
+        "**Legend:** `PASS — results match config` requires complete artifacts and matching "
+        "observed states. Matched expected failure-state counts are separate from unexpected "
+        "state differences. Raw TAP `not ok` lines describe observed failures, including "
+        "expected ones; checker success means they match `test/configs.json`. Negative "
+        "compile rejections are passing behavior, not XFAILs. Incomplete artifacts fail.\n"
+    )
     print("| id | config | overall result and state comparison |\n|---|---|---|")
     print(*records, sep="\n")
     return bool(failed + incomplete)
@@ -407,16 +437,28 @@ def table(by_id, ids):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("ids", type=int, nargs="*", help="ids to check, from results/id-<id>/")
-    ap.add_argument("--all", action="store_true",
-                    help="every id that has a results/id-<id>/, in place of a list of ids")
-    ap.add_argument("--accept-and-update-config", action="store_true", dest="accept",
-                    help=f"rewrite the ids' rows of {CONFIGS}, and {TESTS}, from the results")
-    ap.add_argument("--summary", action="store_true",
-                    help="print which ids share which failures and exit")
-    ap.add_argument("--table", action="store_true",
-                    help="print the Markdown table of ids already checked")
-    ap.add_argument("--list", metavar="CI",
-                    help="print the ids of a CI job (jlse:chiatta) or of a whole CI (github:)")
+    ap.add_argument(
+        "--all",
+        action="store_true",
+        help="every id that has a results/id-<id>/, in place of a list of ids",
+    )
+    ap.add_argument(
+        "--accept-and-update-config",
+        action="store_true",
+        dest="accept",
+        help=f"rewrite the ids' rows of {CONFIGS}, and {TESTS}, from the results",
+    )
+    ap.add_argument(
+        "--summary", action="store_true", help="print which ids share which failures and exit"
+    )
+    ap.add_argument(
+        "--table", action="store_true", help="print the Markdown table of ids already checked"
+    )
+    ap.add_argument(
+        "--list",
+        metavar="CI",
+        help="print the ids of a CI job (jlse:chiatta) or of a whole CI (github:)",
+    )
     args = ap.parse_args()
     rows = load_configs()
     if args.summary:
@@ -424,8 +466,13 @@ def main():
     if args.list:
         # A whole CI ends with its colon, so that jlse:a100 is not jlse:a100-extended too.
         whole = args.list.endswith(":")
-        print(*(r["id"] for r in rows if "ci" in r
-                and (r["ci"].startswith(args.list) if whole else r["ci"] == args.list)))
+        print(
+            *(
+                r["id"]
+                for r in rows
+                if "ci" in r and (r["ci"].startswith(args.list) if whole else r["ci"] == args.list)
+            )
+        )
         return 0
     if args.all:
         args.ids = sorted(int(d.split("-")[1]) for d in glob.glob("results/id-*"))

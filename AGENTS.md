@@ -67,6 +67,9 @@ explicitly instead (`static_cast`, `std::to_underlying`).
   entry points need `FMT_HD` (CUDA, HIP).
 - Match the surrounding style: terse comments that explain *why*, and the
   existing naming.
+- Python scripts: `uvx ruff check . && uvx ruff format .` before you
+  commit (settings in `ruff.toml`; CI runs both). `test/check_id.py` and
+  `test/publish_jlse_wiki.py` run under Python 3.6 on the JLSE runners.
 
 ## Two formatting paths
 

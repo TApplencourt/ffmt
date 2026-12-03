@@ -18,13 +18,16 @@ def request(method, path, token, content=None):
     project = urllib.parse.quote(os.environ["CI_PROJECT_ID"], safe="")
     data = None
     if content is not None:
-        data = urllib.parse.urlencode({
-            "title": PAGE_TITLE,
-            "content": content,
-            "format": "markdown",
-        }).encode()
+        data = urllib.parse.urlencode(
+            {
+                "title": PAGE_TITLE,
+                "content": content,
+                "format": "markdown",
+            }
+        ).encode()
     http_request = urllib.request.Request(
-        f"{base}/projects/{project}/wikis{path}", data=data, method=method)
+        f"{base}/projects/{project}/wikis{path}", data=data, method=method
+    )
     http_request.add_header("PRIVATE-TOKEN", token)
     if data is not None:
         http_request.add_header("Content-Type", "application/x-www-form-urlencoded")
@@ -37,7 +40,8 @@ def publish(content):
     token = os.environ.get("FFMT_WIKI_TOKEN")
     if not token:
         raise RuntimeError(
-            "FFMT_WIKI_TOKEN must name a masked project access token with the api scope")
+            "FFMT_WIKI_TOKEN must name a masked project access token with the api scope"
+        )
     slug_path = "/" + urllib.parse.quote(PAGE_SLUG, safe="")
     try:
         request("GET", slug_path, token)

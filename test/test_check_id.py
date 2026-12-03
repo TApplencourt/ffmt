@@ -43,8 +43,11 @@ class CheckIdTest(unittest.TestCase):
         self.write("tests.log", "0 build a\n0 build b\n0 run a\n0 run b\n")
         self.write("a.run.log", tap(3))
         self.write("b.run.log", tap(2))
-        self.write("negative.log", "0 syntax accept_valid\n0 fmt accept_valid\n0 ffmt accept_valid\n"
-                                   "0 syntax reject_x\n1 fmt reject_x\n1 ffmt reject_x\n")
+        self.write(
+            "negative.log",
+            "0 syntax accept_valid\n0 fmt accept_valid\n0 ffmt accept_valid\n"
+            "0 syntax reject_x\n1 fmt reject_x\n1 ffmt reject_x\n",
+        )
         self.write("extra.log", "0 build readme\n0 run readme\n")
 
     def configure(self, **states):
@@ -55,8 +58,13 @@ class CheckIdTest(unittest.TestCase):
         (self.logs / name).write_text(contents)
 
     def check(self, *args):
-        return subprocess.run([sys.executable, "test/check_id.py", "1", *args], cwd=self.root,
-                              capture_output=True, text=True, check=False)
+        return subprocess.run(
+            [sys.executable, "test/check_id.py", "1", *args],
+            cwd=self.root,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
 
     def row(self):
         return json.loads((self.root / "test/configs.json").read_text())[0]
@@ -65,8 +73,21 @@ class CheckIdTest(unittest.TestCase):
         """Makes the root a git repository whose first commit is origin/main,
         commits test/ on top of it, as an accept needs, and returns that commit."""
         git = lambda *args: subprocess.run(
-            ["git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false",
-             *args], cwd=self.root, capture_output=True, text=True, check=True).stdout.strip()
+            [
+                "git",
+                "-c",
+                "user.name=t",
+                "-c",
+                "user.email=t@t",
+                "-c",
+                "commit.gpgsign=false",
+                *args,
+            ],
+            cwd=self.root,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
         if not (self.root / ".git").exists():
             git("init", "-q")
             git("add", "test")
@@ -77,8 +98,13 @@ class CheckIdTest(unittest.TestCase):
         return git("rev-parse", "HEAD")
 
     def main(self):
-        return subprocess.run(["git", "rev-parse", "origin/main"], cwd=self.root,
-                              capture_output=True, text=True, check=True).stdout.strip()
+        return subprocess.run(
+            ["git", "rev-parse", "origin/main"],
+            cwd=self.root,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
 
     def test_all_pass(self):
         result = self.check()
@@ -96,8 +122,9 @@ class CheckIdTest(unittest.TestCase):
         self.assertNotIn("XFAIL", result.stdout)
 
     def test_mixed_state_mismatches_preserve_ids_and_counts(self):
-        self.configure(failed_to_compile=["a:1"], failed_to_run=["b:1"],
-                       compiled_but_not_run=["b:2"])
+        self.configure(
+            failed_to_compile=["a:1"], failed_to_run=["b:1"], compiled_but_not_run=["b:2"]
+        )
         self.write("tests.log", "0 build a\n0 build b\n0 run a\n88 run b\n")
         self.write("b.run.log", tap(2, not_ok=[2]))
         result = self.check()
@@ -105,8 +132,10 @@ class CheckIdTest(unittest.TestCase):
         self.assertIn("a:1: expected failed_to_compile, got passed", result.stdout)
         self.assertIn("b:1: expected failed_to_run, got passed", result.stdout)
         self.assertIn("b:2: expected compiled_but_not_run, got failed_to_run", result.stdout)
-        self.assertIn("matched expected states: 0 failed_to_compile, 0 failed_to_run, "
-                      "0 compiled_but_not_run", result.stdout)
+        self.assertIn(
+            "matched expected states: 0 failed_to_compile, 0 failed_to_run, 0 compiled_but_not_run",
+            result.stdout,
+        )
         self.assertIn("unexpected state differences: 3", result.stdout)
         table = self.check("--table")
         self.assertEqual(table.returncode, 1)
@@ -148,8 +177,10 @@ class CheckIdTest(unittest.TestCase):
         self.configure(failed_to_run=["a:2"], compiled_but_not_run=["a:3"])
         result = self.check()
         self.assertEqual(result.returncode, 0, result.stdout)
-        self.assertIn("matched expected states: 0 failed_to_compile, 1 failed_to_run, "
-                      "1 compiled_but_not_run", result.stdout)
+        self.assertIn(
+            "matched expected states: 0 failed_to_compile, 1 failed_to_run, 1 compiled_but_not_run",
+            result.stdout,
+        )
         self.assertIn("unexpected state differences: 0", result.stdout)
 
     def test_incomplete_artifact_is_not_an_unexpected_pass(self):
@@ -163,18 +194,27 @@ class CheckIdTest(unittest.TestCase):
 
     def test_what_no_state_can_express_always_fails(self):
         for name, contents, message in [
-                ("tests.log", "0 build a\n0 build b\n0 run b\n", "a did not finish"),
-                ("tests.log", "0 build a\n0 build b\n1 run a\n0 run b\n",
-                 "a: exit status 1 after test 3 of 3"),
-                # The device pass ran fewer tests than the plan says.
-                ("a.run.log", tap(3).replace("# start 3\nok 3 - x\n", ""),
-                 "a: exit status 0 after test 2 of 3"),
-                ("a.run.log", "", "a: exit status 0 before its first test"),
-                ("a.run.log", tap(4), "a holds 4 tests, test/tests.json says 3"),
-                ("negative.log", "0 syntax reject_x\n1 fmt reject_x\n0 ffmt reject_x\n",
-                 "negative:reject_x: ffmt accepts what {fmt} rejects"),
-                ("config.txt", "", "no goal"),
-                ("config.txt", config(fmt="bad"), "the reference is {fmt} bad, not the pinned f00"),
+            ("tests.log", "0 build a\n0 build b\n0 run b\n", "a did not finish"),
+            (
+                "tests.log",
+                "0 build a\n0 build b\n1 run a\n0 run b\n",
+                "a: exit status 1 after test 3 of 3",
+            ),
+            # The device pass ran fewer tests than the plan says.
+            (
+                "a.run.log",
+                tap(3).replace("# start 3\nok 3 - x\n", ""),
+                "a: exit status 0 after test 2 of 3",
+            ),
+            ("a.run.log", "", "a: exit status 0 before its first test"),
+            ("a.run.log", tap(4), "a holds 4 tests, test/tests.json says 3"),
+            (
+                "negative.log",
+                "0 syntax reject_x\n1 fmt reject_x\n0 ffmt reject_x\n",
+                "negative:reject_x: ffmt accepts what {fmt} rejects",
+            ),
+            ("config.txt", "", "no goal"),
+            ("config.txt", config(fmt="bad"), "the reference is {fmt} bad, not the pinned f00"),
         ]:
             with self.subTest(message):
                 saved = (self.logs / name).read_text()
@@ -188,12 +228,17 @@ class CheckIdTest(unittest.TestCase):
 
     def test_extra_and_negative_control_have_states(self):
         self.write("extra.log", "0 build readme\n1 run readme\n1 build other\n")
-        self.write("negative.log", "0 syntax accept_valid\n0 fmt accept_valid\n1 ffmt accept_valid\n"
-                                   "0 syntax reject_x\n1 fmt reject_x\n0 ffmt reject_x\n")
+        self.write(
+            "negative.log",
+            "0 syntax accept_valid\n0 fmt accept_valid\n1 ffmt accept_valid\n"
+            "0 syntax reject_x\n1 fmt reject_x\n0 ffmt reject_x\n",
+        )
         result = self.check()
         self.assertIn("extra:readme: expected passed, got failed_to_run", result.stdout)
         self.assertIn("extra:other: expected passed, got failed_to_compile", result.stdout)
-        self.assertIn("negative:accept_valid: expected passed, got failed_to_compile", result.stdout)
+        self.assertIn(
+            "negative:accept_valid: expected passed, got failed_to_compile", result.stdout
+        )
         self.assertNotIn("reject_x", result.stdout)
 
     def test_build_only_run_checks_only_what_it_built(self):
@@ -209,10 +254,18 @@ class CheckIdTest(unittest.TestCase):
         self.write("a.run.log", tap(4, not_ok=[1], stop_in=3))
         result = self.check("--accept-and-update-config")
         self.assertEqual(result.returncode, 0, result.stdout)
-        self.assertEqual(self.row(), {
-            "id": 1, "notes": "synthetic", "previous_main_commit": self.main(), "device": "gpu",
-            "failed_to_compile": ["b:1-2"], "failed_to_run": ["a:1,3"],
-            "compiled_but_not_run": ["a:4"]})
+        self.assertEqual(
+            self.row(),
+            {
+                "id": 1,
+                "notes": "synthetic",
+                "previous_main_commit": self.main(),
+                "device": "gpu",
+                "failed_to_compile": ["b:1-2"],
+                "failed_to_run": ["a:1,3"],
+                "compiled_but_not_run": ["a:4"],
+            },
+        )
         self.assertEqual(json.loads((self.root / "test/tests.json").read_text()), {"a": 4, "b": 2})
         self.assertEqual(self.check().returncode, 0)
 
@@ -220,11 +273,18 @@ class CheckIdTest(unittest.TestCase):
         rows = [{"id": i, "notes": "", "previous_main_commit": "N/A", **EMPTY} for i in (1, 2, 3)]
         (self.root / "test/configs.json").write_text(json.dumps(rows))
         shutil.copytree(self.logs, self.root / "results/id-3")
-        result = subprocess.run([sys.executable, "test/check_id.py", "--all"], cwd=self.root,
-                                capture_output=True, text=True, check=False)
+        result = subprocess.run(
+            [sys.executable, "test/check_id.py", "--all"],
+            cwd=self.root,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
         self.assertEqual(result.returncode, 0, result.stdout)
-        self.assertEqual([line.split()[1] for line in result.stdout.splitlines()
-                          if line.startswith("id ")], ["1", "3"])
+        self.assertEqual(
+            [line.split()[1] for line in result.stdout.splitlines() if line.startswith("id ")],
+            ["1", "3"],
+        )
 
     def test_another_device_is_a_problem(self):
         self.configure(device="gpu")
@@ -233,19 +293,30 @@ class CheckIdTest(unittest.TestCase):
         self.assertIn("ran on gpu, expected another gpu", self.check().stdout)
 
     def test_list_prints_the_ids_of_a_ci_job(self):
-        rows = [{"id": i, "notes": "", "previous_main_commit": "N/A", **EMPTY, **extra} for i, extra in
-                enumerate([{"ci": "jlse:a100"}, {"ci": "jlse:a100-extended"}, {"ci": "github:x"}, {}])]
+        rows = [
+            {"id": i, "notes": "", "previous_main_commit": "N/A", **EMPTY, **extra}
+            for i, extra in enumerate(
+                [{"ci": "jlse:a100"}, {"ci": "jlse:a100-extended"}, {"ci": "github:x"}, {}]
+            )
+        ]
         (self.root / "test/configs.json").write_text(json.dumps(rows))
         run = lambda where: subprocess.run(
-            [sys.executable, "test/check_id.py", "--list", where], cwd=self.root,
-            capture_output=True, text=True, check=True).stdout.split()
+            [sys.executable, "test/check_id.py", "--list", where],
+            cwd=self.root,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.split()
         self.assertEqual(run("jlse:a100"), ["0"])
         self.assertEqual(run("jlse:"), ["0", "1"])
         self.assertEqual(run("github:"), ["2"])
 
     def test_table_shows_every_id_checked_or_not(self):
         self.configure()
-        rows = [{"id": i, "notes": f"config {i}", "previous_main_commit": "N/A", **EMPTY} for i in (1, 2)]
+        rows = [
+            {"id": i, "notes": f"config {i}", "previous_main_commit": "N/A", **EMPTY}
+            for i in (1, 2)
+        ]
         (self.root / "test/configs.json").write_text(json.dumps(rows))
         self.assertEqual(self.check().returncode, 0)
         result = self.check("--table")
@@ -286,14 +357,16 @@ class CheckIdTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout)
         # An older commit with another test file, committed or not.
         (self.root / "test/check_id.py").write_text(
-            (self.root / "test/check_id.py").read_text() + "\n")
+            (self.root / "test/check_id.py").read_text() + "\n"
+        )
         self.assertIn("this checkout differs from it", accept().stdout)
         self.commit()
         self.assertIn("this checkout differs from it", accept().stdout)
         # A clone without origin/main.
         self.write("config.txt", config(commit=self.commit()))
-        subprocess.run(["git", "update-ref", "-d", "refs/remotes/origin/main"], cwd=self.root,
-                       check=True)
+        subprocess.run(
+            ["git", "update-ref", "-d", "refs/remotes/origin/main"], cwd=self.root, check=True
+        )
         self.assertIn("origin/main shares no commit", accept().stdout)
 
 

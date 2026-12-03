@@ -1,0 +1,7 @@
+target-version = "py312"
+line-length = 100
+
+# The JLSE runners run these two under their python3, Python 3.6.
+[per-file-target-version]
+"test/check_id.py" = "py37"
+"test/publish_jlse_wiki.py" = "py37"

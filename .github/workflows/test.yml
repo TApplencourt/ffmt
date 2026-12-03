@@ -180,6 +180,15 @@ jobs:
       - uses: actions/checkout@v6
       - run: python3 -m unittest discover -s test -p 'test_*.py' -v
 
+  ruff:
+    # ruff.toml: the settings; ruff is pinned, as its default rules change.
+    name: ruff check and format
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - run: pipx run ruff==0.17.6 check .
+      - run: pipx run ruff==0.17.6 format --check --diff .
+
   coverage:
     # Region coverage of base.hpp, as the union over the coverage ids' binaries
     # (34 specifiers path, 35 buffer path; every test binary),

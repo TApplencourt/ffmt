@@ -171,9 +171,7 @@ class Parsers(unittest.TestCase):
 }
 """
         k = resource_usage.parse_ptxas(log, ptx)["__omp_offloading_1_2_main_l8"]
-        self.assertEqual(
-            (k["regs"], k["private"], k["spill"]), (None, 48 + 88 + 104, 44 + 24)
-        )
+        self.assertEqual((k["regs"], k["private"], k["spill"]), (None, 48 + 88 + 104, 44 + 24))
         # Without the PTX: the kernel and its region only, as before.
         k = resource_usage.parse_ptxas(log)["__omp_offloading_1_2_main_l8"]
         self.assertEqual((k["private"], k["spill"]), (48 + 88, 44))
@@ -219,33 +217,21 @@ class Summary(unittest.TestCase):
 
     def test_openmp_kernels_match_across_checkouts(self):
         here = resource_usage.summary(
-            {
-                "__omp_offloading_28_7a3d403e_main_l55": {
-                    m: 1 for m in resource_usage.METRICS
-                }
-            }
+            {"__omp_offloading_28_7a3d403e_main_l55": {m: 1 for m in resource_usage.METRICS}}
         )
         there = resource_usage.summary(
-            {
-                "__omp_offloading_28_1f00ba11_main_l55": {
-                    m: 1 for m in resource_usage.METRICS
-                }
-            }
+            {"__omp_offloading_28_1f00ba11_main_l55": {m: 1 for m in resource_usage.METRICS}}
         )
         self.assertEqual(here, there)
 
     def test_short_names(self):
-        self.assertEqual(
-            resource_usage.short("__omp_offloading_28_7a3d403e_main_l55"), "line 55"
-        )
+        self.assertEqual(resource_usage.short("__omp_offloading_28_7a3d403e_main_l55"), "line 55")
         self.assertEqual(
             resource_usage.short("_Z16_ffmt_run_kernelIZZ4mainENKUlvE0_clEvEUlvE_EvT_"),
             "lambda #1",
         )
         self.assertEqual(
-            resource_usage.short(
-                "_Z16_ffmt_run_kernelIZZ4mainENKUlvE0_clEvEUlvE29_EvT_"
-            ),
+            resource_usage.short("_Z16_ffmt_run_kernelIZZ4mainENKUlvE0_clEvEUlvE29_EvT_"),
             "lambda #31",
         )
         self.assertEqual(
@@ -286,9 +272,7 @@ class IGC(unittest.TestCase):
                 "//.kernel kA\n//.thread_config numGRF=128\n"
                 "(W) mov (1|M0) r4.0<1>:d r0.0<0;1,0>:d\nadd (32|M0) r12.0<1>:d r4.0<1;1,0>:d r127.3<0;1,0>:d\n"
             )
-            self.assertEqual(
-                resource_usage.igc_registers(str(Path(d) / "OCL_asmab")), {"kA": 4}
-            )
+            self.assertEqual(resource_usage.igc_registers(str(Path(d) / "OCL_asmab")), {"kA": 4})
 
 
 class Measure(unittest.TestCase):
@@ -307,13 +291,9 @@ class Measure(unittest.TestCase):
             return json.loads(out.read_text())
 
     def test_reads_the_build_logs(self):
-        run = self.run_measure(
-            "0 build floats\n1 build fill\n", {"floats": PTXAS, "fill": "error"}
-        )
+        run = self.run_measure("0 build floats\n1 build fill\n", {"floats": PTXAS, "fill": "error"})
         self.assertEqual(run["backend"], "nvidia")
-        self.assertEqual(
-            run["files"]["floats"]["regs"], {"min": 31, "avg": 31.0, "max": 31}
-        )
+        self.assertEqual(run["files"]["floats"]["regs"], {"min": 31, "avg": 31.0, "max": 31})
         self.assertIsNone(run["files"]["fill"])
         self.assertNotIn("missing", run)
 
@@ -321,9 +301,7 @@ class Measure(unittest.TestCase):
         self.assertIn("did not run", self.run_measure(None, {})["missing"])
 
     def test_a_build_without_the_flags(self):
-        run = self.run_measure(
-            "0 build floats\n", {"floats": "no compiler report here"}
-        )
+        run = self.run_measure("0 build floats\n", {"floats": "no compiler report here"})
         self.assertIn("FFMT_TEST_FLAGS", run["missing"])
 
     def test_igc_dump_directories_are_per_test_file(self):
@@ -331,9 +309,7 @@ class Measure(unittest.TestCase):
             mock.patch.object(resource_usage, "igc_dumps", return_value={}) as dumps,
             mock.patch.object(resource_usage, "file_kernels", return_value=({}, None)),
         ):
-            self.run_measure(
-                "0 build floats\n0 build fill\n", {"floats": "", "fill": ""}
-            )
+            self.run_measure("0 build floats\n0 build fill\n", {"floats": "", "fill": ""})
         self.assertEqual(
             [Path(call.args[0]).parts[-2:] for call in dumps.call_args_list],
             [("igc", "floats"), ("igc", "fill")],
@@ -443,9 +419,7 @@ class Compare(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("id 36 floats, k0: regs 31 → 35", out)
         self.assertIn("**31 / 35.5 / 40 → 35 / 37.5 / 40**", out)
-        self.assertIn(
-            "| 36 (nvidia) | 2 | 35.5 → 37.5 (+6%) | 792 | 0 | 0 | **1** |", out
-        )
+        self.assertIn("| 36 (nvidia) | 2 | 35.5 → 37.5 (+6%) | 792 | 0 | 0 | **1** |", out)
 
     def test_one_test_up_another_down_still_fails(self):
         base = {"floats": file_of((31, 0, 0, 0), (40, 0, 0, 0))}
@@ -500,9 +474,7 @@ class Compare(unittest.TestCase):
         self.assertIn("| 0 → 512 (new) |", out)
 
     def test_a_file_that_stops_building_fails(self):
-        code, out = self.run_compare(
-            {"floats": file_of((31, 792, 0, 0))}, {"floats": None}
-        )
+        code, out = self.run_compare({"floats": file_of((31, 792, 0, 0))}, {"floats": None})
         self.assertEqual(code, 1)
         self.assertIn("floats: no longer builds", out)
 
