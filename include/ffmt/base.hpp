@@ -1116,7 +1116,7 @@ consteval bool spec_compatible_with_arg(const format_spec &spec) {
     using F = decltype(formatter<U>::format(std::declval<U>()));
     format_spec from = spec;
     if (from.prec_arg >= 0) from.precision = 0; // the outer argument's, known at run time
-    [&]<typename... Vs, fixed_string... Fmts>(std::tuple<Vs...> *, layouts<Fmts...>) {
+    [&]<typename... Vs, fixed_string... Fmts>(std::tuple<Vs...> *, layouts<Fmts...>) consteval {
       (validate_format<Vs...>(Fmts.data, static_cast<int>(flen(Fmts)), from), ...);
     }(static_cast<decltype(F::values) *>(nullptr), typename F::layout_list{});
     return true;
