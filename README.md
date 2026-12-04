@@ -349,7 +349,8 @@ python3 test/check_id.py --summary   # which ids share which failures
 Every id builds every test file, each as its own binary. A test is
 `<file>:<number>` (`floats:104` is the 104th `RUN` of
 `test/test_floats.cpp`), and `test/configs.json` lists, per id, every test
-that is not expected to pass:
+that is not expected to pass, one item per file with its tests as ranges
+(`floats:1-3,7`):
 
 - `failed_to_compile`: its file does not build;
 - `failed_to_run`: it prints something else than its reference, or crashes;
