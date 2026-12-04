@@ -44,8 +44,23 @@ workflow:
   stage: test
   # GitLab time includes Cobalt waits on single-node queues.
   timeout: 24h
+  # The build tree and the GPU runtimes' kernel caches go to a per-job
+  # directory on /vast, removed after the job: the runner user's $HOME has
+  # a small quota. results/ stays in the checkout for the artifact.
+  variables:
+    FFMT_CI_WORK: /vast/projects/intel_anl_shared/ffmt-ci/jobs/$CI_JOB_ID
+    ACPP_APPDB_DIR: $FFMT_CI_WORK/cache/acpp
+    CHIP_MODULE_CACHE_DIR: $FFMT_CI_WORK/cache/chipStar
+    NEO_CACHE_DIR: $FFMT_CI_WORK/cache/neo
+    AMD_COMGR_CACHE_DIR: $FFMT_CI_WORK/cache/comgr
+    CUDA_CACHE_PATH: $FFMT_CI_WORK/cache/nv
+  before_script:
+    - mkdir -p "$FFMT_CI_WORK/build" "$FFMT_CI_WORK/cache"
+    - rm -rf build && ln -s "$FFMT_CI_WORK/build" build
   script:
     - test/run_ids.sh $($PYTHON test/check_id.py --list "jlse:$CI_JOB_NAME")
+  after_script:
+    - rm -rf "$FFMT_CI_WORK"
   artifacts:
     when: always          # a failed run still leaves usable logs
     expire_in: 1 month
