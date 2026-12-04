@@ -40,8 +40,6 @@ workflow:
   stage: test
   # GitLab time includes Cobalt waits on single-node queues.
   timeout: 24h
-  variables:
-    FFMT_RUNTIME_ROOT: /vast/projects/intel_anl_shared/ffmt-ci/releases/20261110-r1
   script:
     - test/run_ids.sh $(${PYTHON:-python3} test/check_id.py --list "jlse:$CI_JOB_NAME")
   artifacts:
