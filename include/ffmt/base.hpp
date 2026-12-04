@@ -2379,6 +2379,9 @@ FMT_HD inline void flush_buf(fmt_buf &out, bool escape_pct = true) {
 template <bool Newline, bool Specs, sycl_formattable... Args>
 FFMT_PRINT_RT_NOINLINE FMT_HD inline void print_rt(const print_string<std::type_identity_t<Args>...> &ps, Args... args) {
   fmt_buf out;
+  // GPU register pressure: a print with specs passes its arguments by
+  // reference (Args&...). By value, id 36 grew from 39 to 46 registers in
+  // most kernels and id 38 spilled more (#123). Measure before changing.
   if constexpr (Specs) format_rt<true, Args &...>(out, ps.str, ps.len, args...);
   else format_rt<false>(out, ps.str, ps.len, args...);
   // Not push(): a truncated line must still end in '\n', or the next print
