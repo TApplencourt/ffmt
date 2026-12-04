@@ -174,6 +174,7 @@
 #endif
 
 #include <array>
+#include <complex>
 #include <concepts>
 #include <cstddef>
 #include <cstdint>
@@ -748,9 +749,18 @@ consteval size_t walk_literal(char *out, size_t pos = 0) {
   return pos;
 }
 
+// std::complex the buffer path prints itself, as {fmt}'s <fmt/std.h>. The
+// specifiers path prints it through a formatter (end of this header).
+template <typename T> inline constexpr bool is_complex = false;
+#if FFMT_BUFFER_PATH
+template <typename T>
+  requires std::same_as<T, float> || std::same_as<T, double>
+inline constexpr bool is_complex<std::complex<T>> = true;
+#endif
+
 // Types ffmt prints itself (bool and char are integral).
 template <typename T>
-concept sycl_printable = std::is_arithmetic_v<T> || std::is_pointer_v<T>;
+concept sycl_printable = std::is_arithmetic_v<T> || std::is_pointer_v<T> || is_complex<T>;
 
 // const char*, char*, ... (printed as a string, unless {:p}).
 template <typename T>
@@ -1074,6 +1084,7 @@ constexpr bool one_of(char c, const char *set) {
 template <typename T>
 consteval bool spec_compatible_with_arg(const format_spec &spec) {
   using U = std::decay_t<T>;
+  if constexpr (is_complex<U>) return spec_compatible_with_arg<typename U::value_type>(spec);
   constexpr bool is_char = std::same_as<U, char>;
   char t = spec.type;
   bool numeric = std::is_arithmetic_v<U> && !(is_char && (t == '\0' || t == 'c'));
@@ -2130,6 +2141,30 @@ template <typename T> FMT_HD inline void write_float_default(fmt_buf &out, T arg
   }
 }
 
+// std::complex as {fmt}'s <fmt/std.h>: "(1+2.2i)", "2.2i" when the real part
+// is +0 or -0, " i" after an infinite or NaN imaginary part. Tested on the
+// bits of the whole value: with -ffast-math, == 0 and isfinite, even on the
+// bits of c.imag(), may fold (#33). part(out, v, after_plus) writes a part;
+// after_plus: the '+' before a non-negative imaginary part is written.
+template <typename T, typename Part>
+FMT_HD inline void write_complex(fmt_buf &out, std::complex<T> c, Part part) {
+  using bits_t = std::conditional_t<sizeof(T) == 4, uint32_t, uint64_t>;
+  constexpr bits_t sign_bit = bits_t(1) << (sizeof(T) * 8 - 1);
+  constexpr bits_t exp_mask = dragonbox::exponent_mask<T>();
+  auto b = __builtin_bit_cast(std::array<bits_t, 2>, c);
+  bool has_real = (b[0] & ~sign_bit) != 0;
+  if (has_real) {
+    out.push('(');
+    part(out, __builtin_bit_cast(T, b[0]), false);
+  }
+  bool plus = has_real && !(b[1] & sign_bit);
+  if (plus) out.push('+');
+  part(out, __builtin_bit_cast(T, b[1]), plus);
+  if ((b[1] & exp_mask) == exp_mask) out.push(' ');
+  out.push('i');
+  if (has_real) out.push(')');
+}
+
 // Specs: the print also has spec'd args, whose floats share write_float_rt.
 template <bool Specs, typename T> FMT_HD inline void write_arg_default(fmt_buf &out, T arg) {
   using U = std::decay_t<T>;
@@ -2144,6 +2179,8 @@ template <bool Specs, typename T> FMT_HD inline void write_arg_default(fmt_buf &
     else write_float_default(out, arg);
   } else if constexpr (c_string<U>) {
     out.push_str(arg ? arg : "(null)"); // as fmt::printf; fmt::format throws (README)
+  } else if constexpr (is_complex<U>) {
+    write_complex(out, arg, [](fmt_buf &o, auto v, bool) { write_arg_default<Specs>(o, v); });
   } else {
     out.push_str("0x");
     write_uint_direct<16>(out, reinterpret_cast<std::uintptr_t>(arg));
@@ -2197,6 +2234,24 @@ FMT_HD inline void write_arg_rt(fmt_buf &out, T arg, const format_spec &spec, co
                  spec.fill, spec.align_or('>'), dyn_w);
   } else if constexpr (std::floating_point<U>) {
     write_float_rt(out, arg, spec, effective_type<U>(spec.type), dyn_w, dyn_p);
+  } else if constexpr (is_complex<U>) {
+    // As {fmt}: the spec but its layout applies to each part, the imaginary
+    // one with '+' (instead of its sign); the layout pads the whole value,
+    // as a string.
+    format_spec part_spec = spec;
+    part_spec.fill = fill_char{};
+    part_spec.align = 0;
+    part_spec.zero_pad = false;
+    int content_start = out.len;
+    write_complex(out, arg, [&](fmt_buf &o, auto v, bool after_plus) {
+      format_spec s = part_spec;
+      if (after_plus) s.sign = '\0';
+      write_float_rt(o, v, s, effective_type<decltype(v)>(s.type), 0, dyn_p);
+    });
+    fill_char fill = spec.fill;
+    char align = spec.align_or('<');
+    if (spec.zero_pad && !spec.align) { fill.data[0] = '0'; align = '>'; }
+    pad_in_place(out, content_start, '\0', nullptr, 0, 0, fill, align, dyn_w);
   } else if constexpr (std::integral<U>) {
     char etype = effective_type<U>(spec.type);
     if (etype == 'c') {
@@ -2629,6 +2684,21 @@ struct formatter<::sycl::nd_item<N>> {
 } // namespace ffmt
 
 #endif // FFMT_ACPP || FFMT_DPCPP
+
+#if !FFMT_BUFFER_PATH
+namespace ffmt {
+// std::complex on the specifiers path: plain "{}" only, one layout with %g,
+// not {fmt}'s value-dependent layout and shortest digits (README, Backend
+// differences). The buffer path prints it itself (write_complex).
+template <typename T>
+  requires std::same_as<T, float> || std::same_as<T, double>
+struct formatter<std::complex<T>> {
+  static constexpr auto format(std::complex<T> c) {
+    return formatted<"({:g}{:+g}i)", T, T>{{c.real(), c.imag()}};
+  }
+};
+} // namespace ffmt
+#endif
 
 // Convenience macro — nicer syntax without explicit template angle brackets
 #if FFMT_BUFFER_PATH

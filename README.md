@@ -155,10 +155,11 @@ work on both. Arguments can be primitives or any type with a
 
 `FFMT_PRINT` / `FFMT_PRINTLN` accept any type for which a
 `ffmt::formatter<T>` specialization is in scope. The library
-ships built-in formatters for the following SYCL types:
+ships built-in formatters for `std::complex` and the following SYCL types:
 
 | Type | Output |
 |------|--------|
+| `std::complex<T>` (`float`, `double`) | `(1+2.2i)`, as {fmt}'s `<fmt/std.h>` (see [Backend differences](#backend-differences)) |
 | `sycl::range<N>` (N=1,2,3) | `4`, `4x8`, `4x8x16` |
 | `sycl::id<N>` (N=1,2,3) | `(0)`, `(0, 1)`, `(0, 1, 2)` |
 | `sycl::item<N>` (N=1,2,3) | `item(global=(0, 1), range=2x3)` |
@@ -248,6 +249,12 @@ Features only available on the buffer path:
   unsigned values use an explicit `0x`/`0X` prefix so zero matches {fmt}'s
   `0x0`/`0X0` rather than printf's unprefixed `%#x` output.
 - Dynamic width/precision (`{:{}}`, `{:.{}}`)
+- {fmt}'s `std::complex` output, specs included (`{:.2f}`, `{:>20}`). The
+  specifiers path takes plain `{}` only and prints one layout,
+  `({:g}{:+g}i)`: `(0+2.2i)` where {fmt} prints `2.2i`, `(1+nani)` where
+  it prints `(1+nan i)`, 6 significant digits where it prints the shortest.
+  Shortest digits there would take 39 `printf` formats per part, 39⁴ for two
+  complex values in one print.
 - Unicode-aware string width: the buffer path counts width and string
   precision in display columns like {fmt} (1 per code point, 2 for East
   Asian wide and emoji), so `{:^10}` with `"静夜思"` adds 4 fill. printf's
