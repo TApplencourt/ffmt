@@ -1,11 +1,18 @@
-# Setup for id 35: host clang++ 18 (ubuntu-24.04), buffer path, coverage instrumentation, -O2, no fast-math.
+# Setup for id 35: host clang++ 23 (ubuntu-26.04), buffer path, coverage instrumentation, -O2, no fast-math.
 # Sourced by test/run_id.sh; must export CXX and FFMT_FLAGS.
 
 # For the coverage gate: .github/scripts/coverage_union.py runs the
 # binaries of both coverage ids and takes the union of their regions.
-# ubuntu-24.04's default clang (18), as on the GitHub runners; another
+# clang 23 from apt.llvm.org, installed if missing (libclang-rt: the
+# sanitizer and profile runtimes; llvm: llvm-cov and llvm-profdata); another
 # clang version is another id.
-export CXX=clang++-18
+if ! command -v clang++-23 >/dev/null 2>&1; then
+  wget -q https://apt.llvm.org/llvm.sh
+  sudo bash llvm.sh 23
+  rm -f llvm.sh
+  sudo apt-get install -y libclang-rt-23-dev llvm-23
+fi
+export CXX=clang++-23
 export FFMT_FLAGS="-std=c++20 -Wall -Werror -O2 -fno-fast-math -DFFMT_BUFFER_PATH=1 -fprofile-instr-generate -fcoverage-mapping"
 # A host example the buffer path can print (the specifiers path rejects its
 # specs): built and run by the test goal, but not a test (Makefile.id).

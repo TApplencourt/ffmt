@@ -1,6 +1,9 @@
-# Setup for id 63: GH200 native g++ 14.3.0 (aarch64), buffer path, -O2, no fast-math.
+# Setup for id 63: GH200 native g++ 16.2.0 (aarch64), buffer path, -O2, no fast-math.
 # Sourced by test/run_id.sh; must export CXX and FFMT_FLAGS.
 
-export CXX=/usr/bin/g++-14
+gcc_prefix=${FFMT_RUNTIME_ROOT:?FFMT_RUNTIME_ROOT must be set}/software/aarch64/install/gcc-16.2.0
+export LD_LIBRARY_PATH=$gcc_prefix/lib64:${LD_LIBRARY_PATH:-}
+export CXX=$gcc_prefix/bin/g++
+unset gcc_prefix
 export FFMT_FLAGS="-std=c++20 -Wall -Werror -O2 -fno-fast-math -DFFMT_BUFFER_PATH=1"
 export FFMT_EXTRA_FILES="examples/ccpreference_print.cpp"

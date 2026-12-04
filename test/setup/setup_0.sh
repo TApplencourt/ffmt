@@ -1,7 +1,10 @@
-# Setup for id 0: host g++ 13 (ubuntu-24.04), specifiers path, -O2, no fast-math.
+# Setup for id 0: host g++ 16 (ubuntu-26.04), specifiers path, -O2, no fast-math.
 # Sourced by test/run_id.sh; must export CXX and FFMT_FLAGS.
 
-# ubuntu-24.04's GCC 13 (13.3.0), as on the GitHub runners; another GCC
+# ubuntu-26.04's GCC 16 (apt g++-16), installed if missing; another GCC
 # version is another id.
-export CXX=g++-13
+if ! command -v g++-16 >/dev/null 2>&1; then
+  sudo apt-get update && sudo apt-get install -y g++-16
+fi
+export CXX=g++-16
 export FFMT_FLAGS="-std=c++20 -Wall -Werror -O2 -fno-fast-math -DFFMT_BUFFER_PATH=0"

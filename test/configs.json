@@ -1,8 +1,8 @@
 [
   {
     "id": 0,
-    "notes": "host g++ 13 (ubuntu-24.04), specifiers path, -O2, no fast-math",
-    "ci": "github:ubuntu-24.04",
+    "notes": "host g++ 16 (ubuntu-26.04), specifiers path, -O2, no fast-math",
+    "ci": "github:ubuntu-26.04",
     "previous_main_commit": "4f07ddd7acad97714c904332cf1150cca945cde0",
     "device": "host",
     "failed_to_compile": [
@@ -30,8 +30,8 @@
   },
   {
     "id": 1,
-    "notes": "host g++ 13 (ubuntu-24.04), buffer path, -O2, no fast-math",
-    "ci": "github:ubuntu-24.04",
+    "notes": "host g++ 16 (ubuntu-26.04), buffer path, -O2, no fast-math",
+    "ci": "github:ubuntu-26.04",
     "previous_main_commit": "ee120020db0b92fb9af7385d3471a98624d09b9a",
     "device": "host",
     "failed_to_compile": [
@@ -272,8 +272,8 @@
   },
   {
     "id": 12,
-    "notes": "host g++ 13 (ubuntu-24.04), specifiers path, -O2, fast-math",
-    "ci": "github:ubuntu-24.04",
+    "notes": "host g++ 16 (ubuntu-26.04), specifiers path, -O2, fast-math",
+    "ci": "github:ubuntu-26.04",
     "previous_main_commit": "4f07ddd7acad97714c904332cf1150cca945cde0",
     "device": "host",
     "failed_to_compile": [
@@ -301,8 +301,8 @@
   },
   {
     "id": 13,
-    "notes": "host g++ 13 (ubuntu-24.04), buffer path, -O2, fast-math",
-    "ci": "github:ubuntu-24.04",
+    "notes": "host g++ 16 (ubuntu-26.04), buffer path, -O2, fast-math",
+    "ci": "github:ubuntu-26.04",
     "previous_main_commit": "5d785a42682dbd3396b07c717e748d3a2d291bcc",
     "device": "host",
     "failed_to_compile": [
@@ -543,8 +543,8 @@
   },
   {
     "id": 24,
-    "notes": "host g++ 13 (ubuntu-24.04), specifiers path, ASan+UBSan, -O0, no fast-math",
-    "ci": "github:ubuntu-24.04",
+    "notes": "host g++ 16 (ubuntu-26.04), specifiers path, ASan+UBSan, -O0, no fast-math",
+    "ci": "github:ubuntu-26.04",
     "previous_main_commit": "4f07ddd7acad97714c904332cf1150cca945cde0",
     "device": "host",
     "failed_to_compile": [
@@ -572,8 +572,8 @@
   },
   {
     "id": 25,
-    "notes": "host g++ 13 (ubuntu-24.04), buffer path, ASan+UBSan, -O0, no fast-math",
-    "ci": "github:ubuntu-24.04",
+    "notes": "host g++ 16 (ubuntu-26.04), buffer path, ASan+UBSan, -O0, no fast-math",
+    "ci": "github:ubuntu-26.04",
     "previous_main_commit": "ee120020db0b92fb9af7385d3471a98624d09b9a",
     "device": "host",
     "failed_to_compile": [
@@ -586,8 +586,8 @@
   },
   {
     "id": 26,
-    "notes": "host g++ 13 (ubuntu-24.04), specifiers path, ASan+UBSan, -O2, no fast-math",
-    "ci": "github:ubuntu-24.04",
+    "notes": "host g++ 16 (ubuntu-26.04), specifiers path, ASan+UBSan, -O2, no fast-math",
+    "ci": "github:ubuntu-26.04",
     "previous_main_commit": "4f07ddd7acad97714c904332cf1150cca945cde0",
     "device": "host",
     "failed_to_compile": [
@@ -615,8 +615,8 @@
   },
   {
     "id": 27,
-    "notes": "host g++ 13 (ubuntu-24.04), buffer path, ASan+UBSan, -O2, no fast-math",
-    "ci": "github:ubuntu-24.04",
+    "notes": "host g++ 16 (ubuntu-26.04), buffer path, ASan+UBSan, -O2, no fast-math",
+    "ci": "github:ubuntu-26.04",
     "previous_main_commit": "ee120020db0b92fb9af7385d3471a98624d09b9a",
     "device": "host",
     "failed_to_compile": [
@@ -629,8 +629,8 @@
   },
   {
     "id": 28,
-    "notes": "host clang++ 18 (ubuntu-24.04), specifiers path, ASan+UBSan, -O0, no fast-math",
-    "ci": "github:ubuntu-24.04",
+    "notes": "host clang++ 23 (ubuntu-26.04), specifiers path, ASan+UBSan, -O0, no fast-math",
+    "ci": "github:ubuntu-26.04",
     "previous_main_commit": "4f07ddd7acad97714c904332cf1150cca945cde0",
     "device": "host",
     "failed_to_compile": [
@@ -658,8 +658,8 @@
   },
   {
     "id": 29,
-    "notes": "host clang++ 18 (ubuntu-24.04), buffer path, ASan+UBSan, -O0, no fast-math",
-    "ci": "github:ubuntu-24.04",
+    "notes": "host clang++ 23 (ubuntu-26.04), buffer path, ASan+UBSan, -O0, no fast-math",
+    "ci": "github:ubuntu-26.04",
     "previous_main_commit": "ee120020db0b92fb9af7385d3471a98624d09b9a",
     "device": "host",
     "failed_to_compile": [
@@ -672,8 +672,8 @@
   },
   {
     "id": 30,
-    "notes": "host clang++ 18 (ubuntu-24.04), specifiers path, ASan+UBSan, -O2, no fast-math",
-    "ci": "github:ubuntu-24.04",
+    "notes": "host clang++ 23 (ubuntu-26.04), specifiers path, ASan+UBSan, -O2, no fast-math",
+    "ci": "github:ubuntu-26.04",
     "previous_main_commit": "4f07ddd7acad97714c904332cf1150cca945cde0",
     "device": "host",
     "failed_to_compile": [
@@ -701,8 +701,8 @@
   },
   {
     "id": 31,
-    "notes": "host clang++ 18 (ubuntu-24.04), buffer path, ASan+UBSan, -O2, no fast-math",
-    "ci": "github:ubuntu-24.04",
+    "notes": "host clang++ 23 (ubuntu-26.04), buffer path, ASan+UBSan, -O2, no fast-math",
+    "ci": "github:ubuntu-26.04",
     "previous_main_commit": "ee120020db0b92fb9af7385d3471a98624d09b9a",
     "device": "host",
     "failed_to_compile": [
@@ -760,7 +760,7 @@
   },
   {
     "id": 34,
-    "notes": "host clang++ 18 (ubuntu-24.04), specifiers path, coverage instrumentation, -O2, no fast-math",
+    "notes": "host clang++ 23 (ubuntu-26.04), specifiers path, coverage instrumentation, -O2, no fast-math",
     "previous_main_commit": "e4be59c18a34f56b8f92645171f4f4f6fa4a67be",
     "device": "host",
     "failed_to_compile": [
@@ -791,7 +791,7 @@
   },
   {
     "id": 35,
-    "notes": "host clang++ 18 (ubuntu-24.04), buffer path, coverage instrumentation, -O2, no fast-math",
+    "notes": "host clang++ 23 (ubuntu-26.04), buffer path, coverage instrumentation, -O2, no fast-math",
     "previous_main_commit": "N/A",
     "failed_to_compile": [
       "sycl_types:1-8",
@@ -961,8 +961,8 @@
   },
   {
     "id": 43,
-    "notes": "host g++ 13 (ubuntu-24.04), buffer path, C++23, -O2, no fast-math",
-    "ci": "github:ubuntu-24.04",
+    "notes": "host g++ 16 (ubuntu-26.04), buffer path, C++23, -O2, no fast-math",
+    "ci": "github:ubuntu-26.04",
     "previous_main_commit": "ee120020db0b92fb9af7385d3471a98624d09b9a",
     "device": "host",
     "failed_to_compile": [
@@ -1108,7 +1108,7 @@
   },
   {
     "id": 50,
-    "notes": "nvcc CUDA on H100 (sm_90), cuda 12.9.1, -O0, no fast-math",
+    "notes": "nvcc CUDA on H100 (sm_90), cuda 13.3.1 + g++ 14.1.0, -O0, no fast-math",
     "ci": "jlse:h100-extended",
     "previous_main_commit": "8ccf7dc88dd3c5fba5f50cb27c211411fb4d7766",
     "device": "NVIDIA H100 80GB HBM3",
@@ -1122,7 +1122,7 @@
   },
   {
     "id": 51,
-    "notes": "nvcc CUDA on H100 (sm_90), cuda 12.9.1, -O2, no fast-math",
+    "notes": "nvcc CUDA on H100 (sm_90), cuda 13.3.1 + g++ 14.1.0, -O2, no fast-math",
     "ci": "jlse:h100-extended",
     "previous_main_commit": "8ccf7dc88dd3c5fba5f50cb27c211411fb4d7766",
     "device": "NVIDIA H100 80GB HBM3",
@@ -1136,7 +1136,7 @@
   },
   {
     "id": 52,
-    "notes": "nvcc CUDA on GH200 (sm_90), cuda 12.9.1 + g++ 14.3.0, -O0, no fast-math",
+    "notes": "nvcc CUDA on GH200 (sm_90), cuda 13.3.1 + g++ 14.3.0, -O0, no fast-math",
     "ci": "jlse:gh200-extended",
     "previous_main_commit": "3f5ed33c19da956c6e5605887806c0ccd638c2ab",
     "device": "NVIDIA GH200 480GB",
@@ -1150,7 +1150,7 @@
   },
   {
     "id": 53,
-    "notes": "nvcc CUDA on GH200 (sm_90), cuda 12.9.1 + g++ 14.3.0, -O2, no fast-math",
+    "notes": "nvcc CUDA on GH200 (sm_90), cuda 13.3.1 + g++ 14.3.0, -O2, no fast-math",
     "ci": "jlse:gh200-extended",
     "previous_main_commit": "3f5ed33c19da956c6e5605887806c0ccd638c2ab",
     "device": "NVIDIA GH200 480GB",
@@ -1248,7 +1248,7 @@
   },
   {
     "id": 60,
-    "notes": "Rome g++ 13.3.0, specifiers path, -O2, no fast-math",
+    "notes": "Rome g++ 16.2.0, specifiers path, -O2, no fast-math",
     "ci": "jlse:rome-extended",
     "previous_main_commit": "3f5ed33c19da956c6e5605887806c0ccd638c2ab",
     "device": "host",
@@ -1277,7 +1277,7 @@
   },
   {
     "id": 61,
-    "notes": "Rome g++ 13.3.0, buffer path, -O2, no fast-math",
+    "notes": "Rome g++ 16.2.0, buffer path, -O2, no fast-math",
     "ci": "jlse:rome-extended",
     "previous_main_commit": "3f5ed33c19da956c6e5605887806c0ccd638c2ab",
     "device": "host",
@@ -1291,7 +1291,7 @@
   },
   {
     "id": 62,
-    "notes": "GH200 native g++ 14.3.0 (aarch64), specifiers path, -O2, no fast-math",
+    "notes": "GH200 native g++ 16.2.0 (aarch64), specifiers path, -O2, no fast-math",
     "ci": "jlse:gh200-extended",
     "previous_main_commit": "3f5ed33c19da956c6e5605887806c0ccd638c2ab",
     "device": "host",
@@ -1320,7 +1320,7 @@
   },
   {
     "id": 63,
-    "notes": "GH200 native g++ 14.3.0 (aarch64), buffer path, -O2, no fast-math",
+    "notes": "GH200 native g++ 16.2.0 (aarch64), buffer path, -O2, no fast-math",
     "ci": "jlse:gh200-extended",
     "previous_main_commit": "3f5ed33c19da956c6e5605887806c0ccd638c2ab",
     "device": "host",
@@ -1404,7 +1404,7 @@
   },
   {
     "id": 66,
-    "notes": "Rome g++ 13.3.0, specifiers path, -O0, no fast-math",
+    "notes": "Rome g++ 16.2.0, specifiers path, -O0, no fast-math",
     "ci": "jlse:rome-extended",
     "previous_main_commit": "3f5ed33c19da956c6e5605887806c0ccd638c2ab",
     "device": "host",
@@ -1433,7 +1433,7 @@
   },
   {
     "id": 67,
-    "notes": "Rome g++ 13.3.0, buffer path, -O0, no fast-math",
+    "notes": "Rome g++ 16.2.0, buffer path, -O0, no fast-math",
     "ci": "jlse:rome-extended",
     "previous_main_commit": "3f5ed33c19da956c6e5605887806c0ccd638c2ab",
     "device": "host",
@@ -1447,7 +1447,7 @@
   },
   {
     "id": 68,
-    "notes": "GH200 native g++ 14.3.0 (aarch64), specifiers path, -O0, no fast-math",
+    "notes": "GH200 native g++ 16.2.0 (aarch64), specifiers path, -O0, no fast-math",
     "ci": "jlse:gh200-extended",
     "previous_main_commit": "3f5ed33c19da956c6e5605887806c0ccd638c2ab",
     "device": "host",
@@ -1476,7 +1476,7 @@
   },
   {
     "id": 69,
-    "notes": "GH200 native g++ 14.3.0 (aarch64), buffer path, -O0, no fast-math",
+    "notes": "GH200 native g++ 16.2.0 (aarch64), buffer path, -O0, no fast-math",
     "ci": "jlse:gh200-extended",
     "previous_main_commit": "3f5ed33c19da956c6e5605887806c0ccd638c2ab",
     "device": "host",
@@ -1566,7 +1566,7 @@
   },
   {
     "id": 76,
-    "notes": "Kokkos 5.2.2 Serial on Rome, g++ 13.3.0, buffer path, -O0, no fast-math",
+    "notes": "Kokkos 5.2.2 Serial on Rome, g++ 16.2.0, buffer path, -O0, no fast-math",
     "ci": "jlse:rome-extended",
     "previous_main_commit": "3f5ed33c19da956c6e5605887806c0ccd638c2ab",
     "device": "Kokkos Serial",
@@ -1580,7 +1580,7 @@
   },
   {
     "id": 77,
-    "notes": "Kokkos 5.2.2 Serial on Rome, g++ 13.3.0, buffer path, -O2, no fast-math",
+    "notes": "Kokkos 5.2.2 Serial on Rome, g++ 16.2.0, buffer path, -O2, no fast-math",
     "ci": "jlse:rome-extended",
     "previous_main_commit": "3f5ed33c19da956c6e5605887806c0ccd638c2ab",
     "device": "Kokkos Serial",

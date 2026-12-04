@@ -1,10 +1,10 @@
-# Setup for id 53: nvcc CUDA on GH200 (sm_90), cuda 12.9.1 + g++ 14.3.0, -O2, no fast-math.
+# Setup for id 53: nvcc CUDA on GH200 (sm_90), cuda 13.3.1 + g++ 14.3.0, -O2, no fast-math.
 # Sourced by test/run_id.sh; must export CXX and FFMT_FLAGS.
 
 type module >/dev/null 2>&1 || source /etc/profile >/dev/null 2>&1
 module use /soft/modulefiles
-module load cuda/12.9.1
-export CUDA_PATH=${CUDA_PATH:-/soft/compilers/cuda/cuda-12.9.1}
+module load cuda/13.3.1
+export CUDA_PATH=${CUDA_PATH:-/soft/compilers/cuda/cuda-13.3.1}
 if [ ! -x "$CUDA_PATH/bin/nvcc" ]; then echo "setup_53.sh: missing $CUDA_PATH/bin/nvcc" >&2; return 1; fi
 export PATH=$CUDA_PATH/bin:$PATH
 export LD_LIBRARY_PATH=$CUDA_PATH/lib64:${LD_LIBRARY_PATH:-}
