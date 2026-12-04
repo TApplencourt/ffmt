@@ -68,8 +68,8 @@ explicitly instead (`static_cast`, `std::to_underlying`).
 - Match the surrounding style: terse comments that explain *why*, and the
   existing naming.
 - Python scripts: `uvx ruff check . && uvx ruff format .` before you
-  commit (settings in `ruff.toml`; CI runs both). `test/check_id.py` and
-  `test/publish_jlse_wiki.py` run under Python 3.6 on the JLSE runners.
+  commit (settings in `ruff.toml`; CI runs both). The JLSE jobs run them
+  with `/usr/bin/python3.12` (`PYTHON` in `.gitlab-ci.yml`).
 
 ## Two formatting paths
 
