@@ -15,3 +15,5 @@ export FFMT_FLAGS="-std=c++20 -Wall -Werror -O2 -fno-fast-math -DFFMT_BUFFER_PAT
 export FFMT_EXTRA_FILES="examples/ccpreference_print.cpp"
 export FFMT_LDFLAGS="-L$kokkos_prefix/$kokkos_libdir -lkokkoscontainers -lkokkoscore -ldl -pthread"
 unset kokkos_prefix kokkos_libdir
+# The {fmt} reference (Makefile.id): GCC 16 builds it on every id.
+export FFMT_ORACLE_CXX=$CXX

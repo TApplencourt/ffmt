@@ -12,5 +12,9 @@ export PATH=$ROCM_PATH/bin:$PATH
 export LD_LIBRARY_PATH=$ROCM_PATH/lib:${LD_LIBRARY_PATH:-}
 export HIP_VISIBLE_DEVICES=0
 export CXX=$ROCM_PATH/bin/hipcc
-export FFMT_ORACLE_CXX=/soft/compilers/gcc/13.3.0/x86_64-suse-linux/bin/g++
 export FFMT_FLAGS="-std=c++20 -Wall -Werror -x hip --offload-arch=gfx942 -O0 -fno-fast-math"
+# The {fmt} reference (Makefile.id): GCC 16 builds it on every id.
+oracle=${FFMT_RUNTIME_ROOT:?FFMT_RUNTIME_ROOT must be set}/software/x86_64/install/gcc-16.2.0
+export FFMT_ORACLE_CXX=$oracle/bin/g++
+export LD_LIBRARY_PATH=$oracle/lib64:${LD_LIBRARY_PATH:-}   # its libstdc++ first
+unset oracle

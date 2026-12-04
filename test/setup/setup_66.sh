@@ -6,3 +6,5 @@ export LD_LIBRARY_PATH=$gcc_prefix/lib64:${LD_LIBRARY_PATH:-}
 export CXX=$gcc_prefix/bin/g++
 unset gcc_prefix
 export FFMT_FLAGS="-std=c++20 -Wall -Werror -O0 -fno-fast-math -DFFMT_BUFFER_PATH=0"
+# The {fmt} reference (Makefile.id): GCC 16 builds it on every id.
+export FFMT_ORACLE_CXX=$CXX

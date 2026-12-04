@@ -30,3 +30,10 @@ export FFMT_EXTRA_FILES="examples/readme1_sycl.cpp examples/readme2_sycl.cpp"
 # For test/resource_usage.py: IGC dumps each kernel's code, whose registers
 # are the ones the kernel uses (.ze_info only has the GRF mode, 128 or 256).
 export IGC_ShaderDumpEnable=1 IGC_DumpToCustomDir="$PWD/build/id-40/igc"
+# The {fmt} reference (Makefile.id): GCC 16 builds it on every id.
+# ubuntu-24.04 has it from the toolchain PPA only.
+if ! command -v g++-16 >/dev/null 2>&1; then
+  sudo add-apt-repository -y ppa:ubuntu-toolchain-r/test
+  sudo apt-get install -y g++-16
+fi
+export FFMT_ORACLE_CXX=g++-16

@@ -13,3 +13,8 @@ export CUDA_VISIBLE_DEVICES=0
 export CXX=clang++
 export FFMT_FLAGS="-std=c++20 -Wall -Werror -x cuda --cuda-path=$CUDA_PATH --cuda-gpu-arch=sm_90 --gcc-install-dir=/usr/lib64/gcc/aarch64-suse-linux/14 -L$CUDA_PATH/lib64 -lcudart -O0 -fno-fast-math"
 export FFMT_EXTRA_FILES="examples/readme1_cuda.cu examples/readme2_cuda.cu"
+# The {fmt} reference (Makefile.id): GCC 16 builds it on every id.
+oracle=${FFMT_RUNTIME_ROOT:?FFMT_RUNTIME_ROOT must be set}/software/aarch64/install/gcc-16.2.0
+export FFMT_ORACLE_CXX=$oracle/bin/g++
+export LD_LIBRARY_PATH=$oracle/lib64:${LD_LIBRARY_PATH:-}   # its libstdc++ first
+unset oracle

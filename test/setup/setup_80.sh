@@ -21,8 +21,12 @@ kokkos_libdir=lib
 if [ ! -d "$kokkos_prefix/lib" ]; then kokkos_libdir=lib64; fi
 export LD_LIBRARY_PATH=$kokkos_prefix/$kokkos_libdir:$FFMT_RUNTIME_ROOT/software/mi300x/install/host-runtime/lib:${LD_LIBRARY_PATH:-}
 export CXX=$ROCM_PATH/bin/hipcc
-export FFMT_ORACLE_CXX=/soft/compilers/gcc/13.3.0/x86_64-suse-linux/bin/g++
 export FMT_DIR=$FFMT_RUNTIME_ROOT/third_party/fmt-main
 export FFMT_FLAGS="-std=c++20 -Wall -Werror -x hip --offload-arch=gfx942 -O0 -fno-fast-math -DFFMT_TEST_KOKKOS=1 -DFFMT_TEST_KOKKOS_SPACE=Kokkos::HIP -isystem$kokkos_prefix/include"
 export FFMT_LDFLAGS="-L$kokkos_prefix/$kokkos_libdir -lkokkoscontainers -lkokkoscore -ldl -pthread"
 unset kokkos_prefix kokkos_libdir
+# The {fmt} reference (Makefile.id): GCC 16 builds it on every id.
+oracle=${FFMT_RUNTIME_ROOT:?FFMT_RUNTIME_ROOT must be set}/software/x86_64/install/gcc-16.2.0
+export FFMT_ORACLE_CXX=$oracle/bin/g++
+export LD_LIBRARY_PATH=$oracle/lib64:${LD_LIBRARY_PATH:-}   # its libstdc++ first
+unset oracle

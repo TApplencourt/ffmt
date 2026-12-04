@@ -8,3 +8,5 @@ if ! command -v g++-16 >/dev/null 2>&1; then
 fi
 export CXX=g++-16
 export FFMT_FLAGS="-std=c++20 -Wall -Werror -O2 -fno-fast-math -DFFMT_BUFFER_PATH=0"
+# The {fmt} reference (Makefile.id): GCC 16 builds it on every id.
+export FFMT_ORACLE_CXX=g++-16

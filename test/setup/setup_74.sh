@@ -13,7 +13,6 @@ export PATH=$FFMT_RUNTIME_ROOT/software/chiatta/install/chipstar-20261119-23-Rel
 export CHIP_BE=level0
 export CHIP_DEVICE_TYPE=gpu
 export CXX=$FFMT_RUNTIME_ROOT/software/chiatta/install/chipstar-20261119-23-Release/bin/hipcc
-export FFMT_ORACLE_CXX=/soft/compilers/gcc/13.3.0/x86_64-suse-linux/bin/g++
 export FMT_DIR=$FFMT_RUNTIME_ROOT/third_party/fmt-main
 export FFMT_FLAGS="-std=c++20 -Wall -Werror -x hip -O0 -fno-fast-math"
 # chipStar compiles the kernels' SPIR-V through Level Zero when the program
@@ -21,3 +20,8 @@ export FFMT_FLAGS="-std=c++20 -Wall -Werror -x hip -O0 -fno-fast-math"
 # float_sweep and hexfloat_sweep take over a minute, past Makefile.id's 60 s
 # default.
 export FFMT_TIMEOUT=600
+# The {fmt} reference (Makefile.id): GCC 16 builds it on every id.
+oracle=${FFMT_RUNTIME_ROOT:?FFMT_RUNTIME_ROOT must be set}/software/x86_64/install/gcc-16.2.0
+export FFMT_ORACLE_CXX=$oracle/bin/g++
+export LD_LIBRARY_PATH=$oracle/lib64:${LD_LIBRARY_PATH:-}   # its libstdc++ first
+unset oracle

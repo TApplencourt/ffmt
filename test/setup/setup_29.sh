@@ -21,3 +21,8 @@ export FFMT_FLAGS="-std=c++20 -Wall -Werror -O0 -fno-fast-math -DFFMT_BUFFER_PAT
 # A host example the buffer path can print (the specifiers path rejects its
 # specs): built and run by the test goal, but not a test (Makefile.id).
 export FFMT_EXTRA_FILES="examples/ccpreference_print.cpp"
+# The {fmt} reference (Makefile.id): GCC 16 builds it on every id.
+if ! command -v g++-16 >/dev/null 2>&1; then
+  sudo apt-get update && sudo apt-get install -y g++-16
+fi
+export FFMT_ORACLE_CXX=g++-16

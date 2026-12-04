@@ -14,7 +14,6 @@ export ACPP_VISIBILITY_MASK=cuda   # the GPU backend only: fail rather than fall
 export PATH=$FFMT_RUNTIME_ROOT/software/h100/install/adaptivecpp/bin:$FFMT_RUNTIME_ROOT/software/x86_64/install/llvm20-shared/bin:$PATH
 export LD_LIBRARY_PATH=$FFMT_RUNTIME_ROOT/software/h100/install/adaptivecpp/lib:$FFMT_RUNTIME_ROOT/software/h100/install/adaptivecpp/lib64:$FFMT_RUNTIME_ROOT/software/x86_64/install/llvm20-shared/lib:$FFMT_RUNTIME_ROOT/software/x86_64/install/llvm20-shared/lib/x86_64-unknown-linux-gnu:$FFMT_RUNTIME_ROOT/software/h100/install/host-runtime/lib:${LD_LIBRARY_PATH:-}
 export CXX=$FFMT_RUNTIME_ROOT/software/h100/install/adaptivecpp/bin/acpp
-export FFMT_ORACLE_CXX=/soft/compilers/gcc/13.3.0/x86_64-suse-linux/bin/g++
 export FMT_DIR=$FFMT_RUNTIME_ROOT/third_party/fmt-main
 export FFMT_FLAGS="-std=c++20 -Wall -Werror --acpp-targets=generic -O0 -fno-fast-math"
 export FFMT_EXTRA_FILES="examples/readme1_sycl.cpp examples/readme2_sycl.cpp"
@@ -23,3 +22,8 @@ export FFMT_LDFLAGS=-no-pie
 # launched, a few seconds per RUN: float_sweep and floats run for minutes,
 # past Makefile.id's 60 s default.
 export FFMT_TIMEOUT=600
+# The {fmt} reference (Makefile.id): GCC 16 builds it on every id.
+oracle=${FFMT_RUNTIME_ROOT:?FFMT_RUNTIME_ROOT must be set}/software/x86_64/install/gcc-16.2.0
+export FFMT_ORACLE_CXX=$oracle/bin/g++
+export LD_LIBRARY_PATH=$oracle/lib64:${LD_LIBRARY_PATH:-}   # its libstdc++ first
+unset oracle

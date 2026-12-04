@@ -27,3 +27,10 @@ export FFMT_FLAGS='-std=c++20 -Wall -Werror -fsycl -fsycl-targets=spir64_gen -Xs
 # The README examples for this programming model: built with the flags
 # above and run by the test goal, but not tests (Makefile.id).
 export FFMT_EXTRA_FILES="examples/readme1_sycl.cpp examples/readme2_sycl.cpp"
+# The {fmt} reference (Makefile.id): GCC 16 builds it on every id.
+# ubuntu-24.04 has it from the toolchain PPA only.
+if ! command -v g++-16 >/dev/null 2>&1; then
+  sudo add-apt-repository -y ppa:ubuntu-toolchain-r/test
+  sudo apt-get install -y g++-16
+fi
+export FFMT_ORACLE_CXX=g++-16

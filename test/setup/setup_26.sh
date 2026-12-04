@@ -14,3 +14,5 @@ export CXX=g++-16
 export UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1
 export ASAN_OPTIONS=detect_leaks=1:strict_string_checks=1:detect_stack_use_after_return=1
 export FFMT_FLAGS="-std=c++20 -Wall -Werror -O2 -fno-fast-math -DFFMT_BUFFER_PATH=0 -fsanitize=address,undefined -fno-sanitize=bool"
+# The {fmt} reference (Makefile.id): GCC 16 builds it on every id.
+export FFMT_ORACLE_CXX=g++-16
