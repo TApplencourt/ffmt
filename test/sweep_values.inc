@@ -1,4 +1,4 @@
-// Values for the differential sweeps against {fmt} (float_sweep and
+// Values for the differential sweeps against {fmt} (float_sweep_* and
 // hexfloat_sweep): deterministic pseudo-random doubles/floats (raw bit
 // patterns, so every exponent and subnormals are hit) plus short decimals that
 // land on rounding ties. Far denser than the hand-picked cases of
@@ -9,7 +9,7 @@
 // on the host and on the device: a vector built on the host is not visible
 // to a device kernel (#44). Finite is tested on the bits, not with x - x == 0,
 // which fast-math may fold to true. The including test #undefs the macros.
-// Biased exponent bound of the {:f} sweeps (test_float_sweep.cpp): a double
+// Biased exponent bound of the {:f} sweeps (test_float_sweep_fixed.cpp): a double
 // below 2^300 has at most 91 integer digits, so even {:.17f} with a sign is
 // 110 bytes, under the buffer path's FFMT_BUFFER_SIZE (128). The doubles from
 // there up print past the cap: test_buffer_cap.cpp sweeps them.
