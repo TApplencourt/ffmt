@@ -20,7 +20,9 @@
 // device. Which device that is, is not decided here: the id's setup script
 // selects it through the runtime's own environment variables
 // (ONEAPI_DEVICE_SELECTOR, OMP_TARGET_OFFLOAD, CUDA_VISIBLE_DEVICES, ...).
-#if defined(FFMT_TEST_KOKKOS)
+#if defined(FFMT_REFERENCE_PASS)
+// The reference pass's own object (test_body.inc): host code, no model.
+#elif defined(FFMT_TEST_KOKKOS)
 #define TEST_MODEL_KOKKOS
 #elif defined(SYCL_LANGUAGE_VERSION) \
     || defined(__ADAPTIVECPP__) || defined(__HIPSYCL__) || defined(__ACPP__)
