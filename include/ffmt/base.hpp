@@ -2745,9 +2745,14 @@ struct formatter<::sycl::nd_item<N>> {
 
 namespace ffmt {
 namespace detail {
+// From the bits, not with == or isfinite: -ffast-math lets the compiler
+// assume no NaN or infinity, and g++ then takes a NaN for 0.
 template <typename T> FMT_HD constexpr bool is_finite(T v) {
   constexpr auto mask = dragonbox::exponent_mask<T>();
   return (__builtin_bit_cast(decltype(mask), v) & mask) != mask;
+}
+template <typename T> FMT_HD constexpr bool is_zero(T v) { // +0 or -0
+  return (__builtin_bit_cast(decltype(dragonbox::exponent_mask<T>()), v) << 1) == 0;
 }
 } // namespace detail
 
@@ -2760,7 +2765,7 @@ struct formatter<std::complex<T>> {
   static constexpr bool parses_spec = true; // as {fmt}'s: "{:.2f}", "{:>20}"
   static constexpr auto format(std::complex<T> c) {
 #if FFMT_BUFFER_PATH
-    int layout = (c.real() != 0 ? 0 : 2) + (detail::is_finite(c.imag()) ? 0 : 1);
+    int layout = (detail::is_zero(c.real()) ? 2 : 0) + (detail::is_finite(c.imag()) ? 0 : 1);
     return layouts<"({}{:+}i)", "({}{:+} i)", "{1}i", "{1} i">::formatted<T, T>{
         layout, {c.real(), c.imag()}};
 #else
