@@ -8,11 +8,20 @@ import unittest
 from pathlib import Path
 
 TEST = Path(__file__).resolve().parent
+# A comment, or a string or character literal: a "//" in a string is not a comment.
+LEXEME = re.compile(r"//[^\n]*|/\*.*?\*/|\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'", re.DOTALL)
+
+
+def drop_comments(text):
+    """text without its comments, each replaced by its newlines (or a space)."""
+    return LEXEME.sub(
+        lambda m: m.group() if m.group()[0] in "\"'" else "\n" * m.group().count("\n") or " ", text
+    )
 
 
 def calls(path, name):
     """(line, argument text) of each name(...) in path."""
-    text = re.sub(r"//[^\n]*", "", path.read_text())
+    text = drop_comments(path.read_text())
     for m in re.finditer(rf"\b{name}\(", text):
         i, depth, quote = m.end(), 1, None
         while depth:
@@ -34,6 +43,10 @@ def calls(path, name):
 
 
 class UniqueCases(unittest.TestCase):
+    def test_comments_are_dropped_but_not_in_literals(self):
+        text = 'RUN(a("//", \'"\', "\\"//")); // RUN(b)\n/* RUN(c)\n */RUN(d)'
+        self.assertEqual(drop_comments(text), 'RUN(a("//", \'"\', "\\"//"));  \n\nRUN(d)')
+
     def test_no_duplicate_case(self):
         where = collections.defaultdict(list)
         for pattern, name in (

@@ -38,6 +38,7 @@ listed at the top, not failed.
 """
 
 import argparse
+import collections
 import glob
 import hashlib
 import json
@@ -51,6 +52,11 @@ import sys
 # LDS, Intel's SLM).
 METRICS = ("regs", "private", "spill", "local")
 STATS = ("min", "avg", "max")  # over the kernels of a test file
+UNITS = {  # what each backend's numbers are
+    "nvidia": "regs, stack frame, spill stores, shared memory",
+    "amd": "VGPRs + AGPRs, scratch per lane, VGPR + SGPR spills (count), LDS",
+    "intel": "GRFs used, private memory, spill, SLM",
+}
 
 
 def new_kernel():
@@ -308,11 +314,11 @@ def metrics_summary(kernels):
     out = {}
     for metric in METRICS:
         values = [kernel[metric] for kernel in kernels if kernel[metric] is not None]
-        out[metric] = values and {
-            "min": min(values),
-            "avg": round(sum(values) / len(values), 1),
-            "max": max(values),
-        }
+        out[metric] = (
+            {"min": min(values), "avg": round(sum(values) / len(values), 1), "max": max(values)}
+            if values
+            else None
+        )
     return out
 
 
@@ -347,10 +353,11 @@ def short(kernel):
 def igc_dumps(directory):
     """IGC's dumps (IGC_ShaderDumpEnable in the setup), by the text of each
     module's .zeinfo: the one embedded in the test executable it built."""
-    return {
-        open(path).read(): path[: -len(".zeinfo")]
-        for path in glob.glob(os.path.join(directory, "*.zeinfo"))
-    }
+    dumps = {}
+    for path in glob.glob(os.path.join(directory, "*.zeinfo")):
+        with open(path) as f:
+            dumps[f.read()] = path[: -len(".zeinfo")]
+    return dumps
 
 
 def igc_registers(stem):
@@ -433,12 +440,6 @@ def show(stats):
     return " / ".join(f"{stats[k]:g}" for k in STATS) if stats else "n/a"
 
 
-def expected_not_to_build(configs, id_, name):
-    """Whether test/configs.json lists a test of this file as failed_to_compile."""
-    row = next((r for r in configs if r["id"] == id_), {})
-    return any(t.startswith(f"{name}:") for t in row.get("failed_to_compile", []))
-
-
 def change(old, new):
     """A number of the per-id table: base → head (percentage), or one value."""
     if old == new:
@@ -486,6 +487,145 @@ def pair_kernels(base, head):
     return paired, [entry for key, entry in new.items() if key not in used_new]
 
 
+def file_name(old_name, new_name):
+    """A test file, or where its tests moved."""
+    return new_name if old_name == new_name else f"{old_name} → {new_name}"
+
+
+def average_change(pairs, metric):
+    """The metric's average over the kernel pairs that have it on both sides."""
+    both = [(old[metric], new[metric]) for (*_, old, _), (*_, new, _) in pairs]
+    both = [values for values in both if None not in values]
+    if not both:
+        return "n/a"
+    return change(*(round(sum(side) / len(both), 1) for side in zip(*both)))
+
+
+class Report:
+    """What compare prints, filled one id at a time."""
+
+    def __init__(self):
+        self.ids, self.rows, self.grown, self.missing, self.skipped = [], [], [], [], []
+        self.unchanged = 0
+
+    def add(self, id_, b, h, failed_to_compile):
+        """One id: its row, its changed files, what grew and what has no reference."""
+        label = f"{id_} ({h.get('backend') or '?'})"
+        if "missing" in h:
+            self.ids.append(f"| {label} | | {h['missing']} | | | | |")
+            return
+        if b is None or "missing" in b:
+            self.missing.append(f"id {id_}: no reference at all (new id?)")
+            return
+        grew = self.not_built(id_, label, b, h, failed_to_compile)
+        pairs, unmatched = pair_kernels(b, h)
+        self.no_reference(id_, b, h, unmatched)
+        groups = collections.defaultdict(list)  # (base file, head file) -> its kernel pairs
+        grew_groups = set()
+        for (old_name, _, old, _), (new_name, kernel, new, _) in pairs:
+            groups[old_name, new_name].append((old, new))
+            up = [
+                f"{m} {old[m]} → {new[m]}"
+                for m in METRICS
+                if None not in (old[m], new[m]) and new[m] > old[m]
+            ]
+            if up:
+                grew += 1
+                grew_groups.add((old_name, new_name))
+                name = file_name(old_name, new_name)
+                self.grown.append(f"id {id_} {name}, {short(kernel)}: " + ", ".join(up))
+        for group, kernel_pairs in sorted(groups.items()):
+            self.file_row(label, group, kernel_pairs, group in grew_groups)
+        cells = [average_change(pairs, m) for m in METRICS]
+        cells.append(f"**{grew}**" if grew else "0")
+        self.ids.append(f"| {label} | {len(pairs)} | " + " | ".join(cells) + " |")
+
+    def not_built(self, id_, label, b, h, failed_to_compile):
+        """The files head did not build: skipped when test/configs.json expects
+        it, failed when base built them. Returns how many failed."""
+        failed = 0
+        for name, hf in h["files"].items():
+            if hf is not None:
+                continue
+            if any(t.startswith(f"{name}:") for t in failed_to_compile):
+                self.skipped.append(f"id {id_} {name}")
+            elif b["files"].get(name) is not None:
+                self.grown.append(f"id {id_} {name}: no longer builds")
+                self.rows.append(f"| {label} | {name} | **no longer builds** | | | |")
+                failed += 1
+        return failed
+
+    def no_reference(self, id_, b, h, unmatched):
+        """Kernels of head that have none in base: listed, not compared."""
+        by_file = collections.defaultdict(list)
+        for name, kernel, *_ in unmatched:
+            by_file[name].append(kernel)
+        for name, kernels in sorted(by_file.items()):
+            if b["files"].get(name) is None and len(kernels) == len(h["files"][name]["kernels"]):
+                self.missing.append(
+                    f"id {id_} {name}: the whole file (new, or it did not build there)"
+                )
+            else:
+                self.missing += [f"id {id_} {name}, {short(kernel)}" for kernel in kernels]
+
+    def file_row(self, label, group, kernel_pairs, grew):
+        """A changed file's min / avg / max, base → head; bold if a test grew."""
+        bf = metrics_summary([old for old, _ in kernel_pairs])
+        hf = metrics_summary([new for _, new in kernel_pairs])
+        if not grew and hf == bf:
+            self.unchanged += 1
+            return
+        cells = [
+            show(hf[m]) if hf[m] == bf[m] else f"{show(bf[m])} → {show(hf[m])}" for m in METRICS
+        ]
+        name = file_name(*group)
+        if grew:
+            cells = [f"**{c}**" if "→" in c else c for c in cells]
+            name = f"**{name}**"
+        self.rows.append(f"| {label} | {name} | " + " | ".join(cells) + " |")
+
+    def write(self):
+        """Prints the report. Returns 1 if a test grew, else 0."""
+        header = "| registers | private B | spill B | local B |"
+        print("## GPU resources of the test kernels, base → head\n")
+        if self.missing:
+            print(f"### ⚠️ Missing in the reference (new test added?): {len(self.missing)}\n")
+            print(details("Not compared, not failed", [f"- {m}" for m in self.missing]))
+        print(
+            "Per id, each metric's average over the kernels measured on both sides "
+            "(registers per work-item; private memory per work-item, local memory per "
+            "work-group, in bytes). They are: "
+            + "; ".join(f"{k}: {v}" for k, v in UNITS.items())
+            + ".\n"
+        )
+        print(f"| id (backend) | kernels {header} tests grew |")
+        print("|---|---|---|---|---|---|---|")
+        print("\n".join(self.ids) + "\n")
+        if self.rows:
+            print(
+                details(
+                    f"Per test file: min / avg / max over its kernels ({len(self.rows)} changed, "
+                    f"{self.unchanged} unchanged; bold: a test of the file grew)",
+                    [f"| id (backend) | file {header}", "|---|---|---|---|---|---|", *self.rows],
+                )
+            )
+        else:
+            print(f"{self.unchanged} file(s) unchanged.\n")
+        if self.skipped:
+            print(
+                details(
+                    f"{len(self.skipped)} file(s) not built, as test/configs.json expects "
+                    "(failed_to_compile)",
+                    [", ".join(self.skipped)],
+                )
+            )
+        if self.grown:
+            print(details(f"<b>{len(self.grown)} test(s) grew</b>", [f"- {g}" for g in self.grown]))
+        else:
+            print("No test grew.")
+        return 1 if self.grown else 0
+
+
 def compare(base_dir, head_dir, configs_path="test/configs.json"):
     """One row per id: each metric's average over the kernels measured on both
     sides, base → head; then, collapsed, each changed file's min / avg / max.
@@ -495,125 +635,11 @@ def compare(base_dir, head_dir, configs_path="test/configs.json"):
     failed."""
     base, head = load(base_dir), load(head_dir)
     with open(configs_path) as f:
-        configs = json.load(f)
-    units = {
-        "nvidia": "regs, stack frame, spill stores, shared memory",
-        "nvidia-omp": "regs, stack frame, spill stores, shared memory",
-        "amd": "VGPRs + AGPRs, scratch per lane, VGPR + SGPR spills (count), LDS",
-        "intel": "GRFs used, private memory, spill, SLM",
-    }
-    header = "| registers | private B | spill B | local B |"
-    ids, rows, grown, missing, skipped, unchanged = [], [], [], [], [], 0
+        failed_to_compile = {r["id"]: r.get("failed_to_compile", []) for r in json.load(f)}
+    report = Report()
     for id_ in sorted(head):
-        h, b = head[id_], base.get(id_)
-        label = f"{id_} ({h.get('backend') or '?'})"
-        if "missing" in h:
-            ids.append(f"| {label} | | {h['missing']} | | | | |")
-            continue
-        if b is None or "missing" in b:
-            missing.append(f"id {id_}: no reference at all (new id?)")
-            continue
-        totals = {m: [0, 0] for m in METRICS}  # base, head sums over the kernels
-        counted = dict.fromkeys(METRICS, 0)
-        kernels, id_grew = 0, 0
-        for name, hf in h["files"].items():
-            if hf is None:
-                if expected_not_to_build(configs, id_, name):
-                    skipped.append(f"id {id_} {name}")
-                elif b["files"].get(name) is not None:
-                    grown.append(f"id {id_} {name}: no longer builds")
-                    id_grew += 1
-                    rows.append(f"| {label} | {name} | **no longer builds** | | | |")
-        pairs, unmatched = pair_kernels(b, h)
-        unmatched_by_file = {}
-        for entry in unmatched:
-            unmatched_by_file.setdefault(entry[0], []).append(entry)
-        for name, entries_ in sorted(unmatched_by_file.items()):
-            if b["files"].get(name) is None and len(entries_) == len(h["files"][name]["kernels"]):
-                missing.append(f"id {id_} {name}: the whole file (new, or it did not build there)")
-            else:
-                for _, kernel, _, _ in entries_:
-                    missing.append(f"id {id_} {name}, {short(kernel)}")
-        groups, grew_groups = {}, set()
-        for old_entry, new_entry in pairs:
-            old_name, _, old, _ = old_entry
-            new_name, new_kernel, new, _ = new_entry
-            group = old_name, new_name
-            groups.setdefault(group, []).append((old, new))
-            kernels += 1
-            for m in METRICS:
-                if None not in (old[m], new[m]):
-                    totals[m][0] += old[m]
-                    totals[m][1] += new[m]
-                    counted[m] += 1
-            up = [
-                f"{m} {old[m]} → {new[m]}"
-                for m in METRICS
-                if None not in (old[m], new[m]) and new[m] > old[m]
-            ]
-            if up:
-                id_grew += 1
-                grew_groups.add(group)
-                name = new_name if old_name == new_name else f"{old_name} → {new_name}"
-                grown.append(f"id {id_} {name}, {short(new_kernel)}: " + ", ".join(up))
-        for (old_name, new_name), pairs_ in sorted(groups.items()):
-            bf = metrics_summary([old for old, _ in pairs_])
-            hf = metrics_summary([new for _, new in pairs_])
-            file_grew = (old_name, new_name) in grew_groups
-            if not file_grew and all(hf[m] == bf[m] for m in METRICS):
-                unchanged += 1
-                continue
-            cells = [
-                show(hf[m]) if hf[m] == bf[m] else f"{show(bf[m])} → {show(hf[m])}" for m in METRICS
-            ]
-            if file_grew:
-                cells = [f"**{c}**" if "→" in c else c for c in cells]
-            name = new_name if old_name == new_name else f"{old_name} → {new_name}"
-            shown = f"**{name}**" if file_grew else name
-            rows.append(f"| {label} | {shown} | " + " | ".join(cells) + " |")
-        cells = [
-            change(*(round(t / counted[m], 1) for t in totals[m])) if counted[m] else "n/a"
-            for m in METRICS
-        ]
-        grew = f"**{id_grew}**" if id_grew else "0"
-        ids.append(f"| {label} | {kernels} | " + " | ".join(cells) + f" | {grew} |")
-    print("## GPU resources of the test kernels, base → head\n")
-    if missing:
-        print(f"### ⚠️ Missing in the reference (new test added?): {len(missing)}\n")
-        print(details("Not compared, not failed", [f"- {m}" for m in missing]))
-    print(
-        "Per id, each metric's average over the kernels measured on both sides "
-        "(registers per work-item; private memory per work-item, local memory per "
-        "work-group, in bytes). They are: "
-        + "; ".join(f"{k}: {v}" for k, v in units.items())
-        + ".\n"
-    )
-    print(f"| id (backend) | kernels {header} tests grew |")
-    print("|---|---|---|---|---|---|---|")
-    print("\n".join(ids) + "\n")
-    if rows:
-        print(
-            details(
-                f"Per test file: min / avg / max over its kernels ({len(rows)} changed, "
-                f"{unchanged} unchanged; bold: a test of the file grew)",
-                [f"| id (backend) | file {header}", "|---|---|---|---|---|---|", *rows],
-            )
-        )
-    else:
-        print(f"{unchanged} file(s) unchanged.\n")
-    if skipped:
-        print(
-            details(
-                f"{len(skipped)} file(s) not built, as test/configs.json expects "
-                "(failed_to_compile)",
-                [", ".join(skipped)],
-            )
-        )
-    if grown:
-        print(details(f"<b>{len(grown)} test(s) grew</b>", [f"- {g}" for g in grown]))
-    else:
-        print("No test grew.")
-    return 1 if grown else 0
+        report.add(id_, base.get(id_), head[id_], failed_to_compile.get(id_, []))
+    return report.write()
 
 
 def main():

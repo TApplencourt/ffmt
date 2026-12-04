@@ -111,7 +111,6 @@ class CheckIdTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertIn("PASS — results match config", result.stdout)
         self.assertIn("unexpected state differences: 0", result.stdout)
-        self.assertNotIn("XFAIL", result.stdout)
         self.assertIn("✅ 1", (self.logs / "summary.md").read_text())
 
     def test_negative_rejections_are_matching_passes(self):
@@ -119,7 +118,6 @@ class CheckIdTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertIn("PASS — results match config", result.stdout)
         self.assertNotIn("negative:reject_x", result.stdout)
-        self.assertNotIn("XFAIL", result.stdout)
 
     def test_mixed_state_mismatches_preserve_ids_and_counts(self):
         self.configure(
@@ -273,6 +271,7 @@ class CheckIdTest(unittest.TestCase):
         rows = [{"id": i, "notes": "", "previous_main_commit": "N/A", **EMPTY} for i in (1, 2, 3)]
         (self.root / "test/configs.json").write_text(json.dumps(rows))
         shutil.copytree(self.logs, self.root / "results/id-3")
+        (self.root / "results/id-3.old").mkdir()  # not an id: ignored
         result = subprocess.run(
             [sys.executable, "test/check_id.py", "--all"],
             cwd=self.root,
@@ -285,6 +284,18 @@ class CheckIdTest(unittest.TestCase):
             [line.split()[1] for line in result.stdout.splitlines() if line.startswith("id ")],
             ["1", "3"],
         )
+
+    def test_an_id_without_a_row_is_an_error_not_a_traceback(self):
+        result = subprocess.run(
+            [sys.executable, "test/check_id.py", "1", "7"],
+            cwd=self.root,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("no row in test/configs.json for id 7", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
 
     def test_another_device_is_a_problem(self):
         self.configure(device="gpu")

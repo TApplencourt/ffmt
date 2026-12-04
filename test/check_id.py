@@ -298,7 +298,6 @@ def check(row, counts, accept):
     results. Returns (problems, the test counts the run reported)."""
     res = Results(row["id"], counts)
     problems = list(res.problems)
-    reason = not_this_tree(res.commit) if accept and not res.commit.endswith("-dirty") else None
     if not accept:
         problems += [
             f"{name} holds {n} tests, {TESTS} says {counts.get(name)}"
@@ -334,18 +333,20 @@ def check(row, counts, accept):
             "not accepted: these results come from uncommitted changes "
             f"({res.commit}); commit, run again, then accept"
         )
-    elif reason:
-        problems.append(f"not accepted: {reason}")
-    elif problems:
-        problems.append("not accepted: the config cannot express the above")
     else:
-        for s in states:
-            row[s] = sorted((t for t, st in actual.items() if st == s), key=key)
-        row["previous_main_commit"] = previous_main_commit(res.commit)
-        if res.ran:
-            row["device"] = device
-        expected = {t: s for s in states for t in row[s]}
-        moved = {}
+        reason = not_this_tree(res.commit)
+        if reason:
+            problems.append(f"not accepted: {reason}")
+        elif problems:
+            problems.append("not accepted: the config cannot express the above")
+        else:
+            for s in states:
+                row[s] = sorted((t for t, st in actual.items() if st == s), key=key)
+            row["previous_main_commit"] = previous_main_commit(res.commit)
+            if res.ran:
+                row["device"] = device
+            expected = {t: s for s in states for t in row[s]}
+            moved = {}
 
     matched = collections.Counter(state for t, state in actual.items() if expected.get(t) == state)
     differences = sum(map(len, moved.values()))
@@ -475,10 +476,14 @@ def main():
         )
         return 0
     if args.all:
-        args.ids = sorted(int(d.split("-")[1]) for d in glob.glob("results/id-*"))
+        found = (re.fullmatch(r"results/id-(\d+)", d) for d in glob.glob("results/id-*"))
+        args.ids = sorted(int(m.group(1)) for m in found if m)
     if not args.ids:
         ap.error("no results/id-<id>/ to check" if args.all else "give ids, --all or --summary")
     by_id = {r["id"]: r for r in rows}
+    unknown = [str(id_) for id_ in args.ids if id_ not in by_id]
+    if unknown:
+        ap.error(f"no row in {CONFIGS} for id {', '.join(unknown)}")
     if args.table:
         return int(table(by_id, args.ids))
     with open(TESTS) as f:
