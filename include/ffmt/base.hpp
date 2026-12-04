@@ -2329,7 +2329,10 @@ FMT_HD inline void dispatch_arg(fmt_buf &out, int idx, bool has_spec,
         // has_formatter<T>: a spec on a custom arg is rejected at compile
         // time (spec_compatible_with_arg); walk the formatter's own string.
         auto inner = ::ffmt::formatter<std::decay_t<T>>::format(arg);
-        constexpr auto f = decltype(inner)::format_string;
+        // A reference to the static member, not a copy: nvcc rejects a
+        // constexpr local in the nested lambda's constant expressions
+        // (toolchain_bugs/nvcc_constexpr_local_in_nested_lambda.cpp).
+        constexpr auto &f = decltype(inner)::format_string;
         constexpr int n = static_cast<int>(flen(f));
         std::apply(
             [&](auto... vs) {

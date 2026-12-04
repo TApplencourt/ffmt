@@ -48,6 +48,7 @@ Each has a small reproducer in `toolchain_bugs/`.
 | `icpx_omp_O0_printf_wrapper.cpp` | icpx OpenMP `-O0`: `__spirv_ocl_printf` called through a wrapper function (even `always_inline`) segfaults; called directly it prints | not yet |
 | `acpp_stream_percent.cpp` | AdaptiveCpp generic target, NVIDIA and AMD GPUs: `sycl::stream` prints a string as a `printf` format (`%%` prints `%`); on the host backend it prints verbatim. ffmt's AdaptiveCpp device print goes through the same builtin, `__acpp_sscp_print`, so it doubles each `%` first (`escape_percent_inplace`, [ffmt#116](https://github.com/TApplencourt/ffmt/issues/116)) | [AdaptiveCpp#2362](https://github.com/AdaptiveCpp/AdaptiveCpp/issues/2362) |
 | `nvcc_constexpr_array_value_init.cpp` | nvcc: a `constexpr` array of aggregates value-initialized with `{}` is rejected when the aggregate has a member with a default initializer | not yet |
+| `nvcc_constexpr_local_in_nested_lambda.cpp` | nvcc: a `constexpr` local of a lambda, used in a constant expression inside a nested lambda that captures `[&]`, is rejected ("attempt to access run-time storage") | not yet (ISSUE) |
 
 ## Quick example
 
