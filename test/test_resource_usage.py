@@ -487,6 +487,50 @@ class Compare(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("not built, as test/configs.json expects", out)
 
+    def test_a_file_new_to_a_build_is_listed_whole(self):
+        base = {"floats": file_of((31, 0, 0, 0)), "fill": None}
+        head = {"floats": file_of((31, 0, 0, 0)), "fill": file_of((20, 0, 0, 0), (21, 0, 0, 0))}
+        code, out = self.run_compare(base, head)
+        self.assertEqual(code, 0)
+        self.assertIn("- id 36 fill: the whole file (new, or it did not build there)", out)
+        self.assertNotIn("fill, k0", out)
+
+    def test_a_file_that_did_not_build_on_either_side_is_not_failed(self):
+        code, out = self.run_compare({"fill": None}, {"fill": None})
+        self.assertEqual(code, 0)
+        self.assertNotIn("fill", out)
+
+    def test_a_head_without_a_build_is_a_row_not_a_failure(self):
+        with tempfile.TemporaryDirectory() as b, tempfile.TemporaryDirectory() as h:
+            write(b, 36, {"floats": file_of((31, 0, 0, 0))})
+            missing = "no build (test/run_id.sh 36 build did not run)"
+            (Path(h) / "id-36.json").write_text(
+                json.dumps({"id": 36, "backend": None, "files": {}, "missing": missing})
+            )
+            configs = Path(h) / "configs.json"
+            configs.write_text(json.dumps([{"id": 36, "failed_to_compile": []}]))
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = resource_usage.compare(b, h, configs)
+        self.assertEqual(code, 0)
+        self.assertIn(f"| 36 (?) | | {missing} | | | | |", out.getvalue())
+
+    def test_ids_are_rows_in_order_and_one_growth_fails_all(self):
+        with tempfile.TemporaryDirectory() as b, tempfile.TemporaryDirectory() as h:
+            for id_, regs in ((84, 40), (36, 31)):
+                write(b, id_, {"floats": file_of((31, 0, 0, 0))})
+                write(h, id_, {"floats": file_of((regs, 0, 0, 0))})
+            configs = Path(h) / "configs.json"
+            configs.write_text(json.dumps([]))
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = resource_usage.compare(b, h, configs)
+        out = out.getvalue()
+        self.assertEqual(code, 1)
+        self.assertLess(out.index("| 36 (nvidia) |"), out.index("| 84 (nvidia) |"))
+        self.assertIn("id 84 floats, k0: regs 31 → 40", out)
+        self.assertIn("1 test(s) grew", out)
+
 
 if __name__ == "__main__":
     unittest.main()
