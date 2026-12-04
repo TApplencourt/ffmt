@@ -46,7 +46,7 @@ RUN(PRINT("{:.150e}\n", 1.0 / 3.0));
 RUN(PRINT("{:.200f}\n", 0.1));
 
 // ── Fixed sweeps of large doubles ─────────────────────────────────────────────
-// The part of test_float_sweep.cpp's {:f} sweeps whose lines do not fit
+// The part of test_float_sweep_fixed.cpp's {:f} sweeps whose lines do not fit
 // (SWEEP_FIXED_FITS, sweep_values.inc). After every RUN(...): the resource
 // check (test/resource_usage.py) numbers the kernels by the RUN( lines.
 #include "sweep_values.inc"

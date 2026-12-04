@@ -69,8 +69,9 @@ HDRS     := $(wildcard test/*.hpp test/*.inc) include/ffmt/base.hpp $(FMT_PIN)
 #                      the compiler report each kernel's registers
 #                      (test/resource_usage.py reads them in <name>.build.log)
 #   FFMT_LDFLAGS       link flags, after the sources
-#   FFMT_ORACLE_CXX    the host compiler that builds {fmt} (fmt.o and the
-#                      negative tests' {fmt} pass), if CXX cannot
+#   FFMT_ORACLE_CXX    the host compiler that builds {fmt}: fmt.o, each
+#                      test's reference pass and the negative tests' {fmt}
+#                      pass
 #   FFMT_TIMEOUT       seconds a program may run before it is killed, which
 #                      test/check_id.py reads as a crash in the test it was in;
 #                      no test program should run for a minute
@@ -78,15 +79,15 @@ FFMT_ORACLE_CXX ?= $(CXX)
 FFMT_TIMEOUT    ?= 60
 
 # What differs with the compiler driver. clang and gcc: `-x none` ends a
-# `-x cuda` of FFMT_FLAGS before fmt.o, and with -c clang warns that link
-# flags such as -lcudart are unused, which -Werror would turn into a
-# failure. nvcc has neither flag, and takes fmt.o for a source after its
-# `-x cu` unless it goes straight to the linker.
+# `-x cuda` of FFMT_FLAGS before the objects, and with -c clang warns that
+# link flags such as -lcudart are unused, which -Werror would turn into a
+# failure. nvcc has neither flag, and takes an object for a source after
+# its `-x cu` unless it goes straight to the linker.
 ifeq ($(notdir $(CXX)),nvcc)
-  LINK_FMT     := -Xlinker=$(FMT_OBJ)
+  LINK_OBJS     = $(foreach o,$(1),-Xlinker=$(o))
   COMPILE_ONLY := -c
 else
-  LINK_FMT     := -x none $(FMT_OBJ)
+  LINK_OBJS     = -x none $(1)
   COMPILE_ONLY := -c -Wno-unused-command-line-argument
 endif
 
@@ -161,7 +162,13 @@ ifdef FFMT_COMPILE_ONLY
   TEST_OUT     = $(COMPILE_ONLY) -o $(OUT)/obj/$*.o
   EXTRA_FLAGS := $(COMPILE_ONLY)
 else
-  TEST_OUT     = $(LINK_FMT) $(FFMT_LDFLAGS) -o $(OUT)/bin/$*
+  TEST_OUT     = $(call LINK_OBJS,$(OUT)/ref/$*.o $(FMT_OBJ)) $(FFMT_LDFLAGS) -o $(OUT)/bin/$*
+  # The reference pass (test_body.inc), in an object of its own built like
+  # fmt.o: {fmt}'s header templates (<fmt/std.h>'s std::complex formatter,
+  # say) then never see the id's flags, fast-math among them. The id's
+  # -std, for the cases that need C++23.
+  REF_COMPILE  = $(FFMT_ORACLE_CXX) $(INCLUDES) $(filter -std=%,$(FFMT_FLAGS)) -Wall -Werror \
+                 -fno-fast-math -O2 -fPIC -DFFMT_REFERENCE_PASS -DFFMT_ID_$(id) -c $< -o $(OUT)/ref/$*.o &&
   TEST_DEPS   := $(FMT_OBJ)
   EXTRA_LINK  := $(FFMT_LDFLAGS)
 endif
@@ -177,8 +184,8 @@ endif
 TEST_DONE := $(patsubst %,$(OUT)/tests/%.build,$(NAMES))
 
 $(OUT)/tests/%.build: test/test_%.cpp $(HDRS) $(SETUP) $(TEST_DEPS) | $(OUT)/.dir
-	@mkdir -p $(@D) $(OUT)/bin $(OUT)/obj $(if $(IGC_DumpToCustomDir),$(OUT)/igc/$*)
-	@$(if $(IGC_DumpToCustomDir),IGC_DumpToCustomDir="$(abspath $(OUT))/igc/$*") $(CXX) $(INCLUDES) $(FFMT_FLAGS) $(FFMT_TEST_FLAGS) -DFFMT_ID_$(id) $< $(TEST_OUT) \
+	@mkdir -p $(@D) $(OUT)/bin $(OUT)/obj $(OUT)/ref $(if $(IGC_DumpToCustomDir),$(OUT)/igc/$*)
+	@{ $(REF_COMPILE) $(if $(IGC_DumpToCustomDir),IGC_DumpToCustomDir="$(abspath $(OUT))/igc/$*") $(CXX) $(INCLUDES) $(FFMT_FLAGS) $(FFMT_TEST_FLAGS) -DFFMT_ID_$(id) $< $(TEST_OUT); } \
 	  >$(@D)/$*.build.log 2>&1; echo "$$? build $*" > $@
 
 # FFMT_EXTRA_FILES, optional in the setup: more programs, such as the README

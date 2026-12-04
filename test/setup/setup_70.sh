@@ -15,7 +15,7 @@ export FFMT_FLAGS="-std=c++20 -Wall -Werror --acpp-targets=generic -O0 -fno-fast
 export FFMT_EXTRA_FILES="examples/readme1_sycl.cpp examples/readme2_sycl.cpp"
 export FFMT_LDFLAGS=-no-pie
 # AdaptiveCpp's generic target compiles each kernel when it is first
-# launched, a few seconds per RUN: float_sweep and floats run for minutes,
+# launched, a few seconds per RUN: the float sweeps and floats run for minutes,
 # past Makefile.id's 60 s default.
 export FFMT_TIMEOUT=600
 # The {fmt} reference (Makefile.id): GCC 16 builds it on every id.

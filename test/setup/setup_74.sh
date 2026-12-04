@@ -13,7 +13,7 @@ export FMT_DIR=/vast/projects/intel_anl_shared/ffmt-ci/releases/20261110-r1/thir
 export FFMT_FLAGS="-std=c++20 -Wall -Werror -x hip -O0 -fno-fast-math"
 # chipStar compiles the kernels' SPIR-V through Level Zero when the program
 # first launches them, unless its module cache has them: uncached at -O0,
-# float_sweep and hexfloat_sweep take over a minute, past Makefile.id's 60 s
+# the float and hexfloat sweeps take over a minute, past Makefile.id's 60 s
 # default.
 export FFMT_TIMEOUT=600
 # The {fmt} reference (Makefile.id): GCC 16 builds it on every id.
