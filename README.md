@@ -148,20 +148,18 @@ The macros expand to `ffmt::print` / `ffmt::println`, whose call shape
 depends on the formatting path (see [Backend differences](#backend-differences)):
 `ffmt::println<"format string">(args...)` on the specifiers path,
 `ffmt::println("format string", args...)` on the buffer path. The macros
-work on both. Arguments can be primitives, `std::complex<T>` values with
-arithmetic components, or any type with a `ffmt::formatter<T>`
-specialization. Complex output follows {fmt}'s `<fmt/std.h>` formatter:
-`(1+2i)`, `2.2i` when the real part is zero, component signs/precision/type
-specifications, and padding of the complete value.
+work on both. Arguments can be primitives or any type with a
+`ffmt::formatter<T>` specialization.
 
 ## Custom types
 
 `FFMT_PRINT` / `FFMT_PRINTLN` accept any type for which a
 `ffmt::formatter<T>` specialization is in scope. The library
-ships built-in formatters for the following SYCL types:
+ships built-in formatters for `std::complex` and the following SYCL types:
 
 | Type | Output |
 |------|--------|
+| `std::complex<T>` (`float`, `double`) | `(1+2.2i)`, as {fmt}'s `<fmt/std.h>` (see [Backend differences](#backend-differences)) |
 | `sycl::range<N>` (N=1,2,3) | `4`, `4x8`, `4x8x16` |
 | `sycl::id<N>` (N=1,2,3) | `(0)`, `(0, 1)`, `(0, 1, 2)` |
 | `sycl::item<N>` (N=1,2,3) | `item(global=(0, 1), range=2x3)` |
@@ -190,11 +188,30 @@ FFMT_PRINTLN("position = {}", vec3{1.0f, 2.0f, 3.0f});
 // → position = (1, 2, 3)
 ```
 
+A formatter takes a spec only when it says so, as one with a `parse()` in
+{fmt}: `static constexpr bool parses_spec = true;`. On the buffer path that
+spec applies to its placeholders, and its fill, align, width and `0` pad the
+whole output: with it, `vec3`'s `{:.2f}` prints `(1.00, 2.00, 3.00)` and
+`{:>16}` prints `       (1, 2, 3)`. A placeholder keeps what its own spec
+sets. The built-in `std::complex` formatter takes one; the SYCL ones do not.
+
+When the layout depends on the value, `format` returns one of several
+format strings over the same values, picked by an index at run time
+(buffer path only). The built-in `std::complex` formatter does this:
+
+```cpp
+return layouts<"({}{:+}i)", "({}{:+} i)", "{1}i", "{1} i">::formatted<T, T>{
+    layout, {c.real(), c.imag()}};  // layout: 0 to 3
+```
+
 ### Restrictions
 
-A format spec (`{:>5}`) on a custom-formatter argument is rejected at compile
-time, as {fmt} does for a formatter without a spec parser. Positional
-indices (`{1} {0}`, also inside a formatter's own string) are supported.
+A format spec (`{:>5}`) on a custom-formatter argument without
+`parses_spec` is rejected at compile time, as {fmt} does for a formatter
+without a spec parser. On the specifiers path it is rejected with
+`parses_spec` too, and so is a formatter returning `layouts<...>`.
+Positional indices (`{1} {0}`, also inside a formatter's own string) are
+supported.
 
 ### Floating-point: FTZ/DAZ depends on the runtime
 
@@ -251,14 +268,13 @@ Features only available on the buffer path:
   unsigned values use an explicit `0x`/`0X` prefix so zero matches {fmt}'s
   `0x0`/`0X0` rather than printf's unprefixed `%#x` output.
 - Dynamic width/precision (`{:{}}`, `{:.{}}`)
-- For `std::complex<T>`, width/fill/alignment/zero padding of the complete
-  value. The specifiers path supports arithmetic components without those
-  outer layout specifications, but rejects default/no-type floating-point
-  formatting (`{}`): independently shortest-formatting both components would
-  require thousands of compile-time `printf` variants. Use an explicit
-  presentation or precision (for example `{:g}` or `{:.2f}`) there. All
-  complex forms, including shortest formatting and outer layout, work on the
-  buffer path.
+- A spec on a custom-formatter argument (`parses_spec`), and formatters returning
+  `layouts<...>` (see [Custom types](#custom-types))
+- {fmt}'s `std::complex` output. The specifiers path prints one layout,
+  `({:g}{:+g}i)`: `(0+2.2i)` where {fmt} prints `2.2i`, `(1+nani)` where
+  it prints `(1+nan i)`, 6 significant digits where it prints the shortest.
+  Shortest digits there would take 39 `printf` formats per part, 39⁴ for two
+  complex values in one print.
 - Unicode-aware string width: the buffer path counts width and string
   precision in display columns like {fmt} (1 per code point, 2 for East
   Asian wide and emoji), so `{:^10}` with `"静夜思"` adds 4 fill. printf's

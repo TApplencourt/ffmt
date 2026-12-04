@@ -717,7 +717,7 @@
     "id": 32,
     "notes": "macOS Apple clang (libc++), specifiers path, -O2, no fast-math",
     "ci": "github:macos-latest",
-    "previous_main_commit": "a46e688ecb5e46aa0cc444de211922d4167cee0e",
+    "previous_main_commit": "df4a19824cffbe684c3b64afdd7f2b442077c18b",
     "device": "host",
     "failed_to_compile": [
       "alternate:1-18",
@@ -726,6 +726,7 @@
       "dynamic:1-22",
       "escape_percent_inplace:1-12",
       "fill:1-32",
+      "formatter_specs:1-19",
       "hexfloat_double:1-22",
       "hexfloat_layout:1-2",
       "hexfloat_rounding:1-10",
@@ -738,6 +739,7 @@
     ],
     "failed_to_run": [
       "buffer_cap:1-23",
+      "complex_layouts:1-9",
       "fast_math:8,15",
       "floats:168",
       "strings:11"
@@ -748,7 +750,7 @@
     "id": 33,
     "notes": "macOS Apple clang (libc++), buffer path, -O2, no fast-math",
     "ci": "github:macos-latest",
-    "previous_main_commit": "a46e688ecb5e46aa0cc444de211922d4167cee0e",
+    "previous_main_commit": "df4a19824cffbe684c3b64afdd7f2b442077c18b",
     "device": "host",
     "failed_to_compile": [
       "sycl_types:1-8",

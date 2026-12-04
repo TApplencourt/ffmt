@@ -99,9 +99,6 @@ template <typename T> FMT_HD T opaque(T v) {
   return x;
 }
 
-template <typename T> struct test_complex : std::false_type {};
-template <typename T> struct test_complex<std::complex<T>> : std::true_type {};
-
 // A float from its bits, at run time. NaN and infinity written as literals
 // or computed (1.0 / 0.0, numeric_limits<T>::infinity()) are undefined under
 // -ffinite-math-only (the fast-math ids), and the sign of 0.0 / 0.0 depends
@@ -111,15 +108,19 @@ FMT_HD T from_bits(std::conditional_t<sizeof(T) == 4, uint32_t, uint64_t> bits) 
   return __builtin_bit_cast(T, opaque(bits));
 }
 
+template <typename T> struct is_complex : std::false_type {};
+template <typename T> struct is_complex<std::complex<T>> : std::true_type {};
+
 // Each argument of a RUN(PRINT(...)) on the device (test_body.inc): a number
 // goes through opaque, so the compiler cannot fold ffmt's code for its value
 // (a user's print takes a run-time value: tests and resource numbers then
 // cover that). Strings stay literals (Intel's %s needs them, #132),
-// pointers and formatter types pass unchanged.
+// pointers and formatter types pass unchanged, except std::complex, whose
+// parts go through opaque too.
 template <typename T> FMT_HD decltype(auto) test_arg(T &&v) {
   if constexpr (std::is_arithmetic_v<std::remove_cvref_t<T>>)
     return opaque(std::remove_cvref_t<T>(v));
-  else if constexpr (test_complex<std::remove_cvref_t<T>>::value)
+  else if constexpr (is_complex<std::remove_cvref_t<T>>::value) // both parts
     return std::remove_cvref_t<T>(opaque(v.real()), opaque(v.imag()));
   else
     return static_cast<T &&>(v);

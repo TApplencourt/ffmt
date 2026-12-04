@@ -753,34 +753,6 @@ consteval size_t walk_literal(char *out, size_t pos = 0) {
 template <typename T>
 concept sycl_printable = std::is_arithmetic_v<T> || std::is_pointer_v<T>;
 
-template <typename T> struct complex_traits {
-  static constexpr bool value = false;
-};
-template <typename T> struct complex_traits<std::complex<T>> {
-  static constexpr bool value = std::is_arithmetic_v<T>;
-  using value_type = T;
-};
-template <typename T>
-concept complex = complex_traits<std::decay_t<T>>::value;
-
-template <typename T> FMT_HD inline bool complex_finite(T value) {
-  if constexpr (!std::floating_point<T>) {
-    return true;
-  } else if constexpr (sizeof(T) == 4 || sizeof(T) == 8) {
-    using bits_t = std::conditional_t<sizeof(T) == 4, uint32_t, uint64_t>;
-    constexpr bits_t sign_bit = bits_t(1) << (sizeof(T) * 8 - 1);
-    constexpr bits_t mant_mask = (bits_t(1) << (std::numeric_limits<T>::digits - 1)) - 1;
-    constexpr bits_t exp_mask = ~sign_bit & ~mant_mask;
-    // Fast-math otherwise assumes the bit-cast input is finite and folds
-    // this test away; the volatile integer store preserves its actual bits.
-    volatile bits_t bits = __builtin_bit_cast(bits_t, value);
-    return (bits & exp_mask) != exp_mask;
-  } else {
-    return value == value && value != std::numeric_limits<T>::infinity() &&
-           value != -std::numeric_limits<T>::infinity();
-  }
-}
-
 // const char*, char*, ... (printed as a string, unless {:p}).
 template <typename T>
 concept c_string = std::is_pointer_v<T> && std::same_as<std::remove_cv_t<std::remove_pointer_t<T>>, char>;
@@ -796,8 +768,21 @@ concept c_string = std::is_pointer_v<T> && std::same_as<std::remove_cv_t<std::re
 // reduce, after recursive expansion, to sycl_printable types.
 // ============================================================
 
+// A formatter's output whose layout depends on the value: one of several
+// format strings, picked at run time by index, all over the same values.
+// Buffer path only. layouts<"({}, {})", "{0}">::formatted<int, int>{1, {x, y}}
+template <detail::fixed_string... Fmts> struct layouts {
+  template <typename... Args> struct formatted {
+    using layout_list = layouts;
+    int index;
+    std::tuple<Args...> values;
+  };
+};
+
 template <detail::fixed_string Fmt, typename... Args>
 struct formatted {
+  using layout_list = layouts<Fmt>;
+  static constexpr int index = 0;
   static constexpr auto format_string = Fmt;
   std::tuple<Args...> values;
 };
@@ -810,12 +795,7 @@ concept has_formatter = requires(T v) {
 };
 
 template <typename T>
-concept sycl_formattable = detail::sycl_printable<T> || detail::complex<T> || has_formatter<T>;
-
-#if !FFMT_BUFFER_PATH
-template <detail::fixed_string Fmt, sycl_formattable... Args>
-inline void print(Args... args);
-#endif
+concept sycl_formattable = detail::sycl_printable<T> || has_formatter<T>;
 
 namespace detail {
 
@@ -949,6 +929,17 @@ struct format_spec {
 
   constexpr char align_or(char def = '>') const { return align ? align : def; }
 };
+
+// What a placeholder of a formatter's string takes from a spec on the
+// formatter's argument: all but the layout, and only what it does not set.
+// "{:.2f}" on "({}{:+}i)": ".2f" for both parts, the second also with '+'.
+constexpr format_spec inherit(format_spec s, const format_spec &from) {
+  if (!s.sign) s.sign = from.sign;
+  s.alt = s.alt || from.alt;
+  if (s.precision < 0 && s.prec_arg < 0) s.precision = from.precision;
+  if (!s.type) s.type = from.type;
+  return s;
+}
 
 // Parse a dynamic width/precision reference ({} or {N}) at data[i] == '{' and
 // advance i past its '}'. auto_idx >= 0 inside an automatically indexed
@@ -1098,6 +1089,18 @@ constexpr bool one_of(char c, const char *set) {
   return false;
 }
 
+#if FFMT_BUFFER_PATH
+// A formatter that takes a spec, as one with a parse() in {fmt}, says so:
+// `static constexpr bool parses_spec = true;`. Its layout (fill, align,
+// width, '0') pads the whole output; each placeholder of the formatter's
+// string inherits the rest (inherit). Without it, a spec is rejected.
+template <typename T>
+concept formatter_parses_spec = requires { requires formatter<T>::parses_spec; };
+#endif
+template <typename... Args>
+consteval void validate_format(const char *s, int len, const format_spec &from = {});
+
+
 // Spec/argument compatibility, following {fmt}'s compile-time checks.
 // Presentation types:
 //   integer: d b B o x X c    bool: d b B o x X s    char: d b B o x X c
@@ -1108,26 +1111,17 @@ constexpr bool one_of(char c, const char *set) {
 template <typename T>
 consteval bool spec_compatible_with_arg(const format_spec &spec) {
   using U = std::decay_t<T>;
-  if constexpr (complex<U>) {
-    using V = typename complex_traits<U>::value_type;
-    format_spec component = spec;
-    component.fill = {};
-    component.align = '\0';
-    component.width = 0;
-    component.width_arg = -1;
-    component.zero_pad = false;
-#if !FFMT_BUFFER_PATH
-    // Padding belongs to the complete complex value, which one printf
-    // conversion cannot express. Intel SPIR-V also lacks dynamic precision.
-    if (spec.align || spec.width || spec.width_arg >= 0 || spec.prec_arg >= 0 || spec.zero_pad)
-      return false;
-    // Two independently shortest-formatted components would require over a
-    // thousand compile-time printf variants for one runtime complex value.
-    if constexpr (std::floating_point<V>)
-      if (!spec.type && spec.precision < 0) return false;
-#endif
-    return spec_compatible_with_arg<V>(component);
+#if FFMT_BUFFER_PATH
+  if constexpr (formatter_parses_spec<U>) {
+    using F = decltype(formatter<U>::format(std::declval<U>()));
+    format_spec from = spec;
+    if (from.prec_arg >= 0) from.precision = 0; // the outer argument's, known at run time
+    [&]<typename... Vs, fixed_string... Fmts>(std::tuple<Vs...> *, layouts<Fmts...>) {
+      (validate_format<Vs...>(Fmts.data, static_cast<int>(flen(Fmts)), from), ...);
+    }(static_cast<decltype(F::values) *>(nullptr), typename F::layout_list{});
+    return true;
   }
+#endif
   constexpr bool is_char = std::same_as<U, char>;
   char t = spec.type;
   bool numeric = std::is_arithmetic_v<U> && !(is_char && (t == '\0' || t == 'c'));
@@ -1149,7 +1143,7 @@ consteval bool spec_compatible_with_arg(const format_spec &spec) {
 // brace structure, argument ids, no mixing of automatic and manual indexing,
 // spec syntax (parse_spec) and spec/argument compatibility.
 template <typename... Args>
-consteval void validate_format(const char *s, int len) {
+consteval void validate_format(const char *s, int len, const format_spec &from) {
   constexpr int n_args = static_cast<int>(sizeof...(Args));
   int auto_idx = 0;
   bool automatic = false, manual = false;
@@ -1162,8 +1156,8 @@ consteval void validate_format(const char *s, int len) {
     if (close >= len || s[close] != '}') consteval_error::invalid_placeholder();
     (ph.index < 0 ? automatic : manual) = true;
     int arg = ph.index < 0 ? auto_idx++ : ph.index;
-    format_spec spec = parse_spec(s, static_cast<int>(ph.spec_beg), close,
-                                     ph.index < 0 ? auto_idx : -1);
+    format_spec spec = inherit(parse_spec(s, static_cast<int>(ph.spec_beg), close,
+                                          ph.index < 0 ? auto_idx : -1), from);
     if (ph.index < 0) auto_idx += spec.dyn_count;
     if (automatic && manual) consteval_error::cannot_mix_automatic_and_manual_indexing();
     if (arg >= n_args) consteval_error::format_argument_index_out_of_range();
@@ -2184,16 +2178,6 @@ template <typename T> FMT_HD inline void write_float_default(fmt_buf &out, T arg
   }
 }
 
-// Workaround for clang-OMP-CUDA -O0 codegen bug: bundle two trailing
-// by-value scalar ints into a struct so dispatch_arg / write_arg_rt can
-// receive them via reference. Two trailing by-value ints on a function
-// called from inside the dispatch_pack lambda triggers alloca aliasing
-// at -O0.
-struct dyn_args { int w; int p; };
-template <bool Specs, typename T>
-FMT_HD inline void write_complex(fmt_buf &out, std::complex<T> arg,
-                                 const format_spec &spec, const dyn_args &dyn);
-
 // Specs: the print also has spec'd args, whose floats share write_float_rt.
 template <bool Specs, typename T> FMT_HD inline void write_arg_default(fmt_buf &out, T arg) {
   using U = std::decay_t<T>;
@@ -2208,8 +2192,6 @@ template <bool Specs, typename T> FMT_HD inline void write_arg_default(fmt_buf &
     else write_float_default(out, arg);
   } else if constexpr (c_string<U>) {
     out.push_str(arg ? arg : "(null)"); // as fmt::printf; fmt::format throws (README)
-  } else if constexpr (complex<U>) {
-    write_complex<Specs>(out, arg, format_spec{}, dyn_args{0, -1});
   } else {
     out.push_str("0x");
     write_uint_direct<16>(out, reinterpret_cast<std::uintptr_t>(arg));
@@ -2217,6 +2199,13 @@ template <bool Specs, typename T> FMT_HD inline void write_arg_default(fmt_buf &
 }
 // ── end: written this way for GPU register pressure ───────────────────────
 
+
+// Workaround for clang-OMP-CUDA -O0 codegen bug: bundle two trailing
+// by-value scalar ints into a struct so dispatch_arg / write_arg_rt can
+// receive them via reference. Two trailing by-value ints on a function
+// called from inside the dispatch_pack lambda triggers alloca aliasing
+// at -O0.
+struct dyn_args { int w; int p; };
 
 // Format one argument with runtime spec — dispatches based on type + etype.
 // No fmt_buf temporaries for bool/char/string; writes directly to out.
@@ -2264,51 +2253,7 @@ FMT_HD inline void write_arg_rt(fmt_buf &out, T arg, const format_spec &spec, co
     } else {
       write_int_rt(out, arg, spec, etype, dyn_w);
     }
-  } else if constexpr (complex<U>) {
-    write_complex<true>(out, arg, spec, dyn);
   }
-}
-
-template <bool Specs, typename T>
-FMT_HD inline void write_complex(fmt_buf &out, std::complex<T> arg,
-                                 const format_spec &spec, const dyn_args &dyn) {
-  int content_start = out.len;
-  format_spec component = spec;
-  component.fill = {};
-  component.align = '\0';
-  component.width = 0;
-  component.width_arg = -1;
-  component.zero_pad = false;
-  dyn_args component_dyn{0, dyn.p};
-  bool has_real = arg.real() != T(0);
-  if (has_real) {
-    out.push('(');
-    if constexpr (Specs) write_arg_rt(out, arg.real(), component, component_dyn);
-    else write_arg_default<false>(out, arg.real());
-    component.sign = '+';
-    if constexpr (Specs) {
-      write_arg_rt(out, arg.imag(), component, component_dyn);
-    } else {
-      format_spec force_plus{};
-      force_plus.sign = '+';
-      write_arg_rt(out, arg.imag(), force_plus, component_dyn);
-    }
-  } else {
-    if constexpr (Specs) write_arg_rt(out, arg.imag(), component, component_dyn);
-    else write_arg_default<false>(out, arg.imag());
-  }
-  if (!complex_finite(arg.imag())) out.push(' ');
-  out.push('i');
-  if (has_real) out.push(')');
-
-  fill_char fill = spec.fill;
-  char align = spec.align_or('<');
-  if (spec.zero_pad && !spec.align) {
-    fill.data[0] = '0';
-    fill.size = 1;
-    align = '>';
-  }
-  pad_in_place(out, content_start, '\0', nullptr, 0, 0, fill, align, dyn.w);
 }
 
 // ============================================================
@@ -2355,11 +2300,31 @@ FMT_HD inline void write_literal_segment(fmt_buf &out, const char *str, int from
 // (for formatter inner sub-strings) but its definition wants dispatch_arg.
 template <sycl_formattable... Args>
 FMT_HD inline void format_lit_rt(fmt_buf &out, const char *fmt, int fmt_len, Args... args);
-template <sycl_formattable... Args>
-FMT_HD inline void format_lit_specs_rt(fmt_buf &out, const char *fmt, int fmt_len, Args... args);
+template <bool Inherit, sycl_formattable... Args>
+FMT_HD inline void format_lit_specs_rt(fmt_buf &out, const char *fmt, int fmt_len,
+                                       const format_spec &from, Args... args);
+
+// Walk the layout of a formatter's output that its index picks. Inherit: a
+// spec on the argument, which each placeholder inherits.
+template <bool Inherit, fixed_string... Fmts, typename... Vs>
+FMT_HD inline void walk_layout(fmt_buf &out, layouts<Fmts...>, int index, const format_spec &from,
+                               Vs... vs) {
+  int i = 0;
+  ([&] {
+    if (i++ != index) return;
+    constexpr auto f = Fmts;
+    constexpr int n = static_cast<int>(flen(f));
+    if constexpr (Inherit || any_spec(f.data, n)) {
+      validate_format<Vs...>(f.data, n);
+      format_lit_specs_rt<Inherit>(out, f.data, n, from, vs...);
+    } else {
+      format_lit_rt(out, f.data, n, vs...);
+    }
+  }(), ...);
+}
 
 // Per-arg dispatch. Primitives use the spec-aware writers; formatter args
-// recurse into format_lit_rt on the formatter's inner format string + values.
+// recurse into walk_layout on the formatter's inner format string + values.
 // if constexpr: each arg instantiates only its branch (formatter<T> is
 // undefined for a primitive T).
 template <bool Specs, typename... Args>
@@ -2368,7 +2333,7 @@ FMT_HD inline void dispatch_arg(fmt_buf &out, int idx, bool has_spec,
                          Args&&... args) {
   dispatch_pack(idx,
     [&]<typename T>(T arg) {
-      if constexpr (sycl_printable<std::decay_t<T>> || complex<std::decay_t<T>>) {
+      if constexpr (sycl_printable<std::decay_t<T>>) {
         if constexpr (Specs) {
           if (has_spec) write_arg_rt(out, arg, spec, dyn);
           else write_arg_default<true>(out, arg);
@@ -2376,23 +2341,27 @@ FMT_HD inline void dispatch_arg(fmt_buf &out, int idx, bool has_spec,
           write_arg_default<false>(out, arg); // never instantiates write_arg_rt
         }
       } else {
-        // has_formatter<T>: a spec on a custom arg is rejected at compile
-        // time (spec_compatible_with_arg); walk the formatter's own string.
+        // has_formatter<T>: walk the formatter's own string(s). A spec (only
+        // where parses_spec) passes on to its placeholders; its layout pads
+        // the whole output.
         auto inner = ::ffmt::formatter<std::decay_t<T>>::format(arg);
-        constexpr auto inner_fmt = decltype(inner)::format_string;
-        std::apply(
-            [&](auto... vs) {
-              if constexpr (any_spec(decltype(inner)::format_string.data,
-                                            static_cast<int>(flen(decltype(inner)::format_string)))) {
-                validate_format<std::decay_t<decltype(vs)>...>(
-                    decltype(inner)::format_string.data,
-                    static_cast<int>(flen(decltype(inner)::format_string)));
-                format_lit_specs_rt(out, inner_fmt.data, static_cast<int>(flen(inner_fmt)), vs...);
-              } else {
-                format_lit_rt(out, inner_fmt.data, static_cast<int>(flen(inner_fmt)), vs...);
-              }
-            },
-            inner.values);
+        using layout_list = typename decltype(inner)::layout_list;
+        if constexpr (Specs && formatter_parses_spec<std::decay_t<T>>) {
+          if (has_spec) {
+            int content_start = out.len;
+            format_spec from = spec;
+            from.precision = static_cast<int16_t>(dyn.p);
+            std::apply([&](auto... vs) { walk_layout<true>(out, layout_list{}, inner.index, from, vs...); },
+                       inner.values);
+            fill_char fill = spec.fill;
+            char align = spec.align_or('<'); // padded as a string
+            if (spec.zero_pad && !spec.align) { fill.data[0] = '0'; align = '>'; }
+            pad_in_place(out, content_start, '\0', nullptr, 0, 0, fill, align, dyn.w);
+            return;
+          }
+        }
+        std::apply([&](auto... vs) { walk_layout<false>(out, layout_list{}, inner.index, spec, vs...); },
+                   inner.values);
       }
     }, args...);
 }
@@ -2436,8 +2405,9 @@ FMT_HD inline void format_lit_rt(fmt_buf &out, const char *fmt, int fmt_len, Arg
   write_literal_segment(out, fmt, pos, fmt_len);
 }
 
-template <sycl_formattable... Args>
-FMT_HD inline void format_lit_specs_rt(fmt_buf &out, const char *fmt, int fmt_len, Args... args) {
+template <bool Inherit, sycl_formattable... Args>
+FMT_HD inline void format_lit_specs_rt(fmt_buf &out, const char *fmt, int fmt_len,
+                                       [[maybe_unused]] const format_spec &from, Args... args) {
   int pos = 0;
   int auto_idx = 0;
   while (true) {
@@ -2449,8 +2419,10 @@ FMT_HD inline void format_lit_specs_rt(fmt_buf &out, const char *fmt, int fmt_le
                                   static_cast<int>(ph->close),
                                   ph->index < 0 ? auto_idx + 1 : -1);
     if (ph->index < 0) auto_idx += 1 + spec.dyn_count;
+    if constexpr (Inherit) spec = inherit(spec, from);
     dyn_args dyn = resolve_dyn_args(spec, args...);
-    dispatch_arg<true>(out, idx, ph->has_spec && ph->close > ph->spec_beg, spec, dyn, args...);
+    dispatch_arg<true>(out, idx, Inherit || (ph->has_spec && ph->close > ph->spec_beg), spec, dyn,
+                       args...);
     pos = static_cast<int>(ph->close) + 1;
   }
   write_literal_segment(out, fmt, pos, fmt_len);
@@ -2555,25 +2527,17 @@ inline constexpr auto inner_format_string =
 
 template <typename T> consteval size_t n_values() {
   if constexpr (sycl_printable<T>) return 1;
-  else if constexpr (complex<T>) return 2;
   else return std::tuple_size_v<decltype(formatter<T>::format(std::declval<T>()).values)>;
 }
 
 struct splice_arg {
   size_t base = 0;             // index of its first value in the flattened list
   const char *inner = nullptr; // custom formatter's format string,
-  int len = -1;                // -2 for complex, -1 for a printable value
-  bool unsigned_value = false;
-  bool bool_value = false;
+  int len = -1;                // or len < 0 for a printable value
 };
 
 template <typename T> consteval splice_arg splice_arg_of(size_t base) {
   if constexpr (sycl_printable<T>) return {base};
-  else if constexpr (complex<T>) {
-    using V = typename complex_traits<std::decay_t<T>>::value_type;
-    return {base, nullptr, -2,
-            std::unsigned_integral<V> && !std::same_as<V, bool>, std::same_as<V, bool>};
-  }
   else return {base, inner_format_string<T>.data, static_cast<int>(flen(inner_format_string<T>))};
 }
 
@@ -2586,8 +2550,7 @@ template <typename... Args> struct splice_table {
 };
 
 // Writes (out != nullptr) or measures the spliced format string.
-template <unsigned Variant, typename... Args>
-consteval size_t splice(char *out, const char *s, int len) {
+template <typename... Args> consteval size_t splice(char *out, const char *s, int len) {
   constexpr splice_table<Args...> tab;
   size_t op = 0;
   auto put = [&](char c) { if (out) out[op] = c; op++; };
@@ -2615,47 +2578,6 @@ consteval size_t splice(char *out, const char *s, int len) {
   };
   reindex(s, len, 0, [&](size_t i, size_t, const char *spec, const char *spec_end) {
     const splice_arg &a = tab.a[i];
-    if (a.len == -2) {
-      format_spec outer{};
-      if (spec < spec_end) outer = parse_spec(spec, 1, static_cast<int>(spec_end - spec));
-      int form = (Variant >> (2 * i)) & 3;
-      bool has_real = (form & 2) != 0;
-      auto component = [&](size_t offset, bool imaginary) {
-        format_spec selected = outer;
-        if (selected.type == 'c') selected.sign = '\0';
-        bool literal_plus = imaginary && has_real && a.unsigned_value && selected.type != 'c';
-        if (imaginary && has_real && !a.unsigned_value && !a.bool_value && selected.type != 'c')
-          selected.sign = '+';
-        if (literal_plus) put('+');
-        put('{');
-        char d[20];
-        int k = 0;
-        for (size_t v = a.base + offset; k == 0 || v; v /= 10)
-          d[k++] = static_cast<char>('0' + v % 10);
-        while (k) put(d[--k]);
-        if (selected.sign || selected.alt || selected.precision >= 0 || selected.type) {
-          put(':');
-          if (selected.sign) put(selected.sign);
-          if (selected.alt) put('#');
-          if (selected.precision >= 0) {
-            put('.');
-            char p[6];
-            int n = 0;
-            for (int v = selected.precision; n == 0 || v; v /= 10)
-              p[n++] = static_cast<char>('0' + v % 10);
-            while (n) put(p[--n]);
-          }
-          if (selected.type) put(selected.type);
-        }
-        put('}');
-      };
-      if (has_real) { put('('); component(0, false); }
-      component(1, true);
-      if (form & 1) put(' ');
-      put('i');
-      if (has_real) put(')');
-      return;
-    }
     // len, not a null test: GCC rejects comparing a variable template's
     // address with null in a constant expression.
     if (a.len < 0) placeholder(0, a.base, spec, spec_end);
@@ -2664,48 +2586,15 @@ consteval size_t splice(char *out, const char *s, int len) {
   return op;
 }
 
-template <fixed_string Fmt, unsigned Variant = 0, typename... Args> consteval auto splice_format() {
-  fixed_string<splice<Variant, Args...>(nullptr, Fmt.data, static_cast<int>(flen(Fmt))) + 1> r{};
-  splice<Variant, Args...>(r.data, Fmt.data, static_cast<int>(flen(Fmt)));
+template <fixed_string Fmt, typename... Args> consteval auto splice_format() {
+  fixed_string<splice<Args...>(nullptr, Fmt.data, static_cast<int>(flen(Fmt))) + 1> r{};
+  splice<Args...>(r.data, Fmt.data, static_cast<int>(flen(Fmt)));
   return r;
 }
 
 template <typename T> constexpr auto values_of(T arg) {
   if constexpr (sycl_printable<T>) return std::tuple<T>{arg};
-  else if constexpr (complex<T>) return std::tuple{arg.real(), arg.imag()};
   else return formatter<T>::format(arg).values;
-}
-
-template <fixed_string Fmt, unsigned Variant = 0, size_t I = 0, typename... Args>
-inline void print_complex(const std::tuple<Args...> &args) {
-  if constexpr (I == sizeof...(Args)) {
-    auto values = std::apply([](const auto &...v) { return std::tuple_cat(values_of(v)...); }, args);
-    std::apply(
-        [](auto &...v) {
-          ::ffmt::print<splice_format<Fmt, Variant, Args...>()>(v...);
-        }, values);
-  } else {
-    using T = std::tuple_element_t<I, std::tuple<Args...>>;
-    if constexpr (complex<T>) {
-      auto value = std::get<I>(args);
-      using V = typename complex_traits<std::decay_t<T>>::value_type;
-      if constexpr (!std::floating_point<V>) {
-        if (value.real() != V(0)) print_complex<Fmt, Variant | (2u << (2 * I)), I + 1>(args);
-        else print_complex<Fmt, Variant, I + 1>(args);
-      } else {
-        unsigned form = (value.real() != V(0) ? 2u : 0u) |
-                        (!complex_finite(value.imag()) ? 1u : 0u);
-        switch (form) {
-        case 0: print_complex<Fmt, Variant, I + 1>(args); break;
-        case 1: print_complex<Fmt, Variant | (1u << (2 * I)), I + 1>(args); break;
-        case 2: print_complex<Fmt, Variant | (2u << (2 * I)), I + 1>(args); break;
-        default: print_complex<Fmt, Variant | (3u << (2 * I)), I + 1>(args); break;
-        }
-      }
-    } else {
-      print_complex<Fmt, Variant, I + 1>(args);
-    }
-  }
 }
 
 } // namespace formatter_expand
@@ -2734,15 +2623,13 @@ template <detail::fixed_string Fmt, sycl_formattable... Args>
 inline void print(Args... args) {
   // Validated first, so that a bad index fails here, not inside the splicer.
   detail::validate_format<std::decay_t<Args>...>(Fmt.data, static_cast<int>(detail::flen(Fmt)));
-  if constexpr ((detail::complex<std::decay_t<Args>> || ...)) {
-    detail::formatter_expand::print_complex<Fmt>(std::tuple<Args...>(args...));
-  } else if constexpr ((detail::sycl_printable<std::decay_t<Args>> && ...)) {
+  if constexpr ((detail::sycl_printable<std::decay_t<Args>> && ...)) {
     detail::specifiers_path::print<Fmt>(args...);
   } else { // splice the custom formatters in (compile time) and print that
     auto values = std::tuple_cat(detail::formatter_expand::values_of(args)...);
     std::apply(
         [](auto &...vs) {
-          print<detail::formatter_expand::splice_format<Fmt, 0, std::decay_t<Args>...>()>(vs...);
+          print<detail::formatter_expand::splice_format<Fmt, std::decay_t<Args>...>()>(vs...);
         },
         values);
   }
@@ -2855,6 +2742,33 @@ struct formatter<::sycl::nd_item<N>> {
 } // namespace ffmt
 
 #endif // FFMT_ACPP || FFMT_DPCPP
+
+namespace ffmt {
+namespace detail {
+template <typename T> FMT_HD constexpr bool is_finite(T v) {
+  constexpr auto mask = dragonbox::exponent_mask<T>();
+  return (__builtin_bit_cast(decltype(mask), v) & mask) != mask;
+}
+} // namespace detail
+
+// std::complex as {fmt}'s <fmt/std.h> on the buffer path: "(1+2.2i)", "2.2i",
+// "(1+nan i)". The specifiers path prints one layout, with %g, not shortest
+// digits (39 printf formats per part there): README, Backend differences.
+template <typename T>
+  requires std::same_as<T, float> || std::same_as<T, double>
+struct formatter<std::complex<T>> {
+  static constexpr bool parses_spec = true; // as {fmt}'s: "{:.2f}", "{:>20}"
+  static constexpr auto format(std::complex<T> c) {
+#if FFMT_BUFFER_PATH
+    int layout = (c.real() != 0 ? 0 : 2) + (detail::is_finite(c.imag()) ? 0 : 1);
+    return layouts<"({}{:+}i)", "({}{:+} i)", "{1}i", "{1} i">::formatted<T, T>{
+        layout, {c.real(), c.imag()}};
+#else
+    return formatted<"({:g}{:+g}i)", T, T>{{c.real(), c.imag()}};
+#endif
+  }
+};
+} // namespace ffmt
 
 // Convenience macro — nicer syntax without explicit template angle brackets
 #if FFMT_BUFFER_PATH
