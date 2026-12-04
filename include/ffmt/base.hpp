@@ -2289,10 +2289,7 @@ FMT_HD inline void dispatch_arg(fmt_buf &out, int idx, bool has_spec,
 // The format loop, for print's format string and a formatter's: parses the
 // (compile-time validated) string at run time and dispatches each
 // placeholder to dispatch_arg. Without Specs, its code generation stays
-// independent of spec support (no parse_spec, no write_arg_rt). Args by
-// value, or references where print_rt says so (Args&...): a print with
-// specs passes its arguments by reference, which kept them out of
-// registers.
+// independent of spec support (no parse_spec, no write_arg_rt).
 template <bool Specs, typename... Args>
 FMT_HD inline void format_rt(fmt_buf &out, const char *fmt, int fmt_len, Args... args) {
   int pos = 0;
@@ -2379,9 +2376,6 @@ FMT_HD inline void flush_buf(fmt_buf &out, bool escape_pct = true) {
 template <bool Newline, bool Specs, sycl_formattable... Args>
 FFMT_PRINT_RT_NOINLINE FMT_HD inline void print_rt(const print_string<std::type_identity_t<Args>...> &ps, Args... args) {
   fmt_buf out;
-  // GPU register pressure: a print with specs passes its arguments by
-  // reference (Args&...). By value, id 36 grew from 39 to 46 registers in
-  // most kernels and id 38 spilled more (#123). Measure before changing.
   if constexpr (Specs) format_rt<true, Args &...>(out, ps.str, ps.len, args...);
   else format_rt<false>(out, ps.str, ps.len, args...);
   // Not push(): a truncated line must still end in '\n', or the next print
