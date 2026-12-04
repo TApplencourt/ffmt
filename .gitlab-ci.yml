@@ -45,22 +45,20 @@ workflow:
   # GitLab time includes Cobalt waits on single-node queues.
   timeout: 24h
   # The build tree and the GPU runtimes' kernel caches go to /vast: the
-  # runner user's $HOME has a small quota. One directory per job name, safe
-  # because resource_group runs one job of a name at a time. The caches
-  # persist across jobs: AdaptiveCpp and chipStar compile kernels at run
-  # time, and a cache hit saves minutes. AdaptiveCpp keys its cache by the
-  # executable's path, so build/ keeps its path and is emptied instead.
-  # results/ stays in the checkout for the artifact.
+  # runner user's $HOME has a small quota. Jobs run as the user who started
+  # the pipeline, so one directory per user and job name; resource_group runs
+  # one job of a name at a time. The caches persist across jobs: AdaptiveCpp
+  # and chipStar compile kernels at run time, and a cache hit saves minutes.
+  # AdaptiveCpp keys its cache by the executable's path, so build/ keeps its
+  # path and is emptied instead. umask 002: the parent directories are shared
+  # by the users. results/ stays in the checkout for the artifact.
   variables:
     FFMT_RUNTIME_ROOT: /vast/projects/intel_anl_shared/ffmt-ci/releases/20261110-r1
-    FFMT_CI_WORK: /vast/projects/intel_anl_shared/ffmt-ci/ci/$CI_JOB_NAME
-    ACPP_APPDB_DIR: $FFMT_CI_WORK/cache/acpp
-    CHIP_MODULE_CACHE_DIR: $FFMT_CI_WORK/cache/chipStar
-    NEO_CACHE_DIR: $FFMT_CI_WORK/cache/neo
-    AMD_COMGR_CACHE_DIR: $FFMT_CI_WORK/cache/comgr
-    CUDA_CACHE_PATH: $FFMT_CI_WORK/cache/nv
   before_script:
-    - rm -rf "$FFMT_CI_WORK/build" && mkdir -p "$FFMT_CI_WORK/build" "$FFMT_CI_WORK/cache"
+    - export FFMT_CI_WORK=/vast/projects/intel_anl_shared/ffmt-ci/ci/$(id -un)/$CI_JOB_NAME
+    - export ACPP_APPDB_DIR=$FFMT_CI_WORK/cache/acpp CHIP_MODULE_CACHE_DIR=$FFMT_CI_WORK/cache/chipStar
+    - export NEO_CACHE_DIR=$FFMT_CI_WORK/cache/neo AMD_COMGR_CACHE_DIR=$FFMT_CI_WORK/cache/comgr CUDA_CACHE_PATH=$FFMT_CI_WORK/cache/nv
+    - rm -rf "$FFMT_CI_WORK/build" && (umask 002 && mkdir -p "$FFMT_CI_WORK/build" "$FFMT_CI_WORK/cache")
     - rm -rf build && ln -s "$FFMT_CI_WORK/build" build
   script:
     - test/run_ids.sh $($PYTHON test/check_id.py --list "jlse:$CI_JOB_NAME")
