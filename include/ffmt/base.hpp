@@ -2248,15 +2248,13 @@ FMT_HD inline void write_literal_segment(fmt_buf &out, const char *str, int from
 // Shorter forms print the same but grew kernels in the CI resources check
 // (registers, private memory, spills; test/resource_usage.py). Measure
 // before changing.
-// Forward decl: the literal-walking format loop is needed by dispatch_arg
-// (for formatter inner sub-strings) but its definition wants dispatch_arg.
-template <sycl_formattable... Args>
-FMT_HD inline void format_lit_rt(fmt_buf &out, const char *fmt, int fmt_len, Args... args);
-template <sycl_formattable... Args>
-FMT_HD inline void format_lit_specs_rt(fmt_buf &out, const char *fmt, int fmt_len, Args... args);
+// Forward decl: the format loop is needed by dispatch_arg (for formatter
+// inner sub-strings) but its definition wants dispatch_arg.
+template <bool Specs, sycl_formattable... Args>
+FMT_HD inline void format_rt(fmt_buf &out, const char *fmt, int fmt_len, Args... args);
 
 // Per-arg dispatch. Primitives use the spec-aware writers; formatter args
-// recurse into format_lit_rt on the formatter's inner format string + values.
+// recurse into format_rt on the formatter's inner format string + values.
 // if constexpr: each arg instantiates only its branch (formatter<T> is
 // undefined for a primitive T).
 template <bool Specs, typename... Args>
@@ -2276,78 +2274,44 @@ FMT_HD inline void dispatch_arg(fmt_buf &out, int idx, bool has_spec,
         // has_formatter<T>: a spec on a custom arg is rejected at compile
         // time (spec_compatible_with_arg); walk the formatter's own string.
         auto inner = ::ffmt::formatter<std::decay_t<T>>::format(arg);
-        constexpr auto inner_fmt = decltype(inner)::format_string;
+        constexpr auto f = decltype(inner)::format_string;
+        constexpr int n = static_cast<int>(flen(f));
         std::apply(
             [&](auto... vs) {
-              if constexpr (any_spec(decltype(inner)::format_string.data,
-                                            static_cast<int>(flen(decltype(inner)::format_string)))) {
-                validate_format<std::decay_t<decltype(vs)>...>(
-                    decltype(inner)::format_string.data,
-                    static_cast<int>(flen(decltype(inner)::format_string)));
-                format_lit_specs_rt(out, inner_fmt.data, static_cast<int>(flen(inner_fmt)), vs...);
-              } else {
-                format_lit_rt(out, inner_fmt.data, static_cast<int>(flen(inner_fmt)), vs...);
-              }
+              if constexpr (any_spec(f.data, n)) validate_format<std::decay_t<decltype(vs)>...>(f.data, n);
+              format_rt<any_spec(f.data, n)>(out, f.data, n, vs...);
             },
             inner.values);
       }
     }, args...);
 }
 
-// Top-level walker: parses the (compile-time validated) format string at
-// run time and dispatches each placeholder to dispatch_arg.
-template <sycl_formattable... Args, typename... A2>
-FMT_HD inline void format_rt(fmt_buf &out, const print_string<Args...> &ps, A2&&... args) {
-  int pos = 0;
-  int auto_idx = 0;
-  while (auto ph = find_placeholder(ps.str, ps.len, pos)) {
-    const placeholder_info &info = ph.info;
-    write_literal_segment(out, ps.str, pos, static_cast<int>(info.open));
-    int idx = info.index >= 0 ? info.index : auto_idx;
-    format_spec spec = parse_spec(ps.str, static_cast<int>(info.spec_beg),
-                                  static_cast<int>(info.close),
-                                  info.index < 0 ? auto_idx + 1 : -1);
-    if (info.index < 0) auto_idx += 1 + spec.dyn_count;
-    dyn_args dyn = resolve_dyn_args(spec, args...);
-    dispatch_arg<true>(out, idx, info.has_spec && info.close > info.spec_beg, spec, dyn, args...);
-    pos = static_cast<int>(info.close) + 1;
-  }
-  write_literal_segment(out, ps.str, pos, ps.len);
-}
-
-// No-spec inner walker: keep its code generation independent of spec support.
-template <sycl_formattable... Args>
-FMT_HD inline void format_lit_rt(fmt_buf &out, const char *fmt, int fmt_len, Args... args) {
-  int pos = 0;
-  int auto_idx = 0;
-  format_spec empty{};
-  while (true) {
-    auto ph = find_placeholder(fmt, fmt_len, pos);
-    if (!ph) break;
-    write_literal_segment(out, fmt, pos, static_cast<int>(ph->open));
-    int idx = (ph->index >= 0) ? ph->index : auto_idx++;
-    dyn_args dyn{0, -1};
-    dispatch_arg<false>(out, idx, /*has_spec*/ false, empty, dyn, args...);
-    pos = static_cast<int>(ph->close) + 1;
-  }
-  write_literal_segment(out, fmt, pos, fmt_len);
-}
-
-template <sycl_formattable... Args>
-FMT_HD inline void format_lit_specs_rt(fmt_buf &out, const char *fmt, int fmt_len, Args... args) {
+// The format loop, for print's format string and a formatter's: parses the
+// (compile-time validated) string at run time and dispatches each
+// placeholder to dispatch_arg. Without Specs, its code generation stays
+// independent of spec support (no parse_spec, no write_arg_rt).
+template <bool Specs, sycl_formattable... Args>
+FMT_HD inline void format_rt(fmt_buf &out, const char *fmt, int fmt_len, Args... args) {
   int pos = 0;
   int auto_idx = 0;
   while (true) {
     auto ph = find_placeholder(fmt, fmt_len, pos);
     if (!ph) break;
     write_literal_segment(out, fmt, pos, static_cast<int>(ph->open));
-    int idx = (ph->index >= 0) ? ph->index : auto_idx;
-    format_spec spec = parse_spec(fmt, static_cast<int>(ph->spec_beg),
-                                  static_cast<int>(ph->close),
-                                  ph->index < 0 ? auto_idx + 1 : -1);
-    if (ph->index < 0) auto_idx += 1 + spec.dyn_count;
-    dyn_args dyn = resolve_dyn_args(spec, args...);
-    dispatch_arg<true>(out, idx, ph->has_spec && ph->close > ph->spec_beg, spec, dyn, args...);
+    if constexpr (Specs) {
+      int idx = (ph->index >= 0) ? ph->index : auto_idx;
+      format_spec spec = parse_spec(fmt, static_cast<int>(ph->spec_beg),
+                                    static_cast<int>(ph->close),
+                                    ph->index < 0 ? auto_idx + 1 : -1);
+      if (ph->index < 0) auto_idx += 1 + spec.dyn_count;
+      dyn_args dyn = resolve_dyn_args(spec, args...);
+      dispatch_arg<true>(out, idx, ph->has_spec && ph->close > ph->spec_beg, spec, dyn, args...);
+    } else {
+      int idx = (ph->index >= 0) ? ph->index : auto_idx++;
+      format_spec empty{};
+      dyn_args dyn{0, -1};
+      dispatch_arg<false>(out, idx, /*has_spec*/ false, empty, dyn, args...);
+    }
     pos = static_cast<int>(ph->close) + 1;
   }
   write_literal_segment(out, fmt, pos, fmt_len);
@@ -2397,8 +2361,8 @@ FMT_HD inline void flush_buf(fmt_buf &out, bool escape_pct = true) {
 // Shorter forms print the same but grew kernels in the CI resources check
 // (registers, private memory, spills; test/resource_usage.py). Measure
 // before changing.
-// One print: the buffer, format_rt for a format string with specs or the
-// spec-less format_lit_rt, '\n' for println, the emit. Out of line, the
+// One print: the buffer, format_rt (with spec support where the format
+// string has specs), '\n' for println, the emit. Out of line, the
 // arguments by value: inlined, its buffer joined the caller's frame (OpenMP
 // regions: +32 bytes of private memory); by reference, the caller kept the
 // arguments in memory.
@@ -2414,8 +2378,7 @@ FMT_HD inline void flush_buf(fmt_buf &out, bool escape_pct = true) {
 template <bool Newline, bool Specs, sycl_formattable... Args>
 FFMT_PRINT_RT_NOINLINE FMT_HD inline void print_rt(const print_string<std::type_identity_t<Args>...> &ps, Args... args) {
   fmt_buf out;
-  if constexpr (Specs) format_rt(out, ps, args...);
-  else format_lit_rt(out, ps.str, ps.len, args...);
+  format_rt<Specs>(out, ps.str, ps.len, args...);
   // Not push(): a truncated line must still end in '\n', or the next print
   // gets glued onto it. data[] has 32 bytes past cap for this (fmt_buf).
   if constexpr (Newline) out.data[out.len++] = '\n';
@@ -2572,14 +2535,14 @@ inline void println(Args... args) {
 // for both primitive and formatter args. The format literal is captured by
 // print_string's consteval ctor (so no NTTP at the call site). format_rt
 // dispatches primitive args to the spec-aware writers; formatter args
-// recurse into the inner walker on the formatter's sub-format-string.
+// recurse into it on the formatter's sub-format-string.
 // ── begin: written this way for GPU register pressure ─────────────────────
 // Shorter forms print the same but grew kernels in the CI resources check
 // (registers, private memory, spills; test/resource_usage.py). Measure
 // before changing.
 // Always inlined, so that ps.has_specs folds where ps is a constant: a
 // print<double> function would be shared by every print with one double
-// argument, and a print without specs would bring format_rt along.
+// argument, and a print without specs would bring format_rt<true> along.
 template <sycl_formattable... Args>
 FMT_HD [[gnu::always_inline]] inline void print(const detail::print_string<std::type_identity_t<Args>...> &ps, Args... args) {
   if (ps.has_specs) detail::buffer_path::print_rt<false, true, Args...>(ps, args...);
