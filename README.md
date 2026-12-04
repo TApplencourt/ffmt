@@ -188,30 +188,11 @@ FFMT_PRINTLN("position = {}", vec3{1.0f, 2.0f, 3.0f});
 // → position = (1, 2, 3)
 ```
 
-A formatter takes a spec only when it says so, as one with a `parse()` in
-{fmt}: `static constexpr bool parses_spec = true;`. On the buffer path that
-spec applies to its placeholders, and its fill, align, width and `0` pad the
-whole output: with it, `vec3`'s `{:.2f}` prints `(1.00, 2.00, 3.00)` and
-`{:>16}` prints `       (1, 2, 3)`. A placeholder keeps what its own spec
-sets. The built-in `std::complex` formatter takes one; the SYCL ones do not.
-
-When the layout depends on the value, `format` returns one of several
-format strings over the same values, picked by an index at run time
-(buffer path only). The built-in `std::complex` formatter does this:
-
-```cpp
-return layouts<"({}{:+}i)", "({}{:+} i)", "{1}i", "{1} i">::formatted<T, T>{
-    layout, {c.real(), c.imag()}};  // layout: 0 to 3
-```
-
 ### Restrictions
 
-A format spec (`{:>5}`) on a custom-formatter argument without
-`parses_spec` is rejected at compile time, as {fmt} does for a formatter
-without a spec parser. On the specifiers path it is rejected with
-`parses_spec` too, and so is a formatter returning `layouts<...>`.
-Positional indices (`{1} {0}`, also inside a formatter's own string) are
-supported.
+A format spec (`{:>5}`) on a custom-formatter argument is rejected at compile
+time, as {fmt} does for a formatter without a spec parser. Positional
+indices (`{1} {0}`, also inside a formatter's own string) are supported.
 
 ### Floating-point: FTZ/DAZ depends on the runtime
 
@@ -268,9 +249,8 @@ Features only available on the buffer path:
   unsigned values use an explicit `0x`/`0X` prefix so zero matches {fmt}'s
   `0x0`/`0X0` rather than printf's unprefixed `%#x` output.
 - Dynamic width/precision (`{:{}}`, `{:.{}}`)
-- A spec on a custom-formatter argument (`parses_spec`), and formatters returning
-  `layouts<...>` (see [Custom types](#custom-types))
-- {fmt}'s `std::complex` output. The specifiers path prints one layout,
+- {fmt}'s `std::complex` output, specs included (`{:.2f}`, `{:>20}`). The
+  specifiers path takes plain `{}` only and prints one layout,
   `({:g}{:+g}i)`: `(0+2.2i)` where {fmt} prints `2.2i`, `(1+nani)` where
   it prints `(1+nan i)`, 6 significant digits where it prints the shortest.
   Shortest digits there would take 39 `printf` formats per part, 39⁴ for two

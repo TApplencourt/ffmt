@@ -1,7 +1,7 @@
 // std::complex where both paths print {fmt}'s output: a non-zero real part,
 // a finite imaginary part, at most 6 significant digits (the specifiers
 // path's "(%g%+gi)"). What only the buffer path prints like {fmt} is in
-// test_complex_layouts.cpp; specs, in test_formatter_specs.cpp.
+// test_complex_layouts.cpp; specs, in test_complex_specs.cpp.
 #ifndef TEST_INC
 #define TEST_NAME complex
 #define TEST_INC "test_complex.cpp"
