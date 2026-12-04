@@ -18,7 +18,7 @@ jobs:
     # ids (goal test) go to the id job; resource_jobs to the resources job:
     # a head and a base job for each id of goal build (the GPU ids, all at
     # -O2: register and memory use only matter where the code is optimized).
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     outputs:
       ids: ${{ steps.m.outputs.ids }}
       resource_jobs: ${{ steps.m.outputs.resource_jobs }}
@@ -76,7 +76,7 @@ jobs:
     # job's check_id.py wrote. An id with no row did not get that far.
     needs: [matrix, id, resources]
     if: always()
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v6
       - uses: actions/download-artifact@v8
@@ -101,6 +101,7 @@ jobs:
     # resources-summary compares.
     needs: matrix
     name: id ${{ matrix.id }} (${{ matrix.notes }}), ${{ matrix.side }}
+    # 24.04: the GPU ids install toolchains from ubuntu2404 repos (CUDA).
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -152,7 +153,7 @@ jobs:
     name: GPU resources non-regression
     needs: resources
     if: always()
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v6
       - uses: actions/download-artifact@v8
@@ -168,14 +169,14 @@ jobs:
     # Every whole program in README.md is a copy of a file in examples/,
     # which the ids above build and run (FFMT_EXTRA_FILES).
     name: README examples match examples/
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v6
       - run: python3 test/check_readme.py
 
   checker:
     name: unit tests of the test scripts
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v6
       - run: python3 -m unittest discover -s test -p 'test_*.py' -v
@@ -183,7 +184,7 @@ jobs:
   ruff:
     # ruff.toml: the settings; ruff is pinned, as its default rules change.
     name: ruff check and format
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v6
       - run: pipx run ruff==0.17.6 check .
@@ -194,14 +195,12 @@ jobs:
     # (34 specifiers path, 35 buffer path; every test binary),
     # must not drop against the base branch.
     name: coverage non-regression
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v6
         with:
           # Need the base branch for the comparison build.
           fetch-depth: 0
-      - name: Install llvm
-        run: sudo apt-get update && sudo apt-get install -y llvm
       - name: Pick base ref
         id: base
         run: |
@@ -215,6 +214,8 @@ jobs:
       - name: Coverage on base
         run: |
           git worktree add ../base ${{ steps.base.outputs.ref }}
+          # This branch's setups: base and head built by the same compiler.
+          cp test/setup/setup_34.sh test/setup/setup_35.sh ../base/test/setup/
           cd ../base
           if [ -x test/run_id.sh ]; then
             # Test binaries are in build/id-<id>/bin/; a base that predates
@@ -230,7 +231,7 @@ jobs:
           # This branch's copy of the script, so base and head are measured
           # the same way.
           python3 "$GITHUB_WORKSPACE/.github/scripts/coverage_union.py" \
-            "$(clang++ -print-prog-name=llvm-cov)" "$(clang++ -print-prog-name=llvm-profdata)" \
+            "$(clang++-23 -print-prog-name=llvm-cov)" "$(clang++-23 -print-prog-name=llvm-profdata)" \
             include/ffmt/base.hpp "${BINS[@]}" > "$GITHUB_WORKSPACE/base.txt"
       - name: Coverage on this branch
         run: |
@@ -238,7 +239,7 @@ jobs:
           test/run_id.sh 35 build || true
           mapfile -t BINS < <(find build/id-34 build/id-35 -type f -executable \( -path '*/bin/*' -o -name test -o -path '*/isolated/*' \))
           python3 .github/scripts/coverage_union.py \
-            "$(clang++ -print-prog-name=llvm-cov)" "$(clang++ -print-prog-name=llvm-profdata)" \
+            "$(clang++-23 -print-prog-name=llvm-cov)" "$(clang++-23 -print-prog-name=llvm-profdata)" \
             include/ffmt/base.hpp "${BINS[@]}" > head.txt
       - name: Compare
         run: |

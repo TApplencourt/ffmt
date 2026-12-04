@@ -1,9 +1,16 @@
-# Setup for id 30: host clang++ 18 (ubuntu-24.04), specifiers path, ASan+UBSan, -O2, no fast-math.
+# Setup for id 30: host clang++ 23 (ubuntu-26.04), specifiers path, ASan+UBSan, -O2, no fast-math.
 # Sourced by test/run_id.sh; must export CXX and FFMT_FLAGS.
 
-# ubuntu-24.04's default clang (18), as on the GitHub runners; another
+# clang 23 from apt.llvm.org, installed if missing (libclang-rt: the
+# sanitizer and profile runtimes; llvm: llvm-cov and llvm-profdata); another
 # clang version is another id.
-export CXX=clang++-18
+if ! command -v clang++-23 >/dev/null 2>&1; then
+  wget -q https://apt.llvm.org/llvm.sh
+  sudo bash llvm.sh 23
+  rm -f llvm.sh
+  sudo apt-get install -y libclang-rt-23-dev llvm-23
+fi
+export CXX=clang++-23
 # -fno-sanitize=bool: libstdc++'s std::basic_format_arg keeps a `bool
 # _M_bool` in a union initialised through `_M_none()`, so `_S_get<bool>`
 # loads a 0 byte that UBSan reports as an invalid bool. The load is in
@@ -11,3 +18,8 @@ export CXX=clang++-18
 export UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1
 export ASAN_OPTIONS=detect_leaks=1:strict_string_checks=1:detect_stack_use_after_return=1
 export FFMT_FLAGS="-std=c++20 -Wall -Werror -O2 -fno-fast-math -DFFMT_BUFFER_PATH=0 -fsanitize=address,undefined -fno-sanitize=bool"
+# The {fmt} reference (Makefile.id): GCC 16 builds it on every id.
+if ! command -v g++-16 >/dev/null 2>&1; then
+  sudo apt-get update && sudo apt-get install -y g++-16
+fi
+export FFMT_ORACLE_CXX=g++-16

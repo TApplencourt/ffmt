@@ -3,7 +3,7 @@
 
 type module >/dev/null 2>&1 || source /etc/profile >/dev/null 2>&1
 module use /soft/modulefiles
-module use "${FFMT_RUNTIME_ROOT:?FFMT_RUNTIME_ROOT must be set}/modulefiles"
+module use "/vast/projects/intel_anl_shared/ffmt-ci/releases/20261110-r1/modulefiles"
 module load llvm/release-23.1.6
 # Upstream clang needs ROCm's device libraries and HIP runtime (--rocm-path).
 export ROCM_PATH=/vast/projects/intel_anl_shared/ffmt-ci/work/tapplencourt/rocm-10.1.0
@@ -12,3 +12,7 @@ export HIP_VISIBLE_DEVICES=0
 export CXX=clang++
 export FFMT_FLAGS="-std=c++20 -Wall -Werror -x hip --offload-arch=gfx942 --rocm-path=$ROCM_PATH -O0 -fno-fast-math"
 export FFMT_LDFLAGS="-L$ROCM_PATH/lib -lamdhip64"
+# The {fmt} reference (Makefile.id): GCC 16 builds it on every id.
+module use /vast/projects/intel_anl_shared/ffmt-ci/releases/20261110-r1/software/x86_64/modulefiles
+module load ffmt-gcc/16.2.0
+export FFMT_ORACLE_CXX=$GCC_HOME/bin/g++

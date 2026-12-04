@@ -125,7 +125,7 @@ config: $(FMT_PIN) | $(OUT)/.dir
 	@$(CXX) --version | sed -n 1p | tee -a $(LOGS)/config.txt
 	@echo "commit=$$(git describe --always --dirty --abbrev=40)" | tee -a $(LOGS)/config.txt
 	@echo "goal=$(or $(filter build,$(MAKECMDGOALS)),test)" | tee -a $(LOGS)/config.txt
-	@# safe.directory: a shared FMT_DIR (FFMT_RUNTIME_ROOT) belongs to another
+	@# safe.directory: a shared FMT_DIR (the JLSE release's) belongs to another
 	@# user, and git refuses to read it otherwise.
 	@echo "fmt=$$(git -c safe.directory=$(abspath $(FMT_DIR)) -C $(FMT_DIR) rev-parse HEAD 2>/dev/null || echo unknown) pinned=$(FMT_REF)" | tee -a $(LOGS)/config.txt
 
