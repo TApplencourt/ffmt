@@ -2297,9 +2297,7 @@ template <bool Specs, typename... Args>
 FMT_HD inline void format_rt(fmt_buf &out, const char *fmt, int fmt_len, Args... args) {
   int pos = 0;
   int auto_idx = 0;
-  while (true) {
-    auto ph = find_placeholder(fmt, fmt_len, pos);
-    if (!ph) break;
+  while (auto ph = find_placeholder(fmt, fmt_len, pos)) {
     write_literal_segment(out, fmt, pos, static_cast<int>(ph->open));
     if constexpr (Specs) {
       int idx = (ph->index >= 0) ? ph->index : auto_idx;
