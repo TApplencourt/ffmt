@@ -2329,12 +2329,19 @@ FMT_HD inline void dispatch_arg(fmt_buf &out, int idx, bool has_spec,
         // has_formatter<T>: a spec on a custom arg is rejected at compile
         // time (spec_compatible_with_arg); walk the formatter's own string.
         auto inner = ::ffmt::formatter<std::decay_t<T>>::format(arg);
-        constexpr auto f = decltype(inner)::format_string;
+        using inner_t = decltype(inner);
+        // nvcc: the constant expressions read the static member, since a
+        // constexpr local is rejected there
+        // (toolchain_bugs/nvcc_constexpr_local_in_nested_lambda.cpp); the
+        // run-time walk reads the local copy, since device code cannot take
+        // the address of a host static.
+        constexpr auto f = inner_t::format_string;
         constexpr int n = static_cast<int>(flen(f));
         std::apply(
             [&](auto... vs) {
-              if constexpr (any_spec(f.data, n)) validate_format<std::decay_t<decltype(vs)>...>(f.data, n);
-              format_rt<any_spec(f.data, n)>(out, f.data, n, vs...);
+              constexpr bool specs = any_spec(inner_t::format_string.data, n);
+              if constexpr (specs) validate_format<std::decay_t<decltype(vs)>...>(inner_t::format_string.data, n);
+              format_rt<specs>(out, f.data, n, vs...);
             },
             inner.values);
       }
