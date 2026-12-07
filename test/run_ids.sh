@@ -1,7 +1,7 @@
 #!/bin/bash
 # Run several ids one after another, in one allocation, then check them all.
 #
-#   test/run_ids.sh 2 3 10 11
+#   test/run_ids.sh 100 101 102 103
 #
 # Each id gets its own test/run_id.sh process, so one that fails does not
 # stop the next; test/check_id.py decides, and its status is this script's.

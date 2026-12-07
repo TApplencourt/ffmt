@@ -13,7 +13,7 @@
 // ffmt hit it in dispatch_arg's custom-formatter branch (constexpr auto f =
 // decltype(inner)::format_string, then any_spec(f.data, n) in the
 // std::apply lambda): formatter and nvptx_o2_ice failed to compile on the
-// nvcc ids (52, 53).
+// nvcc ids (212, 213).
 //
 // Seen with nvcc 12.9.1 and 13.3.1, host g++ 14.
 //

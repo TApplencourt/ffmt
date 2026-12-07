@@ -280,14 +280,14 @@ class Measure(unittest.TestCase):
 
     def run_measure(self, tests_log, logs):
         with tempfile.TemporaryDirectory() as tree:
-            results = Path(tree) / "results/id-36"
+            results = Path(tree) / "results/id-208"
             results.mkdir(parents=True)
             if tests_log is not None:
                 (results / "tests.log").write_text(tests_log)
             for name, text in logs.items():
                 (results / f"{name}.build.log").write_text(text)
-            out = Path(tree) / "id-36.json"
-            resource_usage.measure(36, str(out), tree)
+            out = Path(tree) / "id-208.json"
+            resource_usage.measure("208", str(out), tree)
             return json.loads(out.read_text())
 
     def test_reads_the_build_logs(self):
@@ -320,11 +320,11 @@ class Compare(unittest.TestCase):
     def run_compare(self, base, head, failed_to_compile=()):
         with tempfile.TemporaryDirectory() as b, tempfile.TemporaryDirectory() as h:
             if base is not None:
-                write(b, 36, base)
-            write(h, 36, head)
+                write(b, "208", base)
+            write(h, "208", head)
             configs = Path(h) / "configs.json"
             configs.write_text(
-                json.dumps([{"id": 36, "failed_to_compile": list(failed_to_compile)}])
+                json.dumps([{"id": "208", "failed_to_compile": list(failed_to_compile)}])
             )
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
@@ -375,7 +375,7 @@ class Compare(unittest.TestCase):
         }
         code, out = self.run_compare(base, head)
         self.assertEqual(code, 1)
-        self.assertIn("id 36 strings → characters, k0: regs 31 → 35", out)
+        self.assertIn("id 208 strings → characters, k0: regs 31 → 35", out)
 
     def test_an_inserted_test_does_not_shift_the_next_tests_reference(self):
         base = {
@@ -393,7 +393,7 @@ class Compare(unittest.TestCase):
         code, out = self.run_compare(base, head)
         self.assertEqual(code, 0)
         self.assertIn("Missing in the reference (new test added?): 1", out)
-        self.assertIn("id 36 strings, k1", out)
+        self.assertIn("id 208 strings, k1", out)
 
     def test_changed_source_at_the_same_place_still_compares(self):
         base = {
@@ -410,16 +410,16 @@ class Compare(unittest.TestCase):
         }
         code, out = self.run_compare(base, head)
         self.assertEqual(code, 1)
-        self.assertIn("id 36 strings, k0: regs 31 → 35", out)
+        self.assertIn("id 208 strings, k0: regs 31 → 35", out)
 
     def test_one_test_that_grows_fails_even_if_the_file_max_does_not(self):
         base = {"floats": file_of((31, 792, 0, 0), (40, 792, 0, 0))}
         head = {"floats": file_of((35, 792, 0, 0), (40, 792, 0, 0))}
         code, out = self.run_compare(base, head)
         self.assertEqual(code, 1)
-        self.assertIn("id 36 floats, k0: regs 31 → 35", out)
+        self.assertIn("id 208 floats, k0: regs 31 → 35", out)
         self.assertIn("**31 / 35.5 / 40 → 35 / 37.5 / 40**", out)
-        self.assertIn("| 36 (nvidia) | 2 | 35.5 → 37.5 (+6%) | 792 | 0 | 0 | **1** |", out)
+        self.assertIn("| 208 (nvidia) | 2 | 35.5 → 37.5 (+6%) | 792 | 0 | 0 | **1** |", out)
 
     def test_one_test_up_another_down_still_fails(self):
         base = {"floats": file_of((31, 0, 0, 0), (40, 0, 0, 0))}
@@ -450,12 +450,12 @@ class Compare(unittest.TestCase):
         code, out = self.run_compare(base, head)
         self.assertEqual(code, 0)
         self.assertIn("Missing in the reference (new test added?): 1", out)
-        self.assertIn("- id 36 floats, k1", out)
+        self.assertIn("- id 208 floats, k1", out)
 
     def test_no_reference_at_all_passes(self):
         code, out = self.run_compare(None, {"floats": file_of((31, 0, 0, 0))})
         self.assertEqual(code, 0)
-        self.assertIn("id 36: no reference at all (new id?)", out)
+        self.assertIn("id 208: no reference at all (new id?)", out)
 
     def test_unknown_registers_are_not_compared(self):
         base = {"floats": file_of((None, 0, 0, 0))}
@@ -463,7 +463,7 @@ class Compare(unittest.TestCase):
         code, out = self.run_compare(base, head)
         self.assertEqual(code, 0)
         self.assertIn("n/a → 51 / 51 / 51", out)
-        self.assertIn("| 36 (nvidia) | 1 | n/a |", out)
+        self.assertIn("| 208 (nvidia) | 1 | n/a |", out)
 
     def test_local_growth_fails(self):
         code, out = self.run_compare(
@@ -492,7 +492,7 @@ class Compare(unittest.TestCase):
         head = {"floats": file_of((31, 0, 0, 0)), "fill": file_of((20, 0, 0, 0), (21, 0, 0, 0))}
         code, out = self.run_compare(base, head)
         self.assertEqual(code, 0)
-        self.assertIn("- id 36 fill: the whole file (new, or it did not build there)", out)
+        self.assertIn("- id 208 fill: the whole file (new, or it did not build there)", out)
         self.assertNotIn("fill, k0", out)
 
     def test_a_file_that_did_not_build_on_either_side_is_not_failed(self):
@@ -502,22 +502,22 @@ class Compare(unittest.TestCase):
 
     def test_a_head_without_a_build_is_a_row_not_a_failure(self):
         with tempfile.TemporaryDirectory() as b, tempfile.TemporaryDirectory() as h:
-            write(b, 36, {"floats": file_of((31, 0, 0, 0))})
-            missing = "no build (test/run_id.sh 36 build did not run)"
-            (Path(h) / "id-36.json").write_text(
-                json.dumps({"id": 36, "backend": None, "files": {}, "missing": missing})
+            write(b, "208", {"floats": file_of((31, 0, 0, 0))})
+            missing = "no build (test/run_id.sh 208 build did not run)"
+            (Path(h) / "id-208.json").write_text(
+                json.dumps({"id": "208", "backend": None, "files": {}, "missing": missing})
             )
             configs = Path(h) / "configs.json"
-            configs.write_text(json.dumps([{"id": 36, "failed_to_compile": []}]))
+            configs.write_text(json.dumps([{"id": "208", "failed_to_compile": []}]))
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
                 code = resource_usage.compare(b, h, configs)
         self.assertEqual(code, 0)
-        self.assertIn(f"| 36 (?) | | {missing} | | | | |", out.getvalue())
+        self.assertIn(f"| 208 (?) | | {missing} | | | | |", out.getvalue())
 
     def test_ids_are_rows_in_order_and_one_growth_fails_all(self):
         with tempfile.TemporaryDirectory() as b, tempfile.TemporaryDirectory() as h:
-            for id_, regs in ((84, 40), (36, 31)):
+            for id_, regs in (("310", 40), ("208", 31)):
                 write(b, id_, {"floats": file_of((31, 0, 0, 0))})
                 write(h, id_, {"floats": file_of((regs, 0, 0, 0))})
             configs = Path(h) / "configs.json"
@@ -527,8 +527,8 @@ class Compare(unittest.TestCase):
                 code = resource_usage.compare(b, h, configs)
         out = out.getvalue()
         self.assertEqual(code, 1)
-        self.assertLess(out.index("| 36 (nvidia) |"), out.index("| 84 (nvidia) |"))
-        self.assertIn("id 84 floats, k0: regs 31 → 40", out)
+        self.assertLess(out.index("| 208 (nvidia) |"), out.index("| 310 (nvidia) |"))
+        self.assertIn("id 310 floats, k0: regs 31 → 40", out)
         self.assertIn("1 test(s) grew", out)
 
 

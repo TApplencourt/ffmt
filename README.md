@@ -333,13 +333,13 @@ clang++ -x cuda --cuda-gpu-arch=sm_80 -std=c++20 my_kernel.cu -lcudart -o my_ker
 
 Each test configuration has an id in [`test/configs.json`](test/configs.json):
 a compiler, its flags, a device, the modules to load, all set by
-`test/setup/setup_<id>.sh`. Ids 0 and 1 are the host references (g++, the
+`test/setup/setup_<id>.sh`. Ids 000 and 001 are the host references (g++, the
 specifiers path and the buffer path).
 
 ```bash
-test/run_id.sh 1              # build and run id 1; results in results/id-1/
-test/run_id.sh 40 build       # build only, for a device this machine lacks
-python3 test/check_id.py 1    # compare with what test/configs.json expects of id 1
+test/run_id.sh 001            # build and run id 001; results in results/id-001/
+test/run_id.sh 108 build      # build only, for a device this machine lacks
+python3 test/check_id.py 001  # compare with what test/configs.json expects of id 001
 python3 test/check_id.py --summary   # which ids share which failures
 ```
 

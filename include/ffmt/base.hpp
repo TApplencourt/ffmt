@@ -2429,7 +2429,7 @@ FMT_HD inline void flush_buf(fmt_buf &out, bool escape_pct = true) {
 // icpx OpenMP host pass: never inlined. Intel's OpenMP lowering
 // (VPOParoptPass) takes seconds per `target teams distribute parallel for`
 // region once a print's body is inlined into its host version (4 regions
-// of one print: 22 s, against 0.2 s for a call; 39 min for id 42's build).
+// of one print: 22 s, against 0.2 s for a call; 39 min for id 109's build).
 #if defined(FFMT_ICPX_OMP) && !defined(__SPIR__) && !defined(__SPIRV__)
   #define FFMT_PRINT_RT_NOINLINE [[gnu::noinline]]
 #else

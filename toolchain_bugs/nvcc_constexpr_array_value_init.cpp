@@ -10,7 +10,7 @@
 // no device code needed.
 //
 // ffmt hits it in print_string's ph_entry phs[MAX_PH]{} (ph_entry holds a
-// format_spec): every test of the nvcc ids (50-53) fails to compile.
+// format_spec): every test of the nvcc ids (210-213) fails to compile.
 //
 // Seen with nvcc 12.9, 13.2 and 13.3 (V13.3.73), host g++ 13.3.
 //

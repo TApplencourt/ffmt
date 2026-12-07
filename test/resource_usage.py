@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """GPU resources of the test kernels, from a build of a build-only GPU id.
 
-    test/run_id.sh 36 build
-    python3 test/resource_usage.py measure 36 resources/head/id-36.json
-    python3 test/resource_usage.py measure 36 resources/base/id-36.json --tree ../base
+    test/run_id.sh 208 build
+    python3 test/resource_usage.py measure 208 resources/head/id-208.json
+    python3 test/resource_usage.py measure 208 resources/base/id-208.json --tree ../base
     python3 test/resource_usage.py compare resources/base resources/head
 
 measure reads what the last `test/run_id.sh <id> build` of a checkout left:
@@ -646,7 +646,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
     m = sub.add_parser("measure")
-    m.add_argument("id", type=int)
+    m.add_argument("id")
     m.add_argument("out")
     m.add_argument("--tree", default=".")
     c = sub.add_parser("compare")

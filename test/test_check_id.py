@@ -34,7 +34,7 @@ class CheckIdTest(unittest.TestCase):
         self.root = Path(temporary.name)
         (self.root / "test").mkdir()
         shutil.copy(REPO / "test/check_id.py", self.root / "test")
-        self.logs = self.root / "results/id-1"
+        self.logs = self.root / "results/id-001"
         self.logs.mkdir(parents=True)
         self.configure()
         (self.root / "test/tests.json").write_text(json.dumps({"a": 3, "b": 2}))
@@ -51,7 +51,7 @@ class CheckIdTest(unittest.TestCase):
         self.write("extra.log", "0 build readme\n0 run readme\n")
 
     def configure(self, **states):
-        row = {"id": 1, "notes": "synthetic", "previous_main_commit": "N/A", **EMPTY, **states}
+        row = {"id": "001", "notes": "synthetic", "previous_main_commit": "N/A", **EMPTY, **states}
         (self.root / "test/configs.json").write_text(json.dumps([row]))
 
     def write(self, name, contents):
@@ -59,7 +59,7 @@ class CheckIdTest(unittest.TestCase):
 
     def check(self, *args):
         return subprocess.run(
-            [sys.executable, "test/check_id.py", "1", *args],
+            [sys.executable, "test/check_id.py", "001", *args],
             cwd=self.root,
             capture_output=True,
             text=True,
@@ -111,7 +111,7 @@ class CheckIdTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertIn("PASS — results match config", result.stdout)
         self.assertIn("unexpected state differences: 0", result.stdout)
-        self.assertIn("✅ 1", (self.logs / "summary.md").read_text())
+        self.assertIn("✅ 001", (self.logs / "summary.md").read_text())
 
     def test_negative_rejections_are_matching_passes(self):
         result = self.check()
@@ -186,7 +186,7 @@ class CheckIdTest(unittest.TestCase):
         (self.logs / "a.run.log").unlink()
         result = self.check()
         self.assertEqual(result.returncode, 1, result.stdout)
-        self.assertIn("no results/id-1/a.run.log", result.stdout)
+        self.assertIn("no results/id-001/a.run.log", result.stdout)
         self.assertIn("unexpected state differences: 0", result.stdout)
         self.assertNotIn("a:2: expected failed_to_run, got passed", result.stdout)
 
@@ -255,7 +255,7 @@ class CheckIdTest(unittest.TestCase):
         self.assertEqual(
             self.row(),
             {
-                "id": 1,
+                "id": "001",
                 "notes": "synthetic",
                 "previous_main_commit": self.main(),
                 "device": "gpu",
@@ -268,10 +268,14 @@ class CheckIdTest(unittest.TestCase):
         self.assertEqual(self.check().returncode, 0)
 
     def test_all_checks_every_id_that_has_results(self):
-        rows = [{"id": i, "notes": "", "previous_main_commit": "N/A", **EMPTY} for i in (1, 2, 3)]
+        rows = [
+            {"id": i, "notes": "", "previous_main_commit": "N/A", **EMPTY}
+            for i in ("001", "002", "003")
+        ]
         (self.root / "test/configs.json").write_text(json.dumps(rows))
-        shutil.copytree(self.logs, self.root / "results/id-3")
-        (self.root / "results/id-3.old").mkdir()  # not an id: ignored
+        shutil.copytree(self.logs, self.root / "results/id-003")
+        (self.root / "results/id-003.old").mkdir()  # not an id: ignored
+        shutil.copytree(self.logs, self.root / "results/id-7")  # not 3 digits: ignored
         result = subprocess.run(
             [sys.executable, "test/check_id.py", "--all"],
             cwd=self.root,
@@ -282,19 +286,19 @@ class CheckIdTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertEqual(
             [line.split()[1] for line in result.stdout.splitlines() if line.startswith("id ")],
-            ["1", "3"],
+            ["001", "003"],
         )
 
     def test_an_id_without_a_row_is_an_error_not_a_traceback(self):
         result = subprocess.run(
-            [sys.executable, "test/check_id.py", "1", "7"],
+            [sys.executable, "test/check_id.py", "001", "007"],
             cwd=self.root,
             capture_output=True,
             text=True,
             check=False,
         )
         self.assertEqual(result.returncode, 2)
-        self.assertIn("no row in test/configs.json for id 7", result.stderr)
+        self.assertIn("no row in test/configs.json for id 007", result.stderr)
         self.assertNotIn("Traceback", result.stderr)
 
     def test_another_device_is_a_problem(self):
@@ -305,7 +309,7 @@ class CheckIdTest(unittest.TestCase):
 
     def test_list_prints_the_ids_of_a_ci_job(self):
         rows = [
-            {"id": i, "notes": "", "previous_main_commit": "N/A", **EMPTY, **extra}
+            {"id": f"{i:03d}", "notes": "", "previous_main_commit": "N/A", **EMPTY, **extra}
             for i, extra in enumerate(
                 [{"ci": "jlse:a100"}, {"ci": "jlse:a100-extended"}, {"ci": "github:x"}, {}]
             )
@@ -318,29 +322,29 @@ class CheckIdTest(unittest.TestCase):
             text=True,
             check=True,
         ).stdout.split()
-        self.assertEqual(run("jlse:a100"), ["0"])
-        self.assertEqual(run("jlse:"), ["0", "1"])
-        self.assertEqual(run("github:"), ["2"])
+        self.assertEqual(run("jlse:a100"), ["000"])
+        self.assertEqual(run("jlse:"), ["000", "001"])
+        self.assertEqual(run("github:"), ["002"])
 
     def test_table_shows_every_id_checked_or_not(self):
         self.configure()
         rows = [
             {"id": i, "notes": f"config {i}", "previous_main_commit": "N/A", **EMPTY}
-            for i in (1, 2)
+            for i in ("001", "002")
         ]
         (self.root / "test/configs.json").write_text(json.dumps(rows))
         self.assertEqual(self.check().returncode, 0)
         result = self.check("--table")
         self.assertEqual(result.returncode, 0)
         self.assertIn("1 IDs — 1 PASS, 0 FAIL, 0 incomplete", result.stdout)
-        self.assertIn("| ✅ 1 | config 1 | PASS — results match config", result.stdout)
+        self.assertIn("| ✅ 001 | config 001 | PASS — results match config", result.stdout)
         self.assertIn("matched expected states: 0 failed_to_compile", result.stdout)
         self.assertIn("Raw TAP `not ok` lines describe observed failures", result.stdout)
         self.assertIn("Negative compile rejections are passing behavior", result.stdout)
-        result = self.check("2", "--table")
+        result = self.check("002", "--table")
         self.assertEqual(result.returncode, 1)
         self.assertIn("2 IDs — 1 PASS, 0 FAIL, 1 incomplete", result.stdout)
-        self.assertIn("| ⚠️ 2 | config 2 | no result", result.stdout)
+        self.assertIn("| ⚠️ 002 | config 002 | no result", result.stdout)
 
     def test_accept_refuses_uncommitted_results_and_problems(self):
         self.write("a.run.log", tap(3, not_ok=[1]))

@@ -1,6 +1,6 @@
 [
   {
-    "id": 0,
+    "id": "000",
     "notes": "host g++ 16 (ubuntu-26.04), specifiers path, -O2, no fast-math",
     "ci": "github:ubuntu-26.04",
     "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
@@ -31,7 +31,7 @@
     "compiled_but_not_run": []
   },
   {
-    "id": 1,
+    "id": "001",
     "notes": "host g++ 16 (ubuntu-26.04), buffer path, -O2, no fast-math",
     "ci": "github:ubuntu-26.04",
     "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
@@ -45,7 +45,543 @@
     "compiled_but_not_run": []
   },
   {
-    "id": 2,
+    "id": "002",
+    "notes": "host g++ 16 (ubuntu-26.04), specifiers path, -O2, fast-math",
+    "ci": "github:ubuntu-26.04",
+    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "device": "host",
+    "failed_to_compile": [
+      "alternate:1-18",
+      "binary:1-29",
+      "buffer_cap_buffer_only:1-6",
+      "complex_specs:1-19",
+      "dynamic:1-22",
+      "escape_percent_inplace:1-12",
+      "fill:1-32",
+      "hexfloat_double:1-22",
+      "hexfloat_layout:1-2",
+      "hexfloat_rounding:1-10",
+      "hexfloat_sweep:1",
+      "hexfloat_sweep_rounding:1-4",
+      "signed_radix:1-19",
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [
+      "buffer_cap:1-23",
+      "complex_layouts:1-9",
+      "strings:11"
+    ],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "003",
+    "notes": "host g++ 16 (ubuntu-26.04), buffer path, -O2, fast-math",
+    "ci": "github:ubuntu-26.04",
+    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "device": "host",
+    "failed_to_compile": [
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "004",
+    "notes": "host g++ 16 (ubuntu-26.04), specifiers path, ASan+UBSan, -O0, no fast-math",
+    "ci": "github:ubuntu-26.04",
+    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "device": "host",
+    "failed_to_compile": [
+      "alternate:1-18",
+      "binary:1-29",
+      "buffer_cap_buffer_only:1-6",
+      "complex_specs:1-19",
+      "dynamic:1-22",
+      "escape_percent_inplace:1-12",
+      "fill:1-32",
+      "hexfloat_double:1-22",
+      "hexfloat_layout:1-2",
+      "hexfloat_rounding:1-10",
+      "hexfloat_sweep:1",
+      "hexfloat_sweep_rounding:1-4",
+      "signed_radix:1-19",
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [
+      "buffer_cap:1-23",
+      "complex_layouts:1-9",
+      "strings:11"
+    ],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "005",
+    "notes": "host g++ 16 (ubuntu-26.04), specifiers path, ASan+UBSan, -O2, no fast-math",
+    "ci": "github:ubuntu-26.04",
+    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "device": "host",
+    "failed_to_compile": [
+      "alternate:1-18",
+      "binary:1-29",
+      "buffer_cap_buffer_only:1-6",
+      "complex_specs:1-19",
+      "dynamic:1-22",
+      "escape_percent_inplace:1-12",
+      "fill:1-32",
+      "hexfloat_double:1-22",
+      "hexfloat_layout:1-2",
+      "hexfloat_rounding:1-10",
+      "hexfloat_sweep:1",
+      "hexfloat_sweep_rounding:1-4",
+      "signed_radix:1-19",
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [
+      "buffer_cap:1-23",
+      "complex_layouts:1-9",
+      "strings:11"
+    ],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "006",
+    "notes": "host g++ 16 (ubuntu-26.04), buffer path, ASan+UBSan, -O0, no fast-math",
+    "ci": "github:ubuntu-26.04",
+    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "device": "host",
+    "failed_to_compile": [
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "007",
+    "notes": "host g++ 16 (ubuntu-26.04), buffer path, ASan+UBSan, -O2, no fast-math",
+    "ci": "github:ubuntu-26.04",
+    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "device": "host",
+    "failed_to_compile": [
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "008",
+    "notes": "host clang++ 23 (ubuntu-26.04), specifiers path, ASan+UBSan, -O0, no fast-math",
+    "ci": "github:ubuntu-26.04",
+    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "device": "host",
+    "failed_to_compile": [
+      "alternate:1-18",
+      "binary:1-29",
+      "buffer_cap_buffer_only:1-6",
+      "complex_specs:1-19",
+      "dynamic:1-22",
+      "escape_percent_inplace:1-12",
+      "fill:1-32",
+      "hexfloat_double:1-22",
+      "hexfloat_layout:1-2",
+      "hexfloat_rounding:1-10",
+      "hexfloat_sweep:1",
+      "hexfloat_sweep_rounding:1-4",
+      "signed_radix:1-19",
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [
+      "buffer_cap:1-23",
+      "complex_layouts:1-9",
+      "strings:11"
+    ],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "009",
+    "notes": "host clang++ 23 (ubuntu-26.04), specifiers path, ASan+UBSan, -O2, no fast-math",
+    "ci": "github:ubuntu-26.04",
+    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "device": "host",
+    "failed_to_compile": [
+      "alternate:1-18",
+      "binary:1-29",
+      "buffer_cap_buffer_only:1-6",
+      "complex_specs:1-19",
+      "dynamic:1-22",
+      "escape_percent_inplace:1-12",
+      "fill:1-32",
+      "hexfloat_double:1-22",
+      "hexfloat_layout:1-2",
+      "hexfloat_rounding:1-10",
+      "hexfloat_sweep:1",
+      "hexfloat_sweep_rounding:1-4",
+      "signed_radix:1-19",
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [
+      "buffer_cap:1-23",
+      "complex_layouts:1-9",
+      "strings:11"
+    ],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "010",
+    "notes": "host clang++ 23 (ubuntu-26.04), buffer path, ASan+UBSan, -O0, no fast-math",
+    "ci": "github:ubuntu-26.04",
+    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "device": "host",
+    "failed_to_compile": [
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "011",
+    "notes": "host clang++ 23 (ubuntu-26.04), buffer path, ASan+UBSan, -O2, no fast-math",
+    "ci": "github:ubuntu-26.04",
+    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "device": "host",
+    "failed_to_compile": [
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "012",
+    "notes": "macOS Apple clang (libc++), specifiers path, -O2, no fast-math",
+    "ci": "github:macos-latest",
+    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "device": "host",
+    "failed_to_compile": [
+      "alternate:1-18",
+      "binary:1-29",
+      "buffer_cap_buffer_only:1-6",
+      "complex_specs:1-19",
+      "dynamic:1-22",
+      "escape_percent_inplace:1-12",
+      "fill:1-32",
+      "hexfloat_double:1-22",
+      "hexfloat_layout:1-2",
+      "hexfloat_rounding:1-10",
+      "hexfloat_sweep:1",
+      "hexfloat_sweep_rounding:1-4",
+      "signed_radix:1-19",
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [
+      "buffer_cap:1-23",
+      "complex_layouts:1-9",
+      "fast_math:8,15",
+      "floats:73",
+      "strings:11"
+    ],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "013",
+    "notes": "macOS Apple clang (libc++), buffer path, -O2, no fast-math",
+    "ci": "github:macos-latest",
+    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "device": "host",
+    "failed_to_compile": [
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "014",
+    "notes": "host clang++ 23 (ubuntu-26.04), specifiers path, coverage instrumentation, -O2, no fast-math",
+    "previous_main_commit": "e4be59c18a34f56b8f92645171f4f4f6fa4a67be",
+    "device": "host",
+    "failed_to_compile": [
+      "alternate:1-18",
+      "binary:1-29",
+      "buffer_cap_buffer_only:1-6",
+      "dynamic:1-22",
+      "escape_percent_inplace:1-12",
+      "fast_math:1-16",
+      "fill:1-32",
+      "float_sweep:1-22",
+      "hexfloat_double:1-22",
+      "hexfloat_layout:1-2",
+      "hexfloat_rounding:1-10",
+      "hexfloat_sweep:1",
+      "hexfloat_sweep_rounding:1-4",
+      "signed_radix:1-19",
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [
+      "buffer_cap:1-23",
+      "floats:90-93,96-97,100-102,105-107,110-112,139-145,147-148,153-155,165-168,170-171",
+      "strings:11"
+    ],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "015",
+    "notes": "host clang++ 23 (ubuntu-26.04), buffer path, coverage instrumentation, -O2, no fast-math",
+    "previous_main_commit": "N/A",
+    "failed_to_compile": [
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "016",
+    "notes": "host g++ 16 (ubuntu-26.04), buffer path, C++23, -O2, no fast-math",
+    "ci": "github:ubuntu-26.04",
+    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "device": "host",
+    "failed_to_compile": [
+      "sycl_types:1-8",
+      "sycl_usm_string:1"
+    ],
+    "failed_to_run": [],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "017",
+    "notes": "Rome g++ 16.2.0, specifiers path, -O0, no fast-math",
+    "ci": "jlse:rome-extended",
+    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "device": "host",
+    "failed_to_compile": [
+      "alternate:1-18",
+      "binary:1-29",
+      "buffer_cap_buffer_only:1-6",
+      "complex_specs:1-19",
+      "dynamic:1-22",
+      "escape_percent_inplace:1-12",
+      "fill:1-32",
+      "hexfloat_double:1-22",
+      "hexfloat_layout:1-2",
+      "hexfloat_rounding:1-10",
+      "hexfloat_sweep:1",
+      "hexfloat_sweep_rounding:1-4",
+      "signed_radix:1-19",
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [
+      "buffer_cap:1-23",
+      "complex_layouts:1-9",
+      "strings:11"
+    ],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "018",
+    "notes": "Rome g++ 16.2.0, specifiers path, -O2, no fast-math",
+    "ci": "jlse:rome-extended",
+    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "device": "host",
+    "failed_to_compile": [
+      "alternate:1-18",
+      "binary:1-29",
+      "buffer_cap_buffer_only:1-6",
+      "complex_specs:1-19",
+      "dynamic:1-22",
+      "escape_percent_inplace:1-12",
+      "fill:1-32",
+      "hexfloat_double:1-22",
+      "hexfloat_layout:1-2",
+      "hexfloat_rounding:1-10",
+      "hexfloat_sweep:1",
+      "hexfloat_sweep_rounding:1-4",
+      "signed_radix:1-19",
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [
+      "buffer_cap:1-23",
+      "complex_layouts:1-9",
+      "strings:11"
+    ],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "019",
+    "notes": "Rome g++ 16.2.0, buffer path, -O0, no fast-math",
+    "ci": "jlse:rome-extended",
+    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "device": "host",
+    "failed_to_compile": [
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "020",
+    "notes": "Rome g++ 16.2.0, buffer path, -O2, no fast-math",
+    "ci": "jlse:rome-extended",
+    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "device": "host",
+    "failed_to_compile": [
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "021",
+    "notes": "GH200 native g++ 16.2.0 (aarch64), specifiers path, -O0, no fast-math",
+    "ci": "jlse:gh200-extended",
+    "previous_main_commit": "50d760a1baf1b0ee9281bed17d9f149bfd59b0de",
+    "device": "host",
+    "failed_to_compile": [
+      "alternate:1-18",
+      "binary:1-29",
+      "buffer_cap_buffer_only:1-6",
+      "complex_specs:1-19",
+      "dynamic:1-22",
+      "escape_percent_inplace:1-12",
+      "fill:1-32",
+      "hexfloat_double:1-22",
+      "hexfloat_layout:1-2",
+      "hexfloat_rounding:1-10",
+      "hexfloat_sweep:1",
+      "hexfloat_sweep_rounding:1-4",
+      "signed_radix:1-19",
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [
+      "buffer_cap:1-23",
+      "complex_layouts:1-9",
+      "strings:11"
+    ],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "022",
+    "notes": "GH200 native g++ 16.2.0 (aarch64), specifiers path, -O2, no fast-math",
+    "ci": "jlse:gh200-extended",
+    "previous_main_commit": "50d760a1baf1b0ee9281bed17d9f149bfd59b0de",
+    "device": "host",
+    "failed_to_compile": [
+      "alternate:1-18",
+      "binary:1-29",
+      "buffer_cap_buffer_only:1-6",
+      "complex_specs:1-19",
+      "dynamic:1-22",
+      "escape_percent_inplace:1-12",
+      "fill:1-32",
+      "hexfloat_double:1-22",
+      "hexfloat_layout:1-2",
+      "hexfloat_rounding:1-10",
+      "hexfloat_sweep:1",
+      "hexfloat_sweep_rounding:1-4",
+      "signed_radix:1-19",
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [
+      "buffer_cap:1-23",
+      "complex_layouts:1-9",
+      "strings:11"
+    ],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "023",
+    "notes": "GH200 native g++ 16.2.0 (aarch64), buffer path, -O0, no fast-math",
+    "ci": "jlse:gh200-extended",
+    "previous_main_commit": "50d760a1baf1b0ee9281bed17d9f149bfd59b0de",
+    "device": "host",
+    "failed_to_compile": [
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "024",
+    "notes": "GH200 native g++ 16.2.0 (aarch64), buffer path, -O2, no fast-math",
+    "ci": "jlse:gh200-extended",
+    "previous_main_commit": "50d760a1baf1b0ee9281bed17d9f149bfd59b0de",
+    "device": "host",
+    "failed_to_compile": [
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "025",
+    "notes": "Kokkos 5.2.2 Serial on Rome, g++ 16.2.0, buffer path, -O0, no fast-math",
+    "ci": "jlse:rome-extended",
+    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "device": "Kokkos Serial",
+    "failed_to_compile": [
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "026",
+    "notes": "Kokkos 5.2.2 Serial on Rome, g++ 16.2.0, buffer path, -O2, no fast-math",
+    "ci": "jlse:rome-extended",
+    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "device": "Kokkos Serial",
+    "failed_to_compile": [
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "100",
     "notes": "icpx OpenMP offload to SPIR-V on PVC, -O0, no fast-math",
     "ci": "jlse:chiatta",
     "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
@@ -86,7 +622,7 @@
     ]
   },
   {
-    "id": 3,
+    "id": "101",
     "notes": "icpx OpenMP offload to SPIR-V on PVC, -O2, no fast-math",
     "ci": "jlse:chiatta",
     "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
@@ -123,91 +659,7 @@
     ]
   },
   {
-    "id": 4,
-    "notes": "clang CUDA on A100 (sm_80), cuda 12.9.1 + llvm release-23.1.6, -O2, no fast-math",
-    "ci": "jlse:a100",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
-    "device": "NVIDIA A100-PCIE-40GB",
-    "failed_to_compile": [
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 5,
-    "notes": "clang OpenMP offload to NVPTX on A100 (sm_80), cuda 12.9.1 + llvm release-23.1.6, -O0, no fast-math",
-    "ci": "jlse:a100",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
-    "device": "OpenMP device 0",
-    "failed_to_compile": [
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 6,
-    "notes": "clang OpenMP offload to NVPTX on A100 (sm_80), cuda 12.9.1 + llvm release-23.1.6, -O2, no fast-math",
-    "ci": "jlse:a100",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
-    "device": "OpenMP device 0",
-    "failed_to_compile": [
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 7,
-    "notes": "ROCm clang OpenMP offload on MI300X (gfx942), rocm 10.1.0, -O0, no fast-math",
-    "ci": "jlse:mi300x",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
-    "device": "OpenMP device 0",
-    "failed_to_compile": [
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 8,
-    "notes": "ROCm clang OpenMP offload on MI300X (gfx942), rocm 10.1.0, -O2, no fast-math",
-    "ci": "jlse:mi300x",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
-    "device": "OpenMP device 0",
-    "failed_to_compile": [
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 9,
-    "notes": "clang CUDA on A100 (sm_80), cuda 12.9.1 + llvm release-23.1.6, -O0, no fast-math",
-    "ci": "jlse:a100",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
-    "device": "NVIDIA A100-PCIE-40GB",
-    "failed_to_compile": [
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 10,
+    "id": "102",
     "notes": "icpx SYCL (DPC++) on PVC, -O0, no fast-math",
     "ci": "jlse:chiatta",
     "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
@@ -246,7 +698,7 @@
     ]
   },
   {
-    "id": 11,
+    "id": "103",
     "notes": "icpx SYCL (DPC++) on PVC, -O2, no fast-math",
     "ci": "jlse:chiatta",
     "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
@@ -281,52 +733,7 @@
     ]
   },
   {
-    "id": 12,
-    "notes": "host g++ 16 (ubuntu-26.04), specifiers path, -O2, fast-math",
-    "ci": "github:ubuntu-26.04",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
-    "device": "host",
-    "failed_to_compile": [
-      "alternate:1-18",
-      "binary:1-29",
-      "buffer_cap_buffer_only:1-6",
-      "complex_specs:1-19",
-      "dynamic:1-22",
-      "escape_percent_inplace:1-12",
-      "fill:1-32",
-      "hexfloat_double:1-22",
-      "hexfloat_layout:1-2",
-      "hexfloat_rounding:1-10",
-      "hexfloat_sweep:1",
-      "hexfloat_sweep_rounding:1-4",
-      "signed_radix:1-19",
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [
-      "buffer_cap:1-23",
-      "complex_layouts:1-9",
-      "strings:11"
-    ],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 13,
-    "notes": "host g++ 16 (ubuntu-26.04), buffer path, -O2, fast-math",
-    "ci": "github:ubuntu-26.04",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
-    "device": "host",
-    "failed_to_compile": [
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 14,
+    "id": "104",
     "notes": "icpx SYCL (DPC++) on PVC, -O0, fast-math",
     "ci": "jlse:chiatta",
     "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
@@ -365,7 +772,7 @@
     ]
   },
   {
-    "id": 15,
+    "id": "105",
     "notes": "icpx SYCL (DPC++) on PVC, -O2, fast-math",
     "ci": "jlse:chiatta",
     "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
@@ -400,7 +807,7 @@
     ]
   },
   {
-    "id": 16,
+    "id": "106",
     "notes": "icpx OpenMP offload to SPIR-V on PVC, -O0, fast-math",
     "ci": "jlse:chiatta",
     "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
@@ -441,7 +848,7 @@
     ]
   },
   {
-    "id": 17,
+    "id": "107",
     "notes": "icpx OpenMP offload to SPIR-V on PVC, -O2, fast-math",
     "ci": "jlse:chiatta",
     "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
@@ -478,389 +885,7 @@
     ]
   },
   {
-    "id": 18,
-    "notes": "clang CUDA on A100 (sm_80), cuda 12.9.1 + llvm release-23.1.6, -O2, fast-math",
-    "ci": "jlse:a100",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
-    "device": "NVIDIA A100-PCIE-40GB",
-    "failed_to_compile": [
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 19,
-    "notes": "clang OpenMP offload to NVPTX on A100 (sm_80), cuda 12.9.1 + llvm release-23.1.6, -O0, fast-math",
-    "ci": "jlse:a100",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
-    "device": "OpenMP device 0",
-    "failed_to_compile": [
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 20,
-    "notes": "clang OpenMP offload to NVPTX on A100 (sm_80), cuda 12.9.1 + llvm release-23.1.6, -O2, fast-math",
-    "ci": "jlse:a100",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
-    "device": "OpenMP device 0",
-    "failed_to_compile": [
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 21,
-    "notes": "ROCm clang OpenMP offload on MI300X (gfx942), rocm 10.1.0, -O0, fast-math",
-    "ci": "jlse:mi300x",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
-    "device": "OpenMP device 0",
-    "failed_to_compile": [
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 22,
-    "notes": "ROCm clang OpenMP offload on MI300X (gfx942), rocm 10.1.0, -O2, fast-math",
-    "ci": "jlse:mi300x",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
-    "device": "OpenMP device 0",
-    "failed_to_compile": [
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 23,
-    "notes": "clang CUDA on A100 (sm_80), cuda 12.9.1 + llvm release-23.1.6, -O0, fast-math",
-    "ci": "jlse:a100",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
-    "device": "NVIDIA A100-PCIE-40GB",
-    "failed_to_compile": [
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 24,
-    "notes": "host g++ 16 (ubuntu-26.04), specifiers path, ASan+UBSan, -O0, no fast-math",
-    "ci": "github:ubuntu-26.04",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
-    "device": "host",
-    "failed_to_compile": [
-      "alternate:1-18",
-      "binary:1-29",
-      "buffer_cap_buffer_only:1-6",
-      "complex_specs:1-19",
-      "dynamic:1-22",
-      "escape_percent_inplace:1-12",
-      "fill:1-32",
-      "hexfloat_double:1-22",
-      "hexfloat_layout:1-2",
-      "hexfloat_rounding:1-10",
-      "hexfloat_sweep:1",
-      "hexfloat_sweep_rounding:1-4",
-      "signed_radix:1-19",
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [
-      "buffer_cap:1-23",
-      "complex_layouts:1-9",
-      "strings:11"
-    ],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 25,
-    "notes": "host g++ 16 (ubuntu-26.04), buffer path, ASan+UBSan, -O0, no fast-math",
-    "ci": "github:ubuntu-26.04",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
-    "device": "host",
-    "failed_to_compile": [
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 26,
-    "notes": "host g++ 16 (ubuntu-26.04), specifiers path, ASan+UBSan, -O2, no fast-math",
-    "ci": "github:ubuntu-26.04",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
-    "device": "host",
-    "failed_to_compile": [
-      "alternate:1-18",
-      "binary:1-29",
-      "buffer_cap_buffer_only:1-6",
-      "complex_specs:1-19",
-      "dynamic:1-22",
-      "escape_percent_inplace:1-12",
-      "fill:1-32",
-      "hexfloat_double:1-22",
-      "hexfloat_layout:1-2",
-      "hexfloat_rounding:1-10",
-      "hexfloat_sweep:1",
-      "hexfloat_sweep_rounding:1-4",
-      "signed_radix:1-19",
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [
-      "buffer_cap:1-23",
-      "complex_layouts:1-9",
-      "strings:11"
-    ],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 27,
-    "notes": "host g++ 16 (ubuntu-26.04), buffer path, ASan+UBSan, -O2, no fast-math",
-    "ci": "github:ubuntu-26.04",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
-    "device": "host",
-    "failed_to_compile": [
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 28,
-    "notes": "host clang++ 23 (ubuntu-26.04), specifiers path, ASan+UBSan, -O0, no fast-math",
-    "ci": "github:ubuntu-26.04",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
-    "device": "host",
-    "failed_to_compile": [
-      "alternate:1-18",
-      "binary:1-29",
-      "buffer_cap_buffer_only:1-6",
-      "complex_specs:1-19",
-      "dynamic:1-22",
-      "escape_percent_inplace:1-12",
-      "fill:1-32",
-      "hexfloat_double:1-22",
-      "hexfloat_layout:1-2",
-      "hexfloat_rounding:1-10",
-      "hexfloat_sweep:1",
-      "hexfloat_sweep_rounding:1-4",
-      "signed_radix:1-19",
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [
-      "buffer_cap:1-23",
-      "complex_layouts:1-9",
-      "strings:11"
-    ],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 29,
-    "notes": "host clang++ 23 (ubuntu-26.04), buffer path, ASan+UBSan, -O0, no fast-math",
-    "ci": "github:ubuntu-26.04",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
-    "device": "host",
-    "failed_to_compile": [
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 30,
-    "notes": "host clang++ 23 (ubuntu-26.04), specifiers path, ASan+UBSan, -O2, no fast-math",
-    "ci": "github:ubuntu-26.04",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
-    "device": "host",
-    "failed_to_compile": [
-      "alternate:1-18",
-      "binary:1-29",
-      "buffer_cap_buffer_only:1-6",
-      "complex_specs:1-19",
-      "dynamic:1-22",
-      "escape_percent_inplace:1-12",
-      "fill:1-32",
-      "hexfloat_double:1-22",
-      "hexfloat_layout:1-2",
-      "hexfloat_rounding:1-10",
-      "hexfloat_sweep:1",
-      "hexfloat_sweep_rounding:1-4",
-      "signed_radix:1-19",
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [
-      "buffer_cap:1-23",
-      "complex_layouts:1-9",
-      "strings:11"
-    ],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 31,
-    "notes": "host clang++ 23 (ubuntu-26.04), buffer path, ASan+UBSan, -O2, no fast-math",
-    "ci": "github:ubuntu-26.04",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
-    "device": "host",
-    "failed_to_compile": [
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 32,
-    "notes": "macOS Apple clang (libc++), specifiers path, -O2, no fast-math",
-    "ci": "github:macos-latest",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
-    "device": "host",
-    "failed_to_compile": [
-      "alternate:1-18",
-      "binary:1-29",
-      "buffer_cap_buffer_only:1-6",
-      "complex_specs:1-19",
-      "dynamic:1-22",
-      "escape_percent_inplace:1-12",
-      "fill:1-32",
-      "hexfloat_double:1-22",
-      "hexfloat_layout:1-2",
-      "hexfloat_rounding:1-10",
-      "hexfloat_sweep:1",
-      "hexfloat_sweep_rounding:1-4",
-      "signed_radix:1-19",
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [
-      "buffer_cap:1-23",
-      "complex_layouts:1-9",
-      "fast_math:8,15",
-      "floats:73",
-      "strings:11"
-    ],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 33,
-    "notes": "macOS Apple clang (libc++), buffer path, -O2, no fast-math",
-    "ci": "github:macos-latest",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
-    "device": "host",
-    "failed_to_compile": [
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 34,
-    "notes": "host clang++ 23 (ubuntu-26.04), specifiers path, coverage instrumentation, -O2, no fast-math",
-    "previous_main_commit": "e4be59c18a34f56b8f92645171f4f4f6fa4a67be",
-    "device": "host",
-    "failed_to_compile": [
-      "alternate:1-18",
-      "binary:1-29",
-      "buffer_cap_buffer_only:1-6",
-      "dynamic:1-22",
-      "escape_percent_inplace:1-12",
-      "fast_math:1-16",
-      "fill:1-32",
-      "float_sweep:1-22",
-      "hexfloat_double:1-22",
-      "hexfloat_layout:1-2",
-      "hexfloat_rounding:1-10",
-      "hexfloat_sweep:1",
-      "hexfloat_sweep_rounding:1-4",
-      "signed_radix:1-19",
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [
-      "buffer_cap:1-23",
-      "floats:90-93,96-97,100-102,105-107,110-112,139-145,147-148,153-155,165-168,170-171",
-      "strings:11"
-    ],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 35,
-    "notes": "host clang++ 23 (ubuntu-26.04), buffer path, coverage instrumentation, -O2, no fast-math",
-    "previous_main_commit": "N/A",
-    "failed_to_compile": [
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 36,
-    "notes": "GitHub clang-22 CUDA (sm_80), CUDA 12.6.3, -O2, no fast-math, build only (no GPU)",
-    "ci": "github:ubuntu-24.04",
-    "goal": "build",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
-    "failed_to_compile": [
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 38,
-    "notes": "GitHub clang-22 OpenMP offload to NVPTX (sm_80), -O2, no fast-math, compile only",
-    "ci": "github:ubuntu-24.04",
-    "goal": "build",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
-    "failed_to_compile": [
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 40,
+    "id": "108",
     "notes": "GitHub icpx SYCL, AOT for PVC, -O2, no fast-math, build only (no GPU)",
     "ci": "github:ubuntu-24.04",
     "goal": "build",
@@ -890,7 +915,7 @@
     "compiled_but_not_run": []
   },
   {
-    "id": 42,
+    "id": "109",
     "notes": "GitHub icpx OpenMP offload, AOT for PVC, -O2, no fast-math, build only (no GPU)",
     "ci": "github:ubuntu-24.04",
     "goal": "build",
@@ -922,20 +947,7 @@
     "compiled_but_not_run": []
   },
   {
-    "id": 43,
-    "notes": "host g++ 16 (ubuntu-26.04), buffer path, C++23, -O2, no fast-math",
-    "ci": "github:ubuntu-26.04",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
-    "device": "host",
-    "failed_to_compile": [
-      "sycl_types:1-8",
-      "sycl_usm_string:1"
-    ],
-    "failed_to_run": [],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 44,
+    "id": "110",
     "notes": "icpx SYCL (DPC++) on Aurora PVC, oneapi/release/2026.1.0, -O2, no fast-math",
     "previous_main_commit": "05ab54df09dadbb3157359079a4c5df042c5d4f3",
     "device": "Intel(R) Data Center GPU Max 1550",
@@ -967,7 +979,7 @@
     ]
   },
   {
-    "id": 45,
+    "id": "111",
     "notes": "icpx OpenMP offload to SPIR-V on Aurora PVC, oneapi/release/2026.1.0, -O2, no fast-math",
     "previous_main_commit": "05ab54df09dadbb3157359079a4c5df042c5d4f3",
     "device": "OpenMP device 0",
@@ -1001,265 +1013,7 @@
     ]
   },
   {
-    "id": 48,
-    "notes": "native HIP on MI300X (gfx942), rocm 10.1.0 hipcc, -O0, no fast-math",
-    "ci": "jlse:mi300x",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
-    "device": "AMD Instinct MI300X",
-    "failed_to_compile": [
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 49,
-    "notes": "native HIP on MI300X (gfx942), rocm 10.1.0 hipcc, -O2, no fast-math",
-    "ci": "jlse:mi300x",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
-    "device": "AMD Instinct MI300X",
-    "failed_to_compile": [
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 50,
-    "notes": "nvcc CUDA on H100 (sm_90), cuda 13.3.1 + g++ 14.1.0, -O0, no fast-math",
-    "ci": "jlse:h100-extended",
-    "previous_main_commit": "8ccf7dc88dd3c5fba5f50cb27c211411fb4d7766",
-    "device": "NVIDIA H100 80GB HBM3",
-    "failed_to_compile": [
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 51,
-    "notes": "nvcc CUDA on H100 (sm_90), cuda 13.3.1 + g++ 14.1.0, -O2, no fast-math",
-    "ci": "jlse:h100-extended",
-    "previous_main_commit": "8ccf7dc88dd3c5fba5f50cb27c211411fb4d7766",
-    "device": "NVIDIA H100 80GB HBM3",
-    "failed_to_compile": [
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 52,
-    "notes": "nvcc CUDA on GH200 (sm_90), cuda 13.3.1 + g++ 14.3.0, -O0, no fast-math",
-    "ci": "jlse:gh200-extended",
-    "previous_main_commit": "50d760a1baf1b0ee9281bed17d9f149bfd59b0de",
-    "device": "NVIDIA GH200 480GB",
-    "failed_to_compile": [
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 53,
-    "notes": "nvcc CUDA on GH200 (sm_90), cuda 13.3.1 + g++ 14.3.0, -O2, no fast-math",
-    "ci": "jlse:gh200-extended",
-    "previous_main_commit": "50d760a1baf1b0ee9281bed17d9f149bfd59b0de",
-    "device": "NVIDIA GH200 480GB",
-    "failed_to_compile": [
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 54,
-    "notes": "clang CUDA on H100 (sm_90), cuda 12.9.1 + llvm release-23.1.6, -O0, no fast-math",
-    "ci": "jlse:h100-extended",
-    "previous_main_commit": "e9f90fa6d235fc981a7d14e88e693707e030d3f9",
-    "device": "NVIDIA H100 80GB HBM3",
-    "failed_to_compile": [
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 55,
-    "notes": "clang CUDA on H100 (sm_90), cuda 12.9.1 + llvm release-23.1.6, -O2, no fast-math",
-    "ci": "jlse:h100-extended",
-    "previous_main_commit": "e9f90fa6d235fc981a7d14e88e693707e030d3f9",
-    "device": "NVIDIA H100 80GB HBM3",
-    "failed_to_compile": [
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 56,
-    "notes": "clang OpenMP offload to NVPTX on H100 (sm_90), cuda 12.9.1 + llvm release-23.1.6, -O0, no fast-math",
-    "ci": "jlse:h100-extended",
-    "previous_main_commit": "17dd35343221ec0bdfe3ce69e6c0196e4e3265e5",
-    "device": "OpenMP device 0",
-    "failed_to_compile": [
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 57,
-    "notes": "clang OpenMP offload to NVPTX on H100 (sm_90), cuda 12.9.1 + llvm release-23.1.6, -O2, no fast-math",
-    "ci": "jlse:h100-extended",
-    "previous_main_commit": "cdb13d015bda1bb3d2bf979116750e6556243f38",
-    "device": "OpenMP device 0",
-    "failed_to_compile": [
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 58,
-    "notes": "clang CUDA on GH200 (sm_90), llvm release-23.1.6 + cuda 12.9.1 + g++ 14.3.0, -O0, no fast-math",
-    "ci": "jlse:gh200-extended",
-    "previous_main_commit": "50d760a1baf1b0ee9281bed17d9f149bfd59b0de",
-    "device": "NVIDIA GH200 480GB",
-    "failed_to_compile": [
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 59,
-    "notes": "clang CUDA on GH200 (sm_90), llvm release-23.1.6 + cuda 12.9.1 + g++ 14.3.0, -O2, no fast-math",
-    "ci": "jlse:gh200-extended",
-    "previous_main_commit": "50d760a1baf1b0ee9281bed17d9f149bfd59b0de",
-    "device": "NVIDIA GH200 480GB",
-    "failed_to_compile": [
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 60,
-    "notes": "Rome g++ 16.2.0, specifiers path, -O2, no fast-math",
-    "ci": "jlse:rome-extended",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
-    "device": "host",
-    "failed_to_compile": [
-      "alternate:1-18",
-      "binary:1-29",
-      "buffer_cap_buffer_only:1-6",
-      "complex_specs:1-19",
-      "dynamic:1-22",
-      "escape_percent_inplace:1-12",
-      "fill:1-32",
-      "hexfloat_double:1-22",
-      "hexfloat_layout:1-2",
-      "hexfloat_rounding:1-10",
-      "hexfloat_sweep:1",
-      "hexfloat_sweep_rounding:1-4",
-      "signed_radix:1-19",
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [
-      "buffer_cap:1-23",
-      "complex_layouts:1-9",
-      "strings:11"
-    ],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 61,
-    "notes": "Rome g++ 16.2.0, buffer path, -O2, no fast-math",
-    "ci": "jlse:rome-extended",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
-    "device": "host",
-    "failed_to_compile": [
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 62,
-    "notes": "GH200 native g++ 16.2.0 (aarch64), specifiers path, -O2, no fast-math",
-    "ci": "jlse:gh200-extended",
-    "previous_main_commit": "50d760a1baf1b0ee9281bed17d9f149bfd59b0de",
-    "device": "host",
-    "failed_to_compile": [
-      "alternate:1-18",
-      "binary:1-29",
-      "buffer_cap_buffer_only:1-6",
-      "complex_specs:1-19",
-      "dynamic:1-22",
-      "escape_percent_inplace:1-12",
-      "fill:1-32",
-      "hexfloat_double:1-22",
-      "hexfloat_layout:1-2",
-      "hexfloat_rounding:1-10",
-      "hexfloat_sweep:1",
-      "hexfloat_sweep_rounding:1-4",
-      "signed_radix:1-19",
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [
-      "buffer_cap:1-23",
-      "complex_layouts:1-9",
-      "strings:11"
-    ],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 63,
-    "notes": "GH200 native g++ 16.2.0 (aarch64), buffer path, -O2, no fast-math",
-    "ci": "jlse:gh200-extended",
-    "previous_main_commit": "50d760a1baf1b0ee9281bed17d9f149bfd59b0de",
-    "device": "host",
-    "failed_to_compile": [
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 64,
+    "id": "112",
     "notes": "Intel LLVM 7.2.0 clang++ SYCL on Chiatta Max 1550, -O0, no fast-math",
     "ci": "jlse:chiatta",
     "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
@@ -1298,7 +1052,7 @@
     ]
   },
   {
-    "id": 65,
+    "id": "113",
     "notes": "Intel LLVM 7.2.0 clang++ SYCL on Chiatta Max 1550, -O2, no fast-math",
     "ci": "jlse:chiatta",
     "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
@@ -1333,145 +1087,7 @@
     ]
   },
   {
-    "id": 66,
-    "notes": "Rome g++ 16.2.0, specifiers path, -O0, no fast-math",
-    "ci": "jlse:rome-extended",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
-    "device": "host",
-    "failed_to_compile": [
-      "alternate:1-18",
-      "binary:1-29",
-      "buffer_cap_buffer_only:1-6",
-      "complex_specs:1-19",
-      "dynamic:1-22",
-      "escape_percent_inplace:1-12",
-      "fill:1-32",
-      "hexfloat_double:1-22",
-      "hexfloat_layout:1-2",
-      "hexfloat_rounding:1-10",
-      "hexfloat_sweep:1",
-      "hexfloat_sweep_rounding:1-4",
-      "signed_radix:1-19",
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [
-      "buffer_cap:1-23",
-      "complex_layouts:1-9",
-      "strings:11"
-    ],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 67,
-    "notes": "Rome g++ 16.2.0, buffer path, -O0, no fast-math",
-    "ci": "jlse:rome-extended",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
-    "device": "host",
-    "failed_to_compile": [
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 68,
-    "notes": "GH200 native g++ 16.2.0 (aarch64), specifiers path, -O0, no fast-math",
-    "ci": "jlse:gh200-extended",
-    "previous_main_commit": "50d760a1baf1b0ee9281bed17d9f149bfd59b0de",
-    "device": "host",
-    "failed_to_compile": [
-      "alternate:1-18",
-      "binary:1-29",
-      "buffer_cap_buffer_only:1-6",
-      "complex_specs:1-19",
-      "dynamic:1-22",
-      "escape_percent_inplace:1-12",
-      "fill:1-32",
-      "hexfloat_double:1-22",
-      "hexfloat_layout:1-2",
-      "hexfloat_rounding:1-10",
-      "hexfloat_sweep:1",
-      "hexfloat_sweep_rounding:1-4",
-      "signed_radix:1-19",
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [
-      "buffer_cap:1-23",
-      "complex_layouts:1-9",
-      "strings:11"
-    ],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 69,
-    "notes": "GH200 native g++ 16.2.0 (aarch64), buffer path, -O0, no fast-math",
-    "ci": "jlse:gh200-extended",
-    "previous_main_commit": "50d760a1baf1b0ee9281bed17d9f149bfd59b0de",
-    "device": "host",
-    "failed_to_compile": [
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 70,
-    "notes": "AdaptiveCpp 25.10.0 generic/SSCP on A40 (sm_86), LLVM 20.1.8, -O0, no fast-math",
-    "ci": "jlse:a40",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
-    "device": "NVIDIA A40",
-    "failed_to_compile": [
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 71,
-    "notes": "AdaptiveCpp 25.10.0 generic/SSCP on A40 (sm_86), LLVM 20.1.8, -O2, no fast-math",
-    "ci": "jlse:a40",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
-    "device": "NVIDIA A40",
-    "failed_to_compile": [
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 72,
-    "notes": "AdaptiveCpp 25.10.0 generic/SSCP on MI300X (gfx942), LLVM 20.1.8, ROCm 10.1.0, -O0, no fast-math",
-    "ci": "jlse:mi300x",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
-    "device": "AMD Instinct MI300X",
-    "failed_to_compile": [
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 73,
-    "notes": "AdaptiveCpp 25.10.0 generic/SSCP on MI300X (gfx942), LLVM 20.1.8, ROCm 10.1.0, -O2, no fast-math",
-    "ci": "jlse:mi300x",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
-    "device": "AMD Instinct MI300X",
-    "failed_to_compile": [
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 74,
+    "id": "114",
     "notes": "chipStar 4b91fc6 HIP over Level Zero on Chiatta Max 1550, LLVM 23.1.2 SPIR-V backend, -O0, no fast-math",
     "ci": "jlse:chiatta",
     "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
@@ -1485,7 +1101,7 @@
     "compiled_but_not_run": []
   },
   {
-    "id": 75,
+    "id": "115",
     "notes": "chipStar 4b91fc6 HIP over Level Zero on Chiatta Max 1550, LLVM 23.1.2 SPIR-V backend, -O2, no fast-math",
     "ci": "jlse:chiatta",
     "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
@@ -1499,91 +1115,7 @@
     "compiled_but_not_run": []
   },
   {
-    "id": 76,
-    "notes": "Kokkos 5.2.2 Serial on Rome, g++ 16.2.0, buffer path, -O0, no fast-math",
-    "ci": "jlse:rome-extended",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
-    "device": "Kokkos Serial",
-    "failed_to_compile": [
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 77,
-    "notes": "Kokkos 5.2.2 Serial on Rome, g++ 16.2.0, buffer path, -O2, no fast-math",
-    "ci": "jlse:rome-extended",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
-    "device": "Kokkos Serial",
-    "failed_to_compile": [
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 78,
-    "notes": "Kokkos 5.2.2 CUDA on A40 (sm_86), llvm release-23.1.6 + cuda 12.9.1, -O0, no fast-math",
-    "ci": "jlse:a40",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
-    "device": "Kokkos Cuda",
-    "failed_to_compile": [
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 79,
-    "notes": "Kokkos 5.2.2 CUDA on A40 (sm_86), llvm release-23.1.6 + cuda 12.9.1, -O2, no fast-math",
-    "ci": "jlse:a40",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
-    "device": "Kokkos Cuda",
-    "failed_to_compile": [
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 80,
-    "notes": "Kokkos 5.2.2 HIP on MI300X (gfx942), ROCm 10.1.0 hipcc, -O0, no fast-math",
-    "ci": "jlse:mi300x",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
-    "device": "Kokkos HIP",
-    "failed_to_compile": [
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 81,
-    "notes": "Kokkos 5.2.2 HIP on MI300X (gfx942), ROCm 10.1.0 hipcc, -O2, no fast-math",
-    "ci": "jlse:mi300x",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
-    "device": "Kokkos HIP",
-    "failed_to_compile": [
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 82,
+    "id": "116",
     "notes": "Kokkos 5.2.2 SYCL on Chiatta Max 1550, Intel LLVM 7.2.0 clang++, -O0, no fast-math",
     "ci": "jlse:chiatta",
     "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
@@ -1623,7 +1155,7 @@
     ]
   },
   {
-    "id": 83,
+    "id": "117",
     "notes": "Kokkos 5.2.2 SYCL on Chiatta Max 1550, Intel LLVM 7.2.0 clang++, -O2, no fast-math",
     "ci": "jlse:chiatta",
     "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
@@ -1659,7 +1191,475 @@
     ]
   },
   {
-    "id": 84,
+    "id": "200",
+    "notes": "clang CUDA on A100 (sm_80), cuda 12.9.1 + llvm release-23.1.6, -O0, no fast-math",
+    "ci": "jlse:a100",
+    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "device": "NVIDIA A100-PCIE-40GB",
+    "failed_to_compile": [
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "201",
+    "notes": "clang CUDA on A100 (sm_80), cuda 12.9.1 + llvm release-23.1.6, -O2, no fast-math",
+    "ci": "jlse:a100",
+    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "device": "NVIDIA A100-PCIE-40GB",
+    "failed_to_compile": [
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "202",
+    "notes": "clang OpenMP offload to NVPTX on A100 (sm_80), cuda 12.9.1 + llvm release-23.1.6, -O0, no fast-math",
+    "ci": "jlse:a100",
+    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "device": "OpenMP device 0",
+    "failed_to_compile": [
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "203",
+    "notes": "clang OpenMP offload to NVPTX on A100 (sm_80), cuda 12.9.1 + llvm release-23.1.6, -O2, no fast-math",
+    "ci": "jlse:a100",
+    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "device": "OpenMP device 0",
+    "failed_to_compile": [
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "204",
+    "notes": "clang CUDA on A100 (sm_80), cuda 12.9.1 + llvm release-23.1.6, -O0, fast-math",
+    "ci": "jlse:a100",
+    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "device": "NVIDIA A100-PCIE-40GB",
+    "failed_to_compile": [
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "205",
+    "notes": "clang CUDA on A100 (sm_80), cuda 12.9.1 + llvm release-23.1.6, -O2, fast-math",
+    "ci": "jlse:a100",
+    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "device": "NVIDIA A100-PCIE-40GB",
+    "failed_to_compile": [
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "206",
+    "notes": "clang OpenMP offload to NVPTX on A100 (sm_80), cuda 12.9.1 + llvm release-23.1.6, -O0, fast-math",
+    "ci": "jlse:a100",
+    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "device": "OpenMP device 0",
+    "failed_to_compile": [
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "207",
+    "notes": "clang OpenMP offload to NVPTX on A100 (sm_80), cuda 12.9.1 + llvm release-23.1.6, -O2, fast-math",
+    "ci": "jlse:a100",
+    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "device": "OpenMP device 0",
+    "failed_to_compile": [
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "208",
+    "notes": "GitHub clang-22 CUDA (sm_80), CUDA 12.6.3, -O2, no fast-math, build only (no GPU)",
+    "ci": "github:ubuntu-24.04",
+    "goal": "build",
+    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "failed_to_compile": [
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "209",
+    "notes": "GitHub clang-22 OpenMP offload to NVPTX (sm_80), -O2, no fast-math, compile only",
+    "ci": "github:ubuntu-24.04",
+    "goal": "build",
+    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "failed_to_compile": [
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "210",
+    "notes": "nvcc CUDA on H100 (sm_90), cuda 13.3.1 + g++ 14.1.0, -O0, no fast-math",
+    "ci": "jlse:h100-extended",
+    "previous_main_commit": "8ccf7dc88dd3c5fba5f50cb27c211411fb4d7766",
+    "device": "NVIDIA H100 80GB HBM3",
+    "failed_to_compile": [
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "211",
+    "notes": "nvcc CUDA on H100 (sm_90), cuda 13.3.1 + g++ 14.1.0, -O2, no fast-math",
+    "ci": "jlse:h100-extended",
+    "previous_main_commit": "8ccf7dc88dd3c5fba5f50cb27c211411fb4d7766",
+    "device": "NVIDIA H100 80GB HBM3",
+    "failed_to_compile": [
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "212",
+    "notes": "nvcc CUDA on GH200 (sm_90), cuda 13.3.1 + g++ 14.3.0, -O0, no fast-math",
+    "ci": "jlse:gh200-extended",
+    "previous_main_commit": "50d760a1baf1b0ee9281bed17d9f149bfd59b0de",
+    "device": "NVIDIA GH200 480GB",
+    "failed_to_compile": [
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "213",
+    "notes": "nvcc CUDA on GH200 (sm_90), cuda 13.3.1 + g++ 14.3.0, -O2, no fast-math",
+    "ci": "jlse:gh200-extended",
+    "previous_main_commit": "50d760a1baf1b0ee9281bed17d9f149bfd59b0de",
+    "device": "NVIDIA GH200 480GB",
+    "failed_to_compile": [
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "214",
+    "notes": "clang CUDA on H100 (sm_90), cuda 12.9.1 + llvm release-23.1.6, -O0, no fast-math",
+    "ci": "jlse:h100-extended",
+    "previous_main_commit": "e9f90fa6d235fc981a7d14e88e693707e030d3f9",
+    "device": "NVIDIA H100 80GB HBM3",
+    "failed_to_compile": [
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "215",
+    "notes": "clang CUDA on H100 (sm_90), cuda 12.9.1 + llvm release-23.1.6, -O2, no fast-math",
+    "ci": "jlse:h100-extended",
+    "previous_main_commit": "e9f90fa6d235fc981a7d14e88e693707e030d3f9",
+    "device": "NVIDIA H100 80GB HBM3",
+    "failed_to_compile": [
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "216",
+    "notes": "clang OpenMP offload to NVPTX on H100 (sm_90), cuda 12.9.1 + llvm release-23.1.6, -O0, no fast-math",
+    "ci": "jlse:h100-extended",
+    "previous_main_commit": "17dd35343221ec0bdfe3ce69e6c0196e4e3265e5",
+    "device": "OpenMP device 0",
+    "failed_to_compile": [
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "217",
+    "notes": "clang OpenMP offload to NVPTX on H100 (sm_90), cuda 12.9.1 + llvm release-23.1.6, -O2, no fast-math",
+    "ci": "jlse:h100-extended",
+    "previous_main_commit": "cdb13d015bda1bb3d2bf979116750e6556243f38",
+    "device": "OpenMP device 0",
+    "failed_to_compile": [
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "218",
+    "notes": "clang CUDA on GH200 (sm_90), llvm release-23.1.6 + cuda 12.9.1 + g++ 14.3.0, -O0, no fast-math",
+    "ci": "jlse:gh200-extended",
+    "previous_main_commit": "50d760a1baf1b0ee9281bed17d9f149bfd59b0de",
+    "device": "NVIDIA GH200 480GB",
+    "failed_to_compile": [
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "219",
+    "notes": "clang CUDA on GH200 (sm_90), llvm release-23.1.6 + cuda 12.9.1 + g++ 14.3.0, -O2, no fast-math",
+    "ci": "jlse:gh200-extended",
+    "previous_main_commit": "50d760a1baf1b0ee9281bed17d9f149bfd59b0de",
+    "device": "NVIDIA GH200 480GB",
+    "failed_to_compile": [
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "220",
+    "notes": "AdaptiveCpp 25.10.0 generic/SSCP on A40 (sm_86), LLVM 20.1.8, -O0, no fast-math",
+    "ci": "jlse:a40",
+    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "device": "NVIDIA A40",
+    "failed_to_compile": [
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "221",
+    "notes": "AdaptiveCpp 25.10.0 generic/SSCP on A40 (sm_86), LLVM 20.1.8, -O2, no fast-math",
+    "ci": "jlse:a40",
+    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "device": "NVIDIA A40",
+    "failed_to_compile": [
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "222",
+    "notes": "Kokkos 5.2.2 CUDA on A40 (sm_86), llvm release-23.1.6 + cuda 12.9.1, -O0, no fast-math",
+    "ci": "jlse:a40",
+    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "device": "Kokkos Cuda",
+    "failed_to_compile": [
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "223",
+    "notes": "Kokkos 5.2.2 CUDA on A40 (sm_86), llvm release-23.1.6 + cuda 12.9.1, -O2, no fast-math",
+    "ci": "jlse:a40",
+    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "device": "Kokkos Cuda",
+    "failed_to_compile": [
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "300",
+    "notes": "ROCm clang OpenMP offload on MI300X (gfx942), rocm 10.1.0, -O0, no fast-math",
+    "ci": "jlse:mi300x",
+    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "device": "OpenMP device 0",
+    "failed_to_compile": [
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "301",
+    "notes": "ROCm clang OpenMP offload on MI300X (gfx942), rocm 10.1.0, -O2, no fast-math",
+    "ci": "jlse:mi300x",
+    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "device": "OpenMP device 0",
+    "failed_to_compile": [
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "302",
+    "notes": "ROCm clang OpenMP offload on MI300X (gfx942), rocm 10.1.0, -O0, fast-math",
+    "ci": "jlse:mi300x",
+    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "device": "OpenMP device 0",
+    "failed_to_compile": [
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "303",
+    "notes": "ROCm clang OpenMP offload on MI300X (gfx942), rocm 10.1.0, -O2, fast-math",
+    "ci": "jlse:mi300x",
+    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "device": "OpenMP device 0",
+    "failed_to_compile": [
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "304",
+    "notes": "native HIP on MI300X (gfx942), rocm 10.1.0 hipcc, -O0, no fast-math",
+    "ci": "jlse:mi300x",
+    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "device": "AMD Instinct MI300X",
+    "failed_to_compile": [
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "305",
+    "notes": "native HIP on MI300X (gfx942), rocm 10.1.0 hipcc, -O2, no fast-math",
+    "ci": "jlse:mi300x",
+    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "device": "AMD Instinct MI300X",
+    "failed_to_compile": [
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "306",
+    "notes": "AdaptiveCpp 25.10.0 generic/SSCP on MI300X (gfx942), LLVM 20.1.8, ROCm 10.1.0, -O0, no fast-math",
+    "ci": "jlse:mi300x",
+    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "device": "AMD Instinct MI300X",
+    "failed_to_compile": [
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "307",
+    "notes": "AdaptiveCpp 25.10.0 generic/SSCP on MI300X (gfx942), LLVM 20.1.8, ROCm 10.1.0, -O2, no fast-math",
+    "ci": "jlse:mi300x",
+    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "device": "AMD Instinct MI300X",
+    "failed_to_compile": [
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "308",
+    "notes": "Kokkos 5.2.2 HIP on MI300X (gfx942), ROCm 10.1.0 hipcc, -O0, no fast-math",
+    "ci": "jlse:mi300x",
+    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "device": "Kokkos HIP",
+    "failed_to_compile": [
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "309",
+    "notes": "Kokkos 5.2.2 HIP on MI300X (gfx942), ROCm 10.1.0 hipcc, -O2, no fast-math",
+    "ci": "jlse:mi300x",
+    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "device": "Kokkos HIP",
+    "failed_to_compile": [
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "310",
     "notes": "GitHub ROCm 10.1.0 HIP (gfx942), -O2, no fast-math, build only (no GPU)",
     "ci": "github:ubuntu-24.04",
     "goal": "build",
@@ -1673,7 +1673,7 @@
     "compiled_but_not_run": []
   },
   {
-    "id": 90,
+    "id": "311",
     "notes": "upstream clang OpenMP offload on MI300X (gfx942), llvm release-23.1.6 + rocm 10.1.0 device libraries, -O0, no fast-math",
     "ci": "jlse:mi300x",
     "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
@@ -1687,7 +1687,7 @@
     "compiled_but_not_run": []
   },
   {
-    "id": 91,
+    "id": "312",
     "notes": "upstream clang HIP on MI300X (gfx942), llvm release-23.1.6 + rocm 10.1.0, -O0, no fast-math",
     "ci": "jlse:mi300x",
     "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
