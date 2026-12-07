@@ -846,18 +846,6 @@
     "compiled_but_not_run": []
   },
   {
-    "id": 37,
-    "notes": "GitHub clang-22 OpenMP offload to NVPTX (sm_80), -O0, no fast-math, compile only",
-    "previous_main_commit": "7c01ffdec1233571a02ea119e6f69899aade074c",
-    "failed_to_compile": [
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [],
-    "compiled_but_not_run": []
-  },
-  {
     "id": 38,
     "notes": "GitHub clang-22 OpenMP offload to NVPTX (sm_80), -O2, no fast-math, compile only",
     "ci": "github:ubuntu-24.04",
@@ -869,35 +857,6 @@
       "to_underlying:1-2"
     ],
     "failed_to_run": [],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 39,
-    "notes": "GitHub icpx SYCL, AOT for PVC, -O0, no fast-math, build only (no GPU)",
-    "previous_main_commit": "74a2da909c84848e4240e6759860b7ac4302b439",
-    "failed_to_compile": [
-      "alternate:1-19",
-      "binary:1-29",
-      "buffer_cap_buffer_only:1-6",
-      "dynamic:1-22",
-      "escape_percent_inplace:1-12",
-      "fill:1-32",
-      "hexfloat:1-8",
-      "hexfloat_double:1-22",
-      "hexfloat_layout:1-2",
-      "hexfloat_rounding:1-10",
-      "hexfloat_sweep:1",
-      "hexfloat_sweep_float:1",
-      "hexfloat_sweep_rounding:1-4",
-      "signed_radix:1-19",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [
-      "buffer_cap:1-23",
-      "characters:9",
-      "floats:104-107,110-111,114-116,119-121,124-126,161-167,169-170,175-177,180,189-192,194-195",
-      "strings:9,11"
-    ],
     "compiled_but_not_run": []
   },
   {
@@ -925,35 +884,6 @@
     "failed_to_run": [
       "buffer_cap:1-23",
       "characters:9",
-      "floats:104-107,110-111,114-116,119-121,124-126,161-167,169-170,175-177,180,189-192,194-195",
-      "strings:9,11"
-    ],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 41,
-    "notes": "GitHub icpx OpenMP offload, AOT for PVC, -O0, no fast-math, build only (no GPU)",
-    "previous_main_commit": "e4be59c18a34f56b8f92645171f4f4f6fa4a67be",
-    "device": "OpenMP device 0",
-    "failed_to_compile": [
-      "alternate:1-18",
-      "binary:1-29",
-      "buffer_cap_buffer_only:1-6",
-      "dynamic:1-22",
-      "escape_percent_inplace:1-12",
-      "fill:1-32",
-      "hexfloat_double:1-22",
-      "hexfloat_layout:1-2",
-      "hexfloat_rounding:1-10",
-      "hexfloat_sweep:1",
-      "hexfloat_sweep_rounding:1-4",
-      "signed_radix:1-19",
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [
-      "buffer_cap:1-23",
       "floats:104-107,110-111,114-116,119-121,124-126,161-167,169-170,175-177,180,189-192,194-195",
       "strings:9,11"
     ],
@@ -1069,46 +999,6 @@
       "nvptx_o2_ice:2",
       "strings:2-16"
     ]
-  },
-  {
-    "id": 46,
-    "notes": "Aurora g++ 14.3 (module gcc/14.3.0), specifiers path, -O2, no fast-math",
-    "previous_main_commit": "05ab54df09dadbb3157359079a4c5df042c5d4f3",
-    "device": "host",
-    "failed_to_compile": [
-      "alternate:1-18",
-      "binary:1-29",
-      "buffer_cap_buffer_only:1-6",
-      "dynamic:1-22",
-      "escape_percent_inplace:1-12",
-      "fill:1-32",
-      "hexfloat_double:1-22",
-      "hexfloat_layout:1-2",
-      "hexfloat_rounding:1-10",
-      "hexfloat_sweep:1",
-      "hexfloat_sweep_rounding:1-4",
-      "signed_radix:1-19",
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [
-      "buffer_cap:1-23",
-      "strings:11"
-    ],
-    "compiled_but_not_run": []
-  },
-  {
-    "id": 47,
-    "notes": "Aurora g++ 14.3 (module gcc/14.3.0), buffer path, -O2, no fast-math",
-    "previous_main_commit": "N/A",
-    "failed_to_compile": [
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [],
-    "compiled_but_not_run": []
   },
   {
     "id": 48,
