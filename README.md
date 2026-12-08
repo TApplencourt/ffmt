@@ -407,7 +407,7 @@ CI runs the ids whose `ci` is `github:<runner>`
 The six H100 ids belong to
 the optional manual `h100-extended` job in that same GitLab pipeline because a
 node can take hours to get. Without it, a successful pipeline reports the other
-52 ids. For all 58, run `h100-extended` and, after it finishes, retry
+54 ids. For all 60, run `h100-extended` and, after it finishes, retry
 `jlse-summary`, then `jlse-wiki`. The retried summary fetches the H100 artifacts;
 completed downstream jobs do not rerun automatically.
 
