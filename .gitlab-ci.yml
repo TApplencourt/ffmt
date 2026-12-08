@@ -7,8 +7,8 @@
 # (--accept-and-update-config).
 #
 # h100-extended is an optional manual job because a gpu_h100 node can take
-# hours to get. An untriggered pipeline passes with the other 50 ids. After
-# H100 finishes, retry jlse-summary, then jlse-wiki, for the full 56-id report;
+# hours to get. An untriggered pipeline passes with the other 54 ids. After
+# H100 finishes, retry jlse-summary, then jlse-wiki, for the full 60-id report;
 # completed downstream jobs do not rerun automatically.
 #
 # GitLab's existing pull mirror imports every GitHub branch, but only a
