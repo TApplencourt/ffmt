@@ -9,7 +9,7 @@ on:
         default: main
         type: string
       run_h100:
-        description: Run required H100 coverage for all 56 IDs
+        description: Run required H100 coverage for all 58 IDs
         required: false
         default: false
         type: boolean
