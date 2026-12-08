@@ -1334,7 +1334,7 @@
     "id": "210",
     "notes": "nvcc CUDA on H100 (sm_90), cuda 13.3.1 + g++ 15.3.0, -O0, no fast-math",
     "ci": "jlse:h100-extended",
-    "previous_main_commit": "a89d714fd57a41efe2c0ef14ee918893fb4f7e95",
+    "previous_main_commit": "29dbda118e081d026e419c8d34d2dc75ba441299",
     "device": "NVIDIA H100 80GB HBM3",
     "failed_to_compile": [
       "sycl_types:1-8",
@@ -1350,7 +1350,7 @@
     "id": "211",
     "notes": "nvcc CUDA on H100 (sm_90), cuda 13.3.1 + g++ 15.3.0, -O2, no fast-math",
     "ci": "jlse:h100-extended",
-    "previous_main_commit": "a89d714fd57a41efe2c0ef14ee918893fb4f7e95",
+    "previous_main_commit": "29dbda118e081d026e419c8d34d2dc75ba441299",
     "device": "NVIDIA H100 80GB HBM3",
     "failed_to_compile": [
       "sycl_types:1-8",
