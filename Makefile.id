@@ -1,8 +1,8 @@
 # Build and run the ffmt tests for one row of test/configs.json.
 # Run it through the wrapper, which sources the setup script first:
 #
-#   test/run_id.sh 4          build and run id 4
-#   test/run_id.sh 4 build    build only
+#   test/run_id.sh 201        build and run id 201
+#   test/run_id.sh 201 build  build only
 #
 # This file knows only the id. Modules, compiler and every compile flag
 # (language standard and warnings included) come from
@@ -23,7 +23,7 @@ SHELL       := /bin/bash
 .SHELLFLAGS := -o pipefail -c
 
 ifndef id
-  $(error usage: make -f Makefile.id id=N [test|build])
+  $(error usage: make -f Makefile.id id=NNN [test|build], NNN an id of test/configs.json)
 endif
 
 SETUP := test/setup/setup_$(id).sh
@@ -157,7 +157,7 @@ negative: $(NEG_DONE)
 # compile for a device but not link for it (no device runtime installed):
 # it compiles each source and stops, and has no test goal. Its objects go to
 # build/id-<id>/obj, where -save-temps=obj in FFMT_TEST_FLAGS also leaves the
-# device code test/resource_usage.py reads (id 38: the PTX ptxas compiled).
+# device code test/resource_usage.py reads (id 209: the PTX ptxas compiled).
 ifdef FFMT_COMPILE_ONLY
   TEST_OUT     = $(COMPILE_ONLY) -o $(OUT)/obj/$*.o
   EXTRA_FLAGS := $(COMPILE_ONLY)

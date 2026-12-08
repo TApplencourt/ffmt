@@ -1,8 +1,8 @@
 #!/bin/bash
 # Build and run the ffmt tests for one id of test/configs.json.
 #
-#   test/run_id.sh 4          build and run id 4
-#   test/run_id.sh 4 build    build only
+#   test/run_id.sh 201        build and run id 201
+#   test/run_id.sh 201 build  build only
 #
 # Sources test/setup/setup_<id>.sh, so its modules and exports are in
 # place, then runs Makefile.id, which reads CXX, FFMT_FLAGS and the rest

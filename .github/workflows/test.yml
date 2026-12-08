@@ -112,9 +112,9 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
-      # Id 84's ROCm 10.1.0 wheels (about 4 GB), which setup_84.sh installs
+      # Id 310's ROCm 10.1.0 wheels (about 4 GB), which setup_310.sh installs
       # only when missing.
-      - if: matrix.id == 84
+      - if: matrix.id == '310'
         uses: actions/cache@v4
         with:
           path: ~/rocm-10.1.0
@@ -192,7 +192,7 @@ jobs:
 
   coverage:
     # Region coverage of base.hpp, as the union over the coverage ids' binaries
-    # (34 specifiers path, 35 buffer path; every test binary),
+    # (014 specifiers path, 015 buffer path; every test binary),
     # must not drop against the base branch.
     name: coverage non-regression
     runs-on: ubuntu-26.04
@@ -215,14 +215,14 @@ jobs:
         run: |
           git worktree add ../base ${{ steps.base.outputs.ref }}
           # This branch's setups: base and head built by the same compiler.
-          cp test/setup/setup_34.sh test/setup/setup_35.sh ../base/test/setup/
+          cp test/setup/setup_014.sh test/setup/setup_015.sh ../base/test/setup/
           cd ../base
           if [ -x test/run_id.sh ]; then
             # Test binaries are in build/id-<id>/bin/; a base that predates
             # that has build/id-<id>/test and build/id-<id>/isolated/.
-            test/run_id.sh 34 build || true
-            test/run_id.sh 35 build || true
-            mapfile -t BINS < <(find build/id-34 build/id-35 -type f -executable \( -path '*/bin/*' -o -name test -o -path '*/isolated/*' \))
+            test/run_id.sh 014 build || true
+            test/run_id.sh 015 build || true
+            mapfile -t BINS < <(find build/id-014 build/id-015 -type f -executable \( -path '*/bin/*' -o -name test -o -path '*/isolated/*' \))
           else
             # A base that predates test/run_id.sh: the old Makefile's build.
             make CXX=clang++ -j$(nproc) coverage
@@ -235,9 +235,9 @@ jobs:
             include/ffmt/base.hpp "${BINS[@]}" > "$GITHUB_WORKSPACE/base.txt"
       - name: Coverage on this branch
         run: |
-          test/run_id.sh 34 build || true
-          test/run_id.sh 35 build || true
-          mapfile -t BINS < <(find build/id-34 build/id-35 -type f -executable \( -path '*/bin/*' -o -name test -o -path '*/isolated/*' \))
+          test/run_id.sh 014 build || true
+          test/run_id.sh 015 build || true
+          mapfile -t BINS < <(find build/id-014 build/id-015 -type f -executable \( -path '*/bin/*' -o -name test -o -path '*/isolated/*' \))
           python3 .github/scripts/coverage_union.py \
             "$(clang++-23 -print-prog-name=llvm-cov)" "$(clang++-23 -print-prog-name=llvm-profdata)" \
             include/ffmt/base.hpp "${BINS[@]}" > head.txt

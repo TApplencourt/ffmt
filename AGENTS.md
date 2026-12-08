@@ -152,16 +152,19 @@ accepted the id's results (`N/A` if none ever was). For example, if
 `main` has commit A, then commit B, and B updates `test/configs.json`,
 then `previous_main_commit` is A. For a PR, B is the squash
 merge and A the `git merge-base` of the PR with `main`; rebase on `main`
-before the run, so that A is the parent of B. Ids 0 and 1 are the host references (g++;
-specifiers path and buffer path). A new toolchain or machine gets a new id:
-add a row with empty lists, run it, and accept its results. A program
+before the run, so that A is the parent of B. Ids 000 and 001 are the host references (g++;
+specifiers path and buffer path). A new toolchain or machine gets a new id,
+the next free number in the block of the device it runs on or builds for
+(000 host, 100 Intel, 200 NVIDIA, 300 AMD), always three digits and a
+string in `test/configs.json` (`"id": "007"`): add a row with empty lists,
+run it, and accept its results. A program
 that runs longer than `FFMT_TIMEOUT` seconds (60 unless the setup says
 otherwise: 600 for the JIT ids, AdaptiveCpp and chipStar) is killed, which counts as a crash in the test it was in.
 
 ```sh
-test/run_id.sh 1;  python3 test/check_id.py 1    # host, buffer path: run first
-test/run_id.sh 0;  python3 test/check_id.py 0    # host, specifiers path
-test/run_id.sh 26; python3 test/check_id.py 26   # g++ ASan+UBSan, as CI
+test/run_id.sh 001; python3 test/check_id.py 001  # host, buffer path: run first
+test/run_id.sh 000; python3 test/check_id.py 000  # host, specifiers path
+test/run_id.sh 005; python3 test/check_id.py 005  # g++ ASan+UBSan, as CI
 ```
 
 `test/run_id.sh` only records what happens in `results/id-<id>/`;
@@ -187,7 +190,7 @@ CI:
 
    ```sh
    python3 test/check_id.py --all       # every id that has a results/id-<n>/
-   python3 test/check_id.py 2 3 10 11   # or only these
+   python3 test/check_id.py 100 101 102 103   # or only these
    ```
 
    It prints, per id, every test that is in another state than the config

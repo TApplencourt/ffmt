@@ -10,7 +10,7 @@
  *
  * Reported upstream: https://github.com/llvm/llvm-project/issues/245290
  *
- * Reproduces with the compiler and flags of ids 6 and 20, as set by
+ * Reproduces with the compiler and flags of ids 203 and 207, as set by
  * test/setup/;
  * ffmt's unqualified local p10[] hit it in float_sweep and hexfloat_sweep;
  * test/sweep_values.inc now uses static const to avoid the bad rewrite.

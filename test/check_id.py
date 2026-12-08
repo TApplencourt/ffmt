@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Compare the results of ids with what test/configs.json expects of them.
 
-    python3 test/check_id.py 4       after test/run_id.sh 4
-    python3 test/check_id.py 2 3 10  several ids, e.g. from downloaded CI artifacts
+    python3 test/check_id.py 201     after test/run_id.sh 201
+    python3 test/check_id.py 100 101 102  several ids, e.g. from downloaded CI artifacts
     python3 test/check_id.py --all   every id that has a results/id-<id>/
-    python3 test/check_id.py 4 --accept-and-update-config
+    python3 test/check_id.py 201 --accept-and-update-config
     python3 test/check_id.py --summary
-    python3 test/check_id.py --table 2 3 10
+    python3 test/check_id.py --table 100 101 102
     python3 test/check_id.py --list jlse:chiatta
 
 Reads results/id-<id>/ (written by test/run_id.sh, or unpacked from a CI
@@ -437,7 +437,7 @@ def table(by_id, ids):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("ids", type=int, nargs="*", help="ids to check, from results/id-<id>/")
+    ap.add_argument("ids", nargs="*", help="ids to check, from results/id-<id>/")
     ap.add_argument(
         "--all",
         action="store_true",
@@ -476,12 +476,12 @@ def main():
         )
         return 0
     if args.all:
-        found = (re.fullmatch(r"results/id-(\d+)", d) for d in glob.glob("results/id-*"))
-        args.ids = sorted(int(m.group(1)) for m in found if m)
+        found = (re.fullmatch(r"results/id-(\d{3})", d) for d in glob.glob("results/id-*"))
+        args.ids = sorted(m.group(1) for m in found if m)
     if not args.ids:
         ap.error("no results/id-<id>/ to check" if args.all else "give ids, --all or --summary")
     by_id = {r["id"]: r for r in rows}
-    unknown = [str(id_) for id_ in args.ids if id_ not in by_id]
+    unknown = [id_ for id_ in args.ids if id_ not in by_id]
     if unknown:
         ap.error(f"no row in {CONFIGS} for id {', '.join(unknown)}")
     if args.table:

@@ -1,0 +1,16 @@
+# Setup for id 102: icpx SYCL (DPC++) on PVC, -O0, no fast-math.
+# Sourced by test/run_id.sh; must export CXX and FFMT_FLAGS.
+
+type module >/dev/null 2>&1 || source /etc/profile >/dev/null 2>&1
+module use /soft/modulefiles
+module load intel/oneapi/release/2026.2.0 compiler
+export ONEAPI_DEVICE_SELECTOR=level_zero:gpu
+export CXX=icpx
+export FFMT_FLAGS="-std=c++20 -Wall -Werror -fsycl -O0 -fno-fast-math"
+# The README examples for this programming model: built with the flags
+# above and run by the test goal, but not tests (Makefile.id).
+export FFMT_EXTRA_FILES="examples/readme1_sycl.cpp examples/readme2_sycl.cpp"
+# The {fmt} reference (Makefile.id): GCC 16 builds it on every id.
+module use /vast/projects/intel_anl_shared/ffmt-ci/releases/20261110-r1/software/x86_64/modulefiles
+module load ffmt-gcc/16.2.0
+export FFMT_ORACLE_CXX=$GCC_HOME/bin/g++

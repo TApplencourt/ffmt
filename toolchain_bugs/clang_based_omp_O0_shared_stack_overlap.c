@@ -8,12 +8,12 @@
  *
  * Reported upstream: https://github.com/llvm/llvm-project/issues/245328
  *
- * Reproduces with the compiler and flags of ids 5 and 19 (NVPTX) and 7 and
- * 21 (ROCm), as set by test/setup/.
+ * Reproduces with the compiler and flags of ids 202 and 206 (NVPTX) and 300 and
+ * 302 (ROCm), as set by test/setup/.
  * ffmt hits it in println on the precision float path ({:e}, {:f}, {:g}):
  * fmt_sci's digit_writer and exact_decimal land inside println's fmt_buf,
  * the digits overwrite the writer's pointer, and the next access faults
- * (HSA_STATUS_ERROR_MEMORY_APERTURE_VIOLATION on ids 7 and 21).
+ * (HSA_STATUS_ERROR_MEMORY_APERTURE_VIOLATION on ids 300 and 302).
  *
  *   clang -fopenmp --offload-arch=sm_80 -O0 clang_based_omp_O0_shared_stack_overlap.c && ./a.out
  *
