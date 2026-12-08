@@ -2151,16 +2151,19 @@ FMT_HD inline void write_complex(fmt_buf &out, std::complex<T> c, Part part) {
   using bits_t = std::conditional_t<sizeof(T) == 4, uint32_t, uint64_t>;
   constexpr bits_t sign_bit = bits_t(1) << (sizeof(T) * 8 - 1);
   constexpr bits_t exp_mask = dragonbox::exponent_mask<T>();
+  // std::get, not b[i]: with GCC 15's libstdc++ at -O0, operator[] checks
+  // its index and its failure path calls abort, which CUDA device code lacks
+  // (toolchain_bugs/clang_cuda_O0_glibcxx_assert_abort.cpp).
   auto b = __builtin_bit_cast(std::array<bits_t, 2>, c);
-  bool has_real = (b[0] & ~sign_bit) != 0;
+  bool has_real = (std::get<0>(b) & ~sign_bit) != 0;
   if (has_real) {
     out.push('(');
-    part(out, __builtin_bit_cast(T, b[0]), false);
+    part(out, __builtin_bit_cast(T, std::get<0>(b)), false);
   }
-  bool plus = has_real && !(b[1] & sign_bit);
+  bool plus = has_real && !(std::get<1>(b) & sign_bit);
   if (plus) out.push('+');
-  part(out, __builtin_bit_cast(T, b[1]), plus);
-  if ((b[1] & exp_mask) == exp_mask) out.push(' ');
+  part(out, __builtin_bit_cast(T, std::get<1>(b)), plus);
+  if ((std::get<1>(b) & exp_mask) == exp_mask) out.push(' ');
   out.push('i');
   if (has_real) out.push(')');
 }
