@@ -1334,7 +1334,7 @@
     "id": "210",
     "notes": "nvcc CUDA on H100 (sm_90), cuda 13.3.1 + g++ 15.3.0, -O0, no fast-math",
     "ci": "jlse:h100-extended",
-    "previous_main_commit": "29dbda118e081d026e419c8d34d2dc75ba441299",
+    "previous_main_commit": "4729a1b2fbfb2184065f638122c56156ad2b453a",
     "device": "NVIDIA H100 80GB HBM3",
     "failed_to_compile": [
       "sycl_types:1-8",
@@ -1350,7 +1350,7 @@
     "id": "211",
     "notes": "nvcc CUDA on H100 (sm_90), cuda 13.3.1 + g++ 15.3.0, -O2, no fast-math",
     "ci": "jlse:h100-extended",
-    "previous_main_commit": "29dbda118e081d026e419c8d34d2dc75ba441299",
+    "previous_main_commit": "4729a1b2fbfb2184065f638122c56156ad2b453a",
     "device": "NVIDIA H100 80GB HBM3",
     "failed_to_compile": [
       "sycl_types:1-8",
@@ -1366,7 +1366,7 @@
     "id": "212",
     "notes": "nvcc CUDA on GH200 (sm_90), cuda 13.3.1 + g++ 15.3.0, -O0, no fast-math",
     "ci": "jlse:gh200-extended",
-    "previous_main_commit": "50d760a1baf1b0ee9281bed17d9f149bfd59b0de",
+    "previous_main_commit": "4729a1b2fbfb2184065f638122c56156ad2b453a",
     "device": "NVIDIA GH200 480GB",
     "failed_to_compile": [
       "sycl_types:1-8",
@@ -1380,7 +1380,7 @@
     "id": "213",
     "notes": "nvcc CUDA on GH200 (sm_90), cuda 13.3.1 + g++ 15.3.0, -O2, no fast-math",
     "ci": "jlse:gh200-extended",
-    "previous_main_commit": "50d760a1baf1b0ee9281bed17d9f149bfd59b0de",
+    "previous_main_commit": "4729a1b2fbfb2184065f638122c56156ad2b453a",
     "device": "NVIDIA GH200 480GB",
     "failed_to_compile": [
       "sycl_types:1-8",
@@ -1450,7 +1450,7 @@
     "id": "218",
     "notes": "clang CUDA on GH200 (sm_90), llvm release-23.1.6 + cuda 12.9.1 + GCC 15.3.0 libstdc++, -O0, no fast-math",
     "ci": "jlse:gh200-extended",
-    "previous_main_commit": "50d760a1baf1b0ee9281bed17d9f149bfd59b0de",
+    "previous_main_commit": "4729a1b2fbfb2184065f638122c56156ad2b453a",
     "device": "NVIDIA GH200 480GB",
     "failed_to_compile": [
       "sycl_types:1-8",
@@ -1464,7 +1464,7 @@
     "id": "219",
     "notes": "clang CUDA on GH200 (sm_90), llvm release-23.1.6 + cuda 12.9.1 + GCC 15.3.0 libstdc++, -O2, no fast-math",
     "ci": "jlse:gh200-extended",
-    "previous_main_commit": "50d760a1baf1b0ee9281bed17d9f149bfd59b0de",
+    "previous_main_commit": "4729a1b2fbfb2184065f638122c56156ad2b453a",
     "device": "NVIDIA GH200 480GB",
     "failed_to_compile": [
       "sycl_types:1-8",
