@@ -10,8 +10,9 @@
 // right. Host code only, no device code needed.
 //
 // ffmt: the {fmt} reference is built by another host compiler
-// (FFMT_ORACLE_CXX), so float_default:34, PRINT("{}\n", 16777217.0f * 64),
-// prints 1.073742e+09 through ffmt and 1.0737418e+09 through {fmt} on the
+// (FFMT_ORACLE_CXX), so float_literal_halfway:1,
+// PRINT("{}\n", 16777217.0f * 64), prints 1.073742e+09 through ffmt and
+// 1.0737418e+09 through {fmt} on the
 // nvcc H100 ids (210, 211). The GH200 nvcc ids (212, 213, aarch64 host) pass it.
 //
 // Seen with nvcc 12.9.1 (host g++ 13.3.0) and 13.3.1 (V13.3.73, host

@@ -1276,7 +1276,7 @@
       "to_underlying:1-2"
     ],
     "failed_to_run": [
-      "float_default:34"
+      "float_literal_halfway:1"
     ],
     "compiled_but_not_run": []
   },
@@ -1292,7 +1292,7 @@
       "to_underlying:1-2"
     ],
     "failed_to_run": [
-      "float_default:34"
+      "float_literal_halfway:1"
     ],
     "compiled_but_not_run": []
   },
