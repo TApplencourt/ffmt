@@ -15,7 +15,10 @@ module load ffmt-gcc/15.3.0
 export FFMT_CLANG_GCC_INSTALL_DIR=$GCC_HOME/lib/gcc/aarch64-unknown-linux-gnu/15.3.0
 export CUDA_VISIBLE_DEVICES=0
 export CXX=clang++
-export FFMT_FLAGS="-std=c++20 -Wall -Werror -x cuda --cuda-path=$CUDA_PATH --cuda-gpu-arch=sm_90 --gcc-install-dir=$FFMT_CLANG_GCC_INSTALL_DIR -L$CUDA_PATH/lib64 -lcudart -O0 -fno-fast-math"
+# GCC 15 enables libstdc++ assertions for unoptimized builds. At -O0 Clang
+# retains their host-only abort even for valid std::array subscripts, which
+# ptxas rejects; _GLIBCXX_NO_ASSERTIONS restores GCC 14's valid-code behavior.
+export FFMT_FLAGS="-std=c++20 -Wall -Werror -x cuda --cuda-path=$CUDA_PATH --cuda-gpu-arch=sm_90 --gcc-install-dir=$FFMT_CLANG_GCC_INSTALL_DIR -L$CUDA_PATH/lib64 -lcudart -O0 -fno-fast-math -D_GLIBCXX_NO_ASSERTIONS"
 export FFMT_EXTRA_FILES="examples/readme1_cuda.cu examples/readme2_cuda.cu"
 # The {fmt} reference (Makefile.id): GCC 16 builds it on every id.
 module use /vast/projects/intel_anl_shared/ffmt-ci/releases/20261110-r1/software/aarch64/modulefiles

@@ -1448,7 +1448,7 @@
   },
   {
     "id": "218",
-    "notes": "clang CUDA on GH200 (sm_90), llvm release-23.1.6 + cuda 12.9.1 + GCC 15.3.0 libstdc++, -O0, no fast-math",
+    "notes": "clang CUDA on GH200 (sm_90), llvm release-23.1.6 + cuda 12.9.1 + GCC 15.3.0 libstdc++ without runtime assertions, -O0, no fast-math",
     "ci": "jlse:gh200-extended",
     "previous_main_commit": "50d760a1baf1b0ee9281bed17d9f149bfd59b0de",
     "device": "NVIDIA GH200 480GB",
