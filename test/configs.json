@@ -1638,5 +1638,33 @@
     ],
     "failed_to_run": [],
     "compiled_but_not_run": []
+  },
+  {
+    "id": "313",
+    "notes": "upstream clang OpenMP offload on MI300X (gfx942), llvm release-23.1.6 + rocm 10.1.0 device libraries, -O2, no fast-math",
+    "ci": "jlse:mi300x",
+    "previous_main_commit": "5147dac15cf0c6c18eaa7c670d632c7ceec69051",
+    "device": "OpenMP device 0",
+    "failed_to_compile": [
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "314",
+    "notes": "upstream clang HIP on MI300X (gfx942), llvm release-23.1.6 + rocm 10.1.0, -O2, no fast-math",
+    "ci": "jlse:mi300x",
+    "previous_main_commit": "5147dac15cf0c6c18eaa7c670d632c7ceec69051",
+    "device": "AMD Instinct MI300X",
+    "failed_to_compile": [
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [],
+    "compiled_but_not_run": []
   }
 ]
