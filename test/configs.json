@@ -1424,6 +1424,22 @@
     "compiled_but_not_run": []
   },
   {
+    "id": "224",
+    "notes": "nvc++ -mp=gpu OpenMP offload on A100 (cc80), nvhpc 26.11 (cuda 13.4) + GCC 15.3.0 libstdc++, -O0, -Kieee",
+    "previous_main_commit": "N/A",
+    "failed_to_compile": [],
+    "failed_to_run": [],
+    "compiled_but_not_run": []
+  },
+  {
+    "id": "225",
+    "notes": "nvc++ -mp=gpu OpenMP offload on A100 (cc80), nvhpc 26.11 (cuda 13.4) + GCC 15.3.0 libstdc++, -O2, -Kieee",
+    "previous_main_commit": "N/A",
+    "failed_to_compile": [],
+    "failed_to_run": [],
+    "compiled_but_not_run": []
+  },
+  {
     "id": "300",
     "notes": "ROCm clang OpenMP offload on MI300X (gfx942), rocm 10.1.0, -O0, no fast-math",
     "ci": "jlse:mi300x",

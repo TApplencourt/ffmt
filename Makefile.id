@@ -82,9 +82,13 @@ FFMT_TIMEOUT    ?= 60
 # `-x cuda` of FFMT_FLAGS before the objects, and with -c clang warns that
 # link flags such as -lcudart are unused, which -Werror would turn into a
 # failure. nvcc has neither flag, and takes an object for a source after
-# its `-x cu` unless it goes straight to the linker.
+# its `-x cu` unless it goes straight to the linker. nvc++ takes `-x none`
+# but rejects the -Wno flag, and does not warn about unused link flags.
 ifeq ($(notdir $(CXX)),nvcc)
   LINK_OBJS     = $(foreach o,$(1),-Xlinker=$(o))
+  COMPILE_ONLY := -c
+else ifeq ($(notdir $(CXX)),nvc++)
+  LINK_OBJS     = -x none $(1)
   COMPILE_ONLY := -c
 else
   LINK_OBJS     = -x none $(1)
@@ -120,9 +124,10 @@ $(FMT_OBJ): $(SETUP) $(FMT_PIN) | $(OUT)/.dir
 .PHONY: config
 config: $(FMT_PIN) | $(OUT)/.dir
 	@echo 'id=$(id) CXX=$(CXX) FFMT_FLAGS=$(FFMT_FLAGS)' | tee $(LOGS)/config.txt
-	@# sed, not head: head exits after one line, and a compiler that prints
-	@# more (ROCm 10 hipcc) dies of SIGPIPE, which pipefail turns into a failure.
-	@$(CXX) --version | sed -n 1p | tee -a $(LOGS)/config.txt
+	@# The first non-empty line (nvc++ starts with an empty one). awk, not
+	@# head: head exits after one line, and a compiler that prints more (ROCm
+	@# 10 hipcc) dies of SIGPIPE, which pipefail turns into a failure.
+	@$(CXX) --version | awk 'NF && !n++' | tee -a $(LOGS)/config.txt
 	@echo "commit=$$(git describe --always --dirty --abbrev=40)" | tee -a $(LOGS)/config.txt
 	@echo "goal=$(or $(filter build,$(MAKECMDGOALS)),test)" | tee -a $(LOGS)/config.txt
 	@# safe.directory: a shared FMT_DIR (the JLSE release's) belongs to another

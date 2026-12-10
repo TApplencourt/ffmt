@@ -26,7 +26,7 @@ The output matches `fmt::format` exactly, including where {fmt} and
 | HIP (chipStar, Level Zero) | chipStar `hipcc -x hip`           | ✅ | Buffer path. At `-O2`, `umul128_upper64` keeps the multiply out of LLVM 23's fold to `mul i128`, which the SPIR-V backend cannot emit ([llvm#247367](https://github.com/llvm/llvm-project/issues/247367)). |
 | Kokkos                   | Kokkos over Serial, CUDA, HIP, SYCL | ✅ | The path of the backend underneath (SYCL: specifiers path). |
 | CUDA                     | `nvcc`                              | ✅ | Buffer path. ffmt keeps its lookup tables function-local, since nvcc device code cannot index a namespace-scope `constexpr` array, and avoids `toolchain_bugs/nvcc_constexpr_local_in_nested_lambda.cpp`. On x86-64 hosts one test differs from {fmt}: nvcc rounds a float literal halfway between two floats to the wrong one (`toolchain_bugs/nvcc_float_literal_halfway.cpp`). |
-| CUDA                     | `nvc++ -cuda`                       | ❌ | nvc++'s libstdc++ wiring blocks C++20 headers. |
+| OpenMP target → NVPTX    | `nvc++ -mp=gpu -gpu=ccXX`           | ✅ | Buffer path. Needs a C++20 libstdc++: nvc++ uses the system GCC's unless a `localrc` (`NVLOCALRC`) names a newer one. The test harness runs each case in a lambda written before the target region, as a generic lambda inside one crashes nvc++ (`toolchain_bugs/nvcxx_omp_target_generic_lambda.cpp`). At `-O2` nvc++ miscompiles a few tests (`toolchain_bugs/nvcxx_omp_O2_*`), and the sweeps' `static` table is not supported in a device lambda (`toolchain_bugs/nvcxx_omp_static_in_lambda.cpp`). `nvc++ -cuda` is not tested: nvc++ warns that it does not support CUDA C++ and recommends nvcc. |
 
 Auto-detection is purely preprocessor — `#include <ffmt/base.hpp>` and the right emit hook installs itself based on the active compiler/backend macros.
 
@@ -51,6 +51,10 @@ Each has a small reproducer in `toolchain_bugs/`.
 | `nvcc_constexpr_array_value_init.cpp` | nvcc: a `constexpr` array of aggregates value-initialized with `{}` is rejected when the aggregate has a member with a default initializer | not yet |
 | `nvcc_constexpr_local_in_nested_lambda.cpp` | nvcc: a `constexpr` local of a lambda, used in a constant expression inside a nested lambda that captures `[&]`, is rejected ("attempt to access run-time storage") | not yet ([ffmt#130](https://github.com/TApplencourt/ffmt/issues/130)) |
 | `nvcc_float_literal_halfway.cpp` | nvcc: a float literal exactly halfway between two floats becomes the wrong one (`16777217.0f` is 16777218, not 16777216), in host and device code | not yet |
+| `nvcxx_omp_target_generic_lambda.cpp` | nvc++ `-mp=gpu`: a generic lambda written inside a target region crashes the front end (`assertion failed at: "lexical.h", line 3991 in get_last_token`) | not yet |
+| `nvcxx_omp_O2_lost_assignment.cpp` | nvc++ `-mp=gpu`, `-O2` and `-O3`: an assignment to a parameter (`if (prec == 0) prec = 1;`) is deleted from the device code; ffmt's `{:.0g}` then prints `3e+00` for 3.14 | not yet |
+| `nvcxx_omp_O2_lambda_param_through_identity.cpp` | nvc++ `-mp=gpu`, `-O2`: a lambda's `T&&` parameter passed on through an identity function is read from a bad address (`CUDA_ERROR_MISALIGNED_ADDRESS`) | not yet |
+| `nvcxx_omp_static_in_lambda.cpp` | nvc++ `-mp=gpu`: a static local in a lambda called in a target region is not supported, but only warned about (`W-1057`); `-O0` then emits device code its own backend rejects, `-O2` code that faults (clang runs it) | not yet |
 
 ## Quick example
 
