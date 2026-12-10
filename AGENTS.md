@@ -146,7 +146,9 @@ every compile flag) plus its row in `test/configs.json`. The row's `ci` is
 the CI job that runs the id (`github:<runner>` or `jlse:<job>` for a job of
 `.gitlab-ci.yml`; none for an id run by hand) and `goal` is `build` if that
 job only builds it: both CI files read them, so an id is added to a job
-there and nowhere else. The row's
+there and nowhere else. The coverage ids 014 and 015 have no `ci`: only
+the coverage job of `.github/workflows/test.yml` builds them, nothing
+compares their output, and their lists stay empty. The row's
 `previous_main_commit` is the commit of `main` before the one that
 accepted the id's results (`N/A` if none ever was). For example, if
 `main` has commit A, then commit B, and B updates `test/configs.json`,
