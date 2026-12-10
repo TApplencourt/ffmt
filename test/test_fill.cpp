@@ -6,7 +6,6 @@
 #define TEST_INC "test_fill.cpp"
 #include "test_body.inc"
 #else
-// ── Strings ───────────────────────────────────────────────────────────────────
 RUN(PRINT("{:*^10}\n", true));
 RUN(PRINT("{:^10c}\n", 'D'));
 RUN(PRINT("{:*>5c}\n", 'X'));

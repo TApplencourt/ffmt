@@ -1,5 +1,6 @@
-// Unwidth unsigned alternate hex: an explicit prefix also covers zero, where
-// printf's %#x differs from {fmt}. Small types verify promotion to %x.
+// Unsigned alternate hex without a width: an explicit prefix also covers
+// zero, where printf's %#x differs from {fmt}. A small type verifies
+// promotion to %x.
 #ifndef TEST_INC
 #define TEST_NAME alternate_unsigned
 #define TEST_INC "test_alternate_unsigned.cpp"
