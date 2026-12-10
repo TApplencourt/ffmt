@@ -319,43 +319,16 @@
   {
     "id": "014",
     "notes": "host clang++ 23 (ubuntu-26.04), specifiers path, coverage instrumentation, -O2, no fast-math",
-    "previous_main_commit": "e4be59c18a34f56b8f92645171f4f4f6fa4a67be",
-    "device": "host",
-    "failed_to_compile": [
-      "alternate:1-18",
-      "binary:1-29",
-      "buffer_cap_buffer_only:1-6",
-      "dynamic:1-22",
-      "escape_percent_inplace:1-12",
-      "fast_math:1-16",
-      "fill:1-32",
-      "float_sweep:1-22",
-      "hexfloat_double:1-22",
-      "hexfloat_layout:1-2",
-      "hexfloat_rounding:1-10",
-      "hexfloat_sweep:1",
-      "hexfloat_sweep_rounding:1-4",
-      "signed_radix:1-19",
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
-    "failed_to_run": [
-      "buffer_cap:1-23",
-      "floats:90-93,96-97,100-102,105-107,110-112,139-145,147-148,153-155,165-168,170-171",
-      "strings:11"
-    ],
+    "previous_main_commit": "N/A",
+    "failed_to_compile": [],
+    "failed_to_run": [],
     "compiled_but_not_run": []
   },
   {
     "id": "015",
     "notes": "host clang++ 23 (ubuntu-26.04), buffer path, coverage instrumentation, -O2, no fast-math",
     "previous_main_commit": "N/A",
-    "failed_to_compile": [
-      "sycl_types:1-8",
-      "sycl_usm_string:1",
-      "to_underlying:1-2"
-    ],
+    "failed_to_compile": [],
     "failed_to_run": [],
     "compiled_but_not_run": []
   },
