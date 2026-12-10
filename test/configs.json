@@ -1089,7 +1089,7 @@
   },
   {
     "id": "200",
-    "notes": "clang CUDA on A100 (sm_80), cuda 12.9.1 + llvm release-23.1.6, -O0, no fast-math",
+    "notes": "clang CUDA on A100 (sm_80), llvm release-23.1.6 + cuda 13.2.2 + GCC 16.2.0 libstdc++, -O0, no fast-math",
     "ci": "jlse:a100",
     "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
     "device": "NVIDIA A100-PCIE-40GB",
@@ -1103,7 +1103,7 @@
   },
   {
     "id": "201",
-    "notes": "clang CUDA on A100 (sm_80), cuda 12.9.1 + llvm release-23.1.6, -O2, no fast-math",
+    "notes": "clang CUDA on A100 (sm_80), llvm release-23.1.6 + cuda 13.2.2 + GCC 16.2.0 libstdc++, -O2, no fast-math",
     "ci": "jlse:a100",
     "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
     "device": "NVIDIA A100-PCIE-40GB",
@@ -1117,7 +1117,7 @@
   },
   {
     "id": "202",
-    "notes": "clang OpenMP offload to NVPTX on A100 (sm_80), cuda 12.9.1 + llvm release-23.1.6, -O0, no fast-math",
+    "notes": "clang OpenMP offload to NVPTX on A100 (sm_80), llvm release-23.1.6 + cuda 13.2.2 + GCC 16.2.0 libstdc++, -O0, no fast-math",
     "ci": "jlse:a100",
     "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
     "device": "OpenMP device 0",
@@ -1131,7 +1131,7 @@
   },
   {
     "id": "203",
-    "notes": "clang OpenMP offload to NVPTX on A100 (sm_80), cuda 12.9.1 + llvm release-23.1.6, -O2, no fast-math",
+    "notes": "clang OpenMP offload to NVPTX on A100 (sm_80), llvm release-23.1.6 + cuda 13.2.2 + GCC 16.2.0 libstdc++, -O2, no fast-math",
     "ci": "jlse:a100",
     "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
     "device": "OpenMP device 0",
@@ -1145,7 +1145,7 @@
   },
   {
     "id": "204",
-    "notes": "clang CUDA on A100 (sm_80), cuda 12.9.1 + llvm release-23.1.6, -O0, fast-math",
+    "notes": "clang CUDA on A100 (sm_80), llvm release-23.1.6 + cuda 13.2.2 + GCC 16.2.0 libstdc++, -O0, fast-math",
     "ci": "jlse:a100",
     "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
     "device": "NVIDIA A100-PCIE-40GB",
@@ -1159,7 +1159,7 @@
   },
   {
     "id": "205",
-    "notes": "clang CUDA on A100 (sm_80), cuda 12.9.1 + llvm release-23.1.6, -O2, fast-math",
+    "notes": "clang CUDA on A100 (sm_80), llvm release-23.1.6 + cuda 13.2.2 + GCC 16.2.0 libstdc++, -O2, fast-math",
     "ci": "jlse:a100",
     "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
     "device": "NVIDIA A100-PCIE-40GB",
@@ -1173,7 +1173,7 @@
   },
   {
     "id": "206",
-    "notes": "clang OpenMP offload to NVPTX on A100 (sm_80), cuda 12.9.1 + llvm release-23.1.6, -O0, fast-math",
+    "notes": "clang OpenMP offload to NVPTX on A100 (sm_80), llvm release-23.1.6 + cuda 13.2.2 + GCC 16.2.0 libstdc++, -O0, fast-math",
     "ci": "jlse:a100",
     "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
     "device": "OpenMP device 0",
@@ -1187,7 +1187,7 @@
   },
   {
     "id": "207",
-    "notes": "clang OpenMP offload to NVPTX on A100 (sm_80), cuda 12.9.1 + llvm release-23.1.6, -O2, fast-math",
+    "notes": "clang OpenMP offload to NVPTX on A100 (sm_80), llvm release-23.1.6 + cuda 13.2.2 + GCC 16.2.0 libstdc++, -O2, fast-math",
     "ci": "jlse:a100",
     "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
     "device": "OpenMP device 0",
@@ -1201,7 +1201,7 @@
   },
   {
     "id": "208",
-    "notes": "GitHub clang-23 CUDA (sm_80), CUDA 12.9, -O2, no fast-math, build only (no GPU)",
+    "notes": "GitHub clang-23 CUDA (sm_80), CUDA 13.2 + GCC 16 libstdc++, -O2, no fast-math, build only (no GPU)",
     "ci": "github:ubuntu-24.04",
     "goal": "build",
     "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
@@ -1215,7 +1215,7 @@
   },
   {
     "id": "209",
-    "notes": "GitHub clang-23 OpenMP offload to NVPTX (sm_80), CUDA 12.9, -O2, no fast-math, compile only",
+    "notes": "GitHub clang-23 OpenMP offload to NVPTX (sm_80), CUDA 13.2 + GCC 16 libstdc++, -O2, no fast-math, compile only",
     "ci": "github:ubuntu-24.04",
     "goal": "build",
     "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
@@ -1289,7 +1289,7 @@
   },
   {
     "id": "214",
-    "notes": "clang CUDA on H100 (sm_90), cuda 12.9.1 + llvm release-23.1.6, -O0, no fast-math",
+    "notes": "clang CUDA on H100 (sm_90), llvm release-23.1.6 + cuda 13.2.2 + GCC 16.2.0 libstdc++, -O0, no fast-math",
     "ci": "jlse:h100-extended",
     "previous_main_commit": "a89d714fd57a41efe2c0ef14ee918893fb4f7e95",
     "device": "NVIDIA H100 80GB HBM3",
@@ -1303,7 +1303,7 @@
   },
   {
     "id": "215",
-    "notes": "clang CUDA on H100 (sm_90), cuda 12.9.1 + llvm release-23.1.6, -O2, no fast-math",
+    "notes": "clang CUDA on H100 (sm_90), llvm release-23.1.6 + cuda 13.2.2 + GCC 16.2.0 libstdc++, -O2, no fast-math",
     "ci": "jlse:h100-extended",
     "previous_main_commit": "a89d714fd57a41efe2c0ef14ee918893fb4f7e95",
     "device": "NVIDIA H100 80GB HBM3",
@@ -1317,7 +1317,7 @@
   },
   {
     "id": "216",
-    "notes": "clang OpenMP offload to NVPTX on H100 (sm_90), cuda 12.9.1 + llvm release-23.1.6, -O0, no fast-math",
+    "notes": "clang OpenMP offload to NVPTX on H100 (sm_90), llvm release-23.1.6 + cuda 13.2.2 + GCC 16.2.0 libstdc++, -O0, no fast-math",
     "ci": "jlse:h100-extended",
     "previous_main_commit": "a89d714fd57a41efe2c0ef14ee918893fb4f7e95",
     "device": "OpenMP device 0",
@@ -1331,7 +1331,7 @@
   },
   {
     "id": "217",
-    "notes": "clang OpenMP offload to NVPTX on H100 (sm_90), cuda 12.9.1 + llvm release-23.1.6, -O2, no fast-math",
+    "notes": "clang OpenMP offload to NVPTX on H100 (sm_90), llvm release-23.1.6 + cuda 13.2.2 + GCC 16.2.0 libstdc++, -O2, no fast-math",
     "ci": "jlse:h100-extended",
     "previous_main_commit": "a89d714fd57a41efe2c0ef14ee918893fb4f7e95",
     "device": "OpenMP device 0",
@@ -1345,7 +1345,7 @@
   },
   {
     "id": "218",
-    "notes": "clang CUDA on GH200 (sm_90), llvm release-23.1.6 + cuda 12.9.1 + GCC 15.3.0 libstdc++, -O0, no fast-math",
+    "notes": "clang CUDA on GH200 (sm_90), llvm release-23.1.6 + cuda 13.2.2 + GCC 16.2.0 libstdc++, -O0, no fast-math",
     "ci": "jlse:gh200-extended",
     "previous_main_commit": "4729a1b2fbfb2184065f638122c56156ad2b453a",
     "device": "NVIDIA GH200 480GB",
@@ -1359,7 +1359,7 @@
   },
   {
     "id": "219",
-    "notes": "clang CUDA on GH200 (sm_90), llvm release-23.1.6 + cuda 12.9.1 + GCC 15.3.0 libstdc++, -O2, no fast-math",
+    "notes": "clang CUDA on GH200 (sm_90), llvm release-23.1.6 + cuda 13.2.2 + GCC 16.2.0 libstdc++, -O2, no fast-math",
     "ci": "jlse:gh200-extended",
     "previous_main_commit": "4729a1b2fbfb2184065f638122c56156ad2b453a",
     "device": "NVIDIA GH200 480GB",
