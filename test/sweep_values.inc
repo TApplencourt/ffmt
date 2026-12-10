@@ -1,5 +1,5 @@
-// Values for the differential sweeps against {fmt} (float_sweep_* and
-// hexfloat_sweep): deterministic pseudo-random doubles/floats (raw bit
+// Values for the differential sweeps against {fmt} (float_sweep_*,
+// hexfloat_sweep*, and buffer_cap): deterministic pseudo-random doubles/floats (raw bit
 // patterns, so every exponent and subnormals are hit) plus short decimals that
 // land on rounding ties. Far denser than the hand-picked cases of
 // test_floats.cpp, which aim at specific code paths, specials and spec options;

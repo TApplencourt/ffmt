@@ -1,7 +1,7 @@
 // Differential sweep against {fmt}: deterministic pseudo-random floats,
 // no type and no precision: shortest round-trip digits. The sweeps are split by presentation type
 // (test_float_sweep_{shortest,general,fixed,exp}.cpp; hexadecimal is
-// test_hexfloat_sweep.cpp) so that they compile in parallel: in one file,
+// test_hexfloat_sweep*.cpp) so that they compile in parallel: in one file,
 // an AMDGPU -O2 build took as long as all the other tests of the id. A file
 // of its own also means that an id that cannot compile it loses only these
 // tests (test/configs.json lists them under failed_to_compile).

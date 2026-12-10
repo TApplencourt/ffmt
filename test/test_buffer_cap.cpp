@@ -19,13 +19,13 @@ RUN(PRINT("{}{}\n", FILL120, reinterpret_cast<void*>(0x123456789abcdef0ULL)));
 RUN(PRINT("{}{:p}\n", FILL120, reinterpret_cast<void*>(0x123456789abcdef0ULL)));
 RUN(PRINT("{}{}{}\n", FILL120, FILL120, 12345));              // already full
 // println keeps its '\n' even when the line is truncated; before the fix the
-// next "Test N" header was glued onto the truncated line.
+// next line was glued onto the truncated one.
 RUN(PRINTLN("{}{}", FILL120, FILL120));
 // {} of a float near the cap: the sign, then the digits that fit.
 RUN(PRINT("{}{}\n", FILL120, -1.2345678901234567e-300));     // 8 left: sign + 7
 RUN(PRINT("{}.......{}\n", FILL120, -1.5));                    // 1 left: the sign only
 RUN(PRINT("{}........{}\n", FILL120, -1.5));                   // full
-// Alternate hex prefix at the cap (was test_alternate_unsigned.cpp).
+// Alternate hex prefix at the cap.
 RUN(PRINT("{}{:#X}\n", FILL120, ~0ull));                      // prefix + base 16
 #undef FILL120
 
