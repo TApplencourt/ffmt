@@ -12,10 +12,12 @@ if ! command -v clang++-23 >/dev/null 2>&1; then
   rm -f llvm.sh
   sudo apt-get install -y libclang-rt-23-dev llvm-23
 fi
-export CXX=clang++-23
-export FFMT_FLAGS="-std=c++20 -Wall -Werror -O2 -fno-fast-math -DFFMT_BUFFER_PATH=0 -fprofile-instr-generate -fcoverage-mapping"
-# The {fmt} reference (Makefile.id): GCC 16 builds it on every id.
 if ! command -v g++-16 >/dev/null 2>&1; then
   sudo apt-get update && sudo apt-get install -y g++-16
 fi
+# clang picks its GCC by install path, not PATH: GCC 16, as on JLSE.
+export FFMT_CLANG_GCC_INSTALL_DIR=/usr/lib/gcc/x86_64-linux-gnu/16
+export CXX=clang++-23
+export FFMT_FLAGS="-std=c++20 -Wall -Werror --gcc-install-dir=$FFMT_CLANG_GCC_INSTALL_DIR -O2 -fno-fast-math -DFFMT_BUFFER_PATH=0 -fprofile-instr-generate -fcoverage-mapping"
+# The {fmt} reference (Makefile.id): GCC 16 builds it on every id.
 export FFMT_ORACLE_CXX=g++-16

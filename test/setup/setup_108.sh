@@ -22,8 +22,14 @@ if [ ! -f /opt/intel/oneapi/setvars.sh ]; then
 fi
 set --   # setvars.sh reads the caller's "$@" as its own arguments
 source /opt/intel/oneapi/setvars.sh
+# ubuntu-24.04 has GCC 16 from the toolchain PPA only.
+if ! command -v g++-16 >/dev/null 2>&1; then
+  sudo add-apt-repository -y ppa:ubuntu-toolchain-r/test
+  sudo apt-get install -y g++-16
+fi
+# icpx picks its GCC by install path, not PATH: GCC 16, as on JLSE.
 export CXX=icpx
-export FFMT_FLAGS='-std=c++20 -Wall -Werror -fsycl -fsycl-targets=spir64_gen -Xsycl-target-backend "-device pvc" -O2 -fno-fast-math'
+export FFMT_FLAGS='-std=c++20 -Wall -Werror --gcc-install-dir=/usr/lib/gcc/x86_64-linux-gnu/16 -fsycl -fsycl-targets=spir64_gen -Xsycl-target-backend "-device pvc" -O2 -fno-fast-math'
 # The README examples for this programming model: built with the flags
 # above and run by the test goal, but not tests (Makefile.id).
 export FFMT_EXTRA_FILES="examples/readme1_sycl.cpp examples/readme2_sycl.cpp"
@@ -31,9 +37,4 @@ export FFMT_EXTRA_FILES="examples/readme1_sycl.cpp examples/readme2_sycl.cpp"
 # are the ones the kernel uses (.ze_info only has the GRF mode, 128 or 256).
 export IGC_ShaderDumpEnable=1 IGC_DumpToCustomDir="$PWD/build/id-108/igc"
 # The {fmt} reference (Makefile.id): GCC 16 builds it on every id.
-# ubuntu-24.04 has it from the toolchain PPA only.
-if ! command -v g++-16 >/dev/null 2>&1; then
-  sudo add-apt-repository -y ppa:ubuntu-toolchain-r/test
-  sudo apt-get install -y g++-16
-fi
 export FFMT_ORACLE_CXX=g++-16

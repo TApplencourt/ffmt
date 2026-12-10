@@ -11,13 +11,16 @@ kokkos_prefix=/vast/projects/intel_anl_shared/ffmt-ci/releases/20261110-r1/softw
 kokkos_libdir=lib
 if [ ! -d "$kokkos_prefix/lib" ]; then kokkos_libdir=lib64; fi
 export LD_LIBRARY_PATH=$kokkos_prefix/$kokkos_libdir:$LD_LIBRARY_PATH
+module use /vast/projects/intel_anl_shared/ffmt-ci/releases/20261110-r1/software/x86_64/modulefiles
+module load ffmt-gcc/16.2.0
+# clang picks its GCC by install path, not PATH: without this it takes
+# the system GCC 14.
+export FFMT_CLANG_GCC_INSTALL_DIR=$GCC_HOME/lib/gcc/x86_64-pc-linux-gnu/16.2.0
 export CXX=/vast/projects/intel_anl_shared/ffmt-ci/releases/20261110-r1/software/chiatta/install/intel-llvm/bin/clang++
 export FMT_DIR=/vast/projects/intel_anl_shared/ffmt-ci/releases/20261110-r1/third_party/fmt-main
-export FFMT_FLAGS="-std=c++20 -Wall -Werror -fsycl -include sycl/sycl.hpp -O0 -fno-fast-math -DFFMT_TEST_KOKKOS=1 -DFFMT_TEST_KOKKOS_SPACE=Kokkos::SYCL -isystem$kokkos_prefix/include"
+export FFMT_FLAGS="-std=c++20 -Wall -Werror --gcc-install-dir=$FFMT_CLANG_GCC_INSTALL_DIR -fsycl -include sycl/sycl.hpp -O0 -fno-fast-math -DFFMT_TEST_KOKKOS=1 -DFFMT_TEST_KOKKOS_SPACE=Kokkos::SYCL -isystem$kokkos_prefix/include"
 export FFMT_EXTRA_FILES="examples/readme1_sycl.cpp examples/readme2_sycl.cpp"
 export FFMT_LDFLAGS="-L$kokkos_prefix/$kokkos_libdir -lkokkoscontainers -lkokkoscore -ldl -pthread"
 unset kokkos_prefix kokkos_libdir
 # The {fmt} reference (Makefile.id): GCC 16 builds it on every id.
-module use /vast/projects/intel_anl_shared/ffmt-ci/releases/20261110-r1/software/x86_64/modulefiles
-module load ffmt-gcc/16.2.0
 export FFMT_ORACLE_CXX=$GCC_HOME/bin/g++
