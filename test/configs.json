@@ -1397,7 +1397,7 @@
   },
   {
     "id": "222",
-    "notes": "Kokkos 5.2.2 CUDA on A40 (sm_86), llvm release-23.1.6 + cuda 12.9.1, -O0, no fast-math",
+    "notes": "Kokkos 5.2.2 CUDA on A40 (sm_86), llvm release-23.1.6 + cuda 13.2.2 + GCC 16.2.0 libstdc++, -O0, no fast-math",
     "ci": "jlse:a40",
     "previous_main_commit": "e72534f0440fcf7db106ae0345354660d1bb19bd",
     "device": "Kokkos Cuda",
@@ -1411,7 +1411,7 @@
   },
   {
     "id": "223",
-    "notes": "Kokkos 5.2.2 CUDA on A40 (sm_86), llvm release-23.1.6 + cuda 12.9.1, -O2, no fast-math",
+    "notes": "Kokkos 5.2.2 CUDA on A40 (sm_86), llvm release-23.1.6 + cuda 13.2.2 + GCC 16.2.0 libstdc++, -O2, no fast-math",
     "ci": "jlse:a40",
     "previous_main_commit": "e72534f0440fcf7db106ae0345354660d1bb19bd",
     "device": "Kokkos Cuda",
