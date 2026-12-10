@@ -906,12 +906,7 @@
       "signed_radix:1-19",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [
-      "buffer_cap:1-23",
-      "characters:9",
-      "floats:104-107,110-111,114-116,119-121,124-126,161-167,169-170,175-177,180,189-192,194-195",
-      "strings:9,11"
-    ],
+    "failed_to_run": [],
     "compiled_but_not_run": []
   },
   {
@@ -920,7 +915,6 @@
     "ci": "github:ubuntu-24.04",
     "goal": "build",
     "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
-    "device": "OpenMP device 0",
     "failed_to_compile": [
       "alternate:1-18",
       "binary:1-29",
@@ -939,11 +933,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [
-      "buffer_cap:1-23",
-      "floats:104-107,110-111,114-116,119-121,124-126,161-167,169-170,175-177,180,189-192,194-195",
-      "strings:11"
-    ],
+    "failed_to_run": [],
     "compiled_but_not_run": []
   },
   {
