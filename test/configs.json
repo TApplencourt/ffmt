@@ -1426,18 +1426,59 @@
   {
     "id": "224",
     "notes": "nvc++ -mp=gpu OpenMP offload on A100 (cc80), nvhpc 26.11 (cuda 13.4) + GCC 15.3.0 libstdc++, -O0, -Kieee",
-    "previous_main_commit": "N/A",
-    "failed_to_compile": [],
-    "failed_to_run": [],
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
+    "device": "OpenMP device 0",
+    "failed_to_compile": [
+      "buffer_cap:1-23",
+      "float_sweep_exp:1-5",
+      "float_sweep_fixed:1-5",
+      "float_sweep_general:1-6",
+      "float_sweep_shortest:1-6",
+      "hexfloat_sweep:1",
+      "hexfloat_sweep_rounding:1-4",
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [
+      "float_literal_halfway:1"
+    ],
     "compiled_but_not_run": []
   },
   {
     "id": "225",
     "notes": "nvc++ -mp=gpu OpenMP offload on A100 (cc80), nvhpc 26.11 (cuda 13.4) + GCC 15.3.0 libstdc++, -O2, -Kieee",
-    "previous_main_commit": "N/A",
-    "failed_to_compile": [],
-    "failed_to_run": [],
-    "compiled_but_not_run": []
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
+    "device": "OpenMP device 0",
+    "failed_to_compile": [
+      "sycl_types:1-8",
+      "sycl_usm_string:1",
+      "to_underlying:1-2"
+    ],
+    "failed_to_run": [
+      "buffer_cap:20",
+      "fill:32",
+      "float_literal_halfway:1",
+      "float_sweep_exp:1",
+      "float_sweep_fixed:1",
+      "float_sweep_general:1",
+      "float_sweep_shortest:1",
+      "floats:69-70",
+      "hexfloat_sweep:1",
+      "hexfloat_sweep_rounding:1",
+      "misc:18",
+      "null_string:1"
+    ],
+    "compiled_but_not_run": [
+      "buffer_cap:21-23",
+      "float_sweep_exp:2-5",
+      "float_sweep_fixed:2-5",
+      "float_sweep_general:2-6",
+      "float_sweep_shortest:2-6",
+      "hexfloat_sweep_rounding:2-4",
+      "misc:19-33",
+      "null_string:2-3"
+    ]
   },
   {
     "id": "300",
