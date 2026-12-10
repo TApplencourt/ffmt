@@ -1373,7 +1373,7 @@
   },
   {
     "id": "220",
-    "notes": "AdaptiveCpp 25.10.0 generic/SSCP on A40 (sm_86), LLVM 20.1.8, -O0, no fast-math",
+    "notes": "AdaptiveCpp 25.10.0 generic/SSCP on A40 (sm_86), LLVM 20.1.8 + CUDA 12.8.2 + GCC 16.2.0 libstdc++, -O0, no fast-math",
     "ci": "jlse:a40",
     "previous_main_commit": "e72534f0440fcf7db106ae0345354660d1bb19bd",
     "device": "NVIDIA A40",
@@ -1385,7 +1385,7 @@
   },
   {
     "id": "221",
-    "notes": "AdaptiveCpp 25.10.0 generic/SSCP on A40 (sm_86), LLVM 20.1.8, -O2, no fast-math",
+    "notes": "AdaptiveCpp 25.10.0 generic/SSCP on A40 (sm_86), LLVM 20.1.8 + CUDA 12.8.2 + GCC 16.2.0 libstdc++, -O2, no fast-math",
     "ci": "jlse:a40",
     "previous_main_commit": "e72534f0440fcf7db106ae0345354660d1bb19bd",
     "device": "NVIDIA A40",
