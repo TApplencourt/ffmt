@@ -1,8 +1,8 @@
 // nvc++ OpenMP offload, -O2: an assignment to a parameter is deleted. In
 // my_g, `if (prec == 0) prec = 1;` never happens on the device: called with
-// 0, it prints prec=0. The IR nvc++ hands to its device compiler
-// (-gpu=keep, .gpu file) has no compare and no store left: the block jumps
-// straight to the printf, which loads the parameter unchanged.
+// 0, it stores 0, which main reads back on the host (prec=0, exit 1). In the
+// IR nvc++ hands to its device compiler (-gpu=keep, .gpu file) the compare
+// and the store are gone.
 //
 // Reduced from ffmt's fmt_g, {:g} with precision 0 ({:.0g} means one
 // digit): fmt_g then works with precision 0, and {:.0g} of 3.14 prints
@@ -12,16 +12,16 @@
 //
 // No undefined behavior that the tools see: warning-free with GCC 16 and
 // clang 23 (-Wall -Wextra), and GCC 16 -O2 -fsanitize=address,undefined runs
-// it clean and prints prec=1. nvc++ prints prec=1 at -O0 and -O1, and at -O2
-// on the host (-mp); prec=0 at -O2 and -O3 on the device. clang 23.1.6
-// offloading it (-fopenmp --offload-arch=sm_80 -O2) prints prec=1.
+// it clean (exit 0); for 3.14 the array a is never read. nvc++ -O0 and -O1,
+// and -O2 on the host (-mp), exit 0; -O2 and -O3 on the device exit 1.
+// clang 23.1.6 (-fopenmp --offload-arch=sm_80 -O2) runs it: exit 0.
 //
 // Seen with nvc++ 26.11 (x86-64), on an A100 (-gpu=cc80).
 //
 //   nvc++ -std=c++20 -mp=gpu -gpu=cc80 -O2 nvcxx_omp_O2_lost_assignment.cpp -o lost_assignment
 //   OMP_TARGET_OFFLOAD=MANDATORY ./lost_assignment
 //
-// Expected: prec=1. nvc++ -O2: prec=0.
+// Expected: prec=1, exit 0. nvc++ -O2: prec=0, exit 1.
 #include <cstdint>
 #include <cstdio>
 struct fmt_buf {
@@ -130,9 +130,9 @@ inline void fmt_fixed(fmt_buf &out, exact_decimal &x, int prec, bool alt = false
     for (int j = end - 1; j > w.first; j--) out.data[j] = out.data[j - 1];
   }
 }
-void my_g(fmt_buf &out, exact_decimal &x, double val, int prec) {
+void my_g(fmt_buf &out, exact_decimal &x, double val, int prec, int *res) {
   if (prec == 0) prec = 1;
-  printf("prec=%d\n", prec);
+  *res = prec;
   if (0 < prec) {
     x.init(val);
     fmt_fixed(out, x, prec - 1, false);
@@ -141,6 +141,9 @@ void my_g(fmt_buf &out, exact_decimal &x, double val, int prec) {
 int main(int argc, char **) {
   double a = 3.14 * argc;
   int p = argc - 1; // 0
-#pragma omp target firstprivate(a, p)
-  { fmt_buf o; exact_decimal x(a); my_g(o, x, a, p); }
+  int res = -1;
+#pragma omp target firstprivate(a, p) map(from : res)
+  { fmt_buf o; exact_decimal x(a); my_g(o, x, a, p, &res); }
+  printf("prec=%d\n", res);
+  return res != 1;
 }

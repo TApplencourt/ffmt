@@ -8,15 +8,19 @@
 // and `omp parallel for` with -mp=gpu, compile it too.
 //
 // ffmt: the tests' PRINT macro (test/test_body.inc) is a generic lambda
-// written in the RUN target region (test/capture.hpp), so 47 of the 50 test
-// files of the nvc++ -mp=gpu ids hit it.
+// written in the RUN target region (test/capture.hpp), so with nvc++
+// DEVICE_RUN runs the case in a lambda written before the region.
 //
 // Seen with nvc++ 26.5 and 26.11 (x86-64, -gpu=cc80), at -O0 and -O2.
+// clang 23.1.6 (-fopenmp --offload-arch=sm_80 -O2) builds it; it exits 0.
 //
-//   nvc++ -mp=gpu -gpu=cc80 nvcxx_omp_target_generic_lambda.cpp -o generic_lambda
+//   nvc++ -std=c++20 -mp=gpu -gpu=cc80 nvcxx_omp_target_generic_lambda.cpp -o generic_lambda
+//   OMP_TARGET_OFFLOAD=MANDATORY ./generic_lambda
 //
-// Expected: compiles. nvc++: the internal error above.
+// Expected: builds, exit 0. nvc++: the internal error above.
 int main() {
-#pragma omp target
-  [](auto) {}(0);
+  int r = 0;
+#pragma omp target map(from : r)
+  r = [](auto x) { return x + 1; }(41);
+  return r != 42;
 }
