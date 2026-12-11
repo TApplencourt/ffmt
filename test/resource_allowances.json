@@ -342,5 +342,965 @@
     "source": "kernel:_Z16_ffmt_run_kernelIZZ4mainENKUlvE_clEvEUlvE4_EvT_",
     "limits": {"regs": 98, "private": 224, "spill": 128, "local": 0},
     "reason": "Issue #77 alternate shortest-float fix, lambda #6: measured 127 to 128 spills on gfx942; cap at the validated 128."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "layout",
+    "source": "019703092ad95e979c741ea230381ae0e9f8f6bf356b902a7c03013c51f55df4:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #11: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "float_shortest",
+    "source": "0328380637cd5cc1f1df18bff96a496cdc678c823d6a71af9728c7326ec12e6f:plain",
+    "limits": {"regs": 109, "private": 344, "spill": 91, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #9: bounded gfx942 tradeoff (regs 97 to 109, spill 90 to 91); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "float_rounding",
+    "source": "0333ff6784ed9744b2340043525b737a8689a7722fc79b195cfc4cac0a99c2c2:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #2: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "layout",
+    "source": "03bca0bc349fd4ddc08d03f24c7fb97fa24063b2a2a96691df2251463da0a27a:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 92, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #6: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "hexfloat_double",
+    "source": "09bbece36d12170dfd129c73c7396bd2fc7752744f1a9cf2177c57586ca14c12:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #14: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "floats",
+    "source": "1239022561a7b645da70d04173582a826c734787e75e285d63618ae2310fb196:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #9: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "float_default",
+    "source": "19f68d13a63807f8e0157bffebd59987c5240e24811f9a47b0ac5252c2b68b7c:plain",
+    "limits": {"regs": 109, "private": 344, "spill": 91, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #44: bounded gfx942 tradeoff (regs 97 to 109, spill 90 to 91); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "floats",
+    "source": "1a43538d27db161440df9fda5bcec9d13a26e11edd4019fb93e07e1ae1ec64ad:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #72: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "floats",
+    "source": "1e6257290676a8252967b193c842192f3cdfa63f19b297c29af8c01302c96cfa:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 76, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #28: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "float_default",
+    "source": "1ee4ccebd11a2734888e87a9709d6416b2e611acaf77bd7e5242322c765ba4a1:plain",
+    "limits": {"regs": 87, "private": 224, "spill": 85, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #47: bounded gfx942 tradeoff (spill 84 to 85); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "hexfloat_layout",
+    "source": "1faf2da5ad2078c7426c7571ac966a120d3073387a44bdb1eeeea7a6a26cc674:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 92, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #2: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "float_default",
+    "source": "2261f8821346667977a4533cb3757c3023d4a504bae1e0973de24a69cf6c2b49:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 92, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #40: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "floats",
+    "source": "238ae5022aac9a4384544651ffb9a6b1b438320e3f955387ce4f580588d55fdb:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 76, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #29: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "hexfloat_double",
+    "source": "2b2a2411419315bcea44f76665c006a592cd95b89685400002f2cd36d0b2af68:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #10: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "hexfloat_double",
+    "source": "2b7f64f2e4292107e87bd74b2c01a7f9bd77ff4c73ff2131a292e74dcbe32b05:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 76, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #7: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "hexfloat_double",
+    "source": "2bd32b25306217d7e67b35249b6c108bc612076bd0220d8d947a029e7f13c4b9:plain",
+    "limits": {"regs": 109, "private": 344, "spill": 91, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #6: bounded gfx942 tradeoff (regs 97 to 109, spill 90 to 91); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "floats",
+    "source": "2e34bfab504346df31ed9c294243ca695d212cac88b9978626c20ac3ccbe3047:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #26: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "explicit_float_zero",
+    "source": "307a165b1a993d926789c087b1a55cd5deb09fb954783e95a9a9f9ccc8d8a52d:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 76, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #1: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "floats",
+    "source": "34229e00f402f4dd299160a113eba55a57228608c1ef73a45a0ee549e578a5af:plain",
+    "limits": {"regs": 104, "private": 344, "spill": 29, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #40: bounded gfx942 tradeoff (spill 28 to 29); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "floats",
+    "source": "34cbdeb9320c0938af6cf0d5ad49e0784b08ba40b532679cf2966a10d670fc3a:plain",
+    "limits": {"regs": 109, "private": 344, "spill": 91, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #33: bounded gfx942 tradeoff (regs 97 to 109, spill 90 to 91); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "fast_math",
+    "source": "364c9da296fa9909128417065611a06a96fe704f788854cdc8ff9976abcb879a:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 76, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #16: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "floats",
+    "source": "3962b838d57d92b41666386fcd037cdfa80a4eb9903151775b2947cbece47556:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 76, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #24: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "floats",
+    "source": "3b76f9b46c1bb080347eae4846f130d427c0df1bdb193ea67c4d6281da0478a0:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 76, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #22: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "floats",
+    "source": "3c729cf8bdb7158cc47f55958153408d25476eeabfeb740cd9757ea2755a3aa9:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #42: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "hexfloat_double",
+    "source": "3deb645aa6486b77e3cb8006d482b2d4c166677e8fd46f7f18bc5d48796dabfa:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 92, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #20: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "layout",
+    "source": "3f2157fd15d90eeb2a8ad17373e2f62cf4edf2e3c046fd00a9f0867677ce00a0:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 92, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #24: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "floats",
+    "source": "4095a47127366c8a989e0fc99ee4d5d3b5fd3c70d75febdc2e3d03372da01cdd:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 92, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #74: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "dynamic",
+    "source": "40c56b2abad731dc25504c89d24cda499361f13b6995aabd9a7d1199b973008b:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 20, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #11: bounded gfx942 tradeoff (regs 95 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "float_tiny",
+    "source": "41431e76be1ea8793605a46b7640808bbe4b70b9c016add1e8b2c7bec2017ff9:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #2: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "floats",
+    "source": "4264103dbb474968c77074ad68c3f093f025131695fef7e756f81eb5ae96ed64:plain",
+    "limits": {"regs": 109, "private": 344, "spill": 91, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #31: bounded gfx942 tradeoff (regs 97 to 109, spill 90 to 91); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "float_rounding",
+    "source": "428f2e2e88ea168f23b4718c0514620eb39c822ee0cd311c2eddab2e38c972f4:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #30: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "dynamic",
+    "source": "429e4744e21b79707e4bdad07afba1a314ba7d72dc2fba8571f04b356348f4ea:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 20, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #5: bounded gfx942 tradeoff (regs 95 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "hexfloat_double",
+    "source": "47ce4cbba30339d5a0cb747a6e5790f95f6a23a253f8b5194e854addb5372cc4:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #13: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "float_rounding",
+    "source": "47db2f8f9c93244f5e9401c3d233f5a5015de9a6f72364250183d27b9bc7bf26:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #31: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "float_default",
+    "source": "48047aeb414d3ac20a864bde3e4e6792e2c2ec750c38562ec0334675ced3ccc4:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #38: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "floats",
+    "source": "4991737de54c600ea190bde98b54c17afe113caa8c57eefd6962180b715ead6c:plain",
+    "limits": {"regs": 104, "private": 344, "spill": 31, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #39: bounded gfx942 tradeoff (spill 30 to 31); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "floats",
+    "source": "4b13483366472993e7ce748b7a8bde1a5b1408cd07507ed6688904a1ad0f6ab7:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 92, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #75: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "layout",
+    "source": "4d2ddf2b9ff0a1924c8a9eaed88887a3737003a26d79adc429fc5554493f0e66:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 92, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #22: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "float_default",
+    "source": "4d92edcf259bb079e38cd500f3a337bd723bf3d94a40f9bc55f9712a0143903c:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #37: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "floats",
+    "source": "4e41a8ced3238f3bb04dfae901aef75e44baab9eb1260eda37f6788ab03296f6:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 76, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #25: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "hexfloat_double",
+    "source": "56a598711b3c612e296b0ad5ae31880d447e484549a73dfeddca139747f21e4d:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #1: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "float_shortest",
+    "source": "580c230ca0b1d6864766f835547d5f1cb9781e1dda0611e20a766125239d28d9:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 92, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #5: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "floats",
+    "source": "5ac4c97150b515fd9c8a55375ab5a47ba04d6585ae69bc515766996ff1b79219:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 76, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #59: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "hexfloat_double",
+    "source": "5bf45d95c0860aacf6d3e041a594cdd39728ade5eec2d73f77ee4ea81284f80a:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 92, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #21: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "hexfloat_rounding",
+    "source": "5cecc3bfa66d4710bf70d2dc7cc299bbe97d6c2d0da95175b6694e3169aa207c:plain",
+    "limits": {"regs": 104, "private": 344, "spill": 31, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #7: bounded gfx942 tradeoff (spill 30 to 31); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "floats",
+    "source": "616f9016475b9d5df719134e41b7c9f496b80844adad5aafd0283823a00cc674:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #17: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "layout",
+    "source": "6251384727419b0566b42df3aa2ece46bf58bd507ef65909b824e183cd26fe51:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 92, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #14: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "hexfloat_double",
+    "source": "62ee2d3639f14b7845249a7728b41e837a9cdc12f68c43bcb4a01199b9f1eac3:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 76, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #4: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "hexfloat_double",
+    "source": "6aab70a5d00278bcf95716892e8b472d14724d459cdc0602b3f5f9d474923b60:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #2: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "floats",
+    "source": "6c5f5685cd99c99453e21399e0a01dbfdb96ccc7d1e7ea0266b140776d06ee6e:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #12: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "buffer_cap_buffer_only",
+    "source": "70478e9aadf3acb9ac4a15126d56fa704cb2638e28b537d1d8863420c3aa6c3b:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 20, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #5: bounded gfx942 tradeoff (regs 95 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "hexfloat_double",
+    "source": "718f0de852758066a55d83ff12be29afa24d7415e2eed2dbca05a701a81c461e:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #5: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "float_shortest",
+    "source": "71ee9e124d78d9d7262763b6da10d95124f013b59f6190ed97ca8d34c0f7ab87:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #4: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "hexfloat_double",
+    "source": "783354dd6e04f7d40ba2dfb9ffc6ab224181673660c0f0573e4584261bb539f4:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #19: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "floats",
+    "source": "7ea08666345c5760bc861700cfe540cc41eced99607f2225c3d5cca997ae7f7b:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #15: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "explicit_float_zero",
+    "source": "7ed614c49f0357ebb9d63d552b51e09de0a6f18cb7093746df288e767e2f725c:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 76, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #3: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "floats",
+    "source": "816058b9f604b6d0a4e9756d0b755a7f9a4f0e4ce5f9170e8ebd3854653db576:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #71: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "float_tiny",
+    "source": "8292b3b82a0d60b0a441afc68f643b39dc42d2858ef62a8e3237bc3a1d42270f:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #4: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "layout",
+    "source": "84058ca65af0124f426f73bcaee33c167c90791208fbad889774879fa20dff0d:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 92, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #23: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "dynamic",
+    "source": "87d723d6beee5ecebfd0b0faa5d581e192b499abe4cd2cc75cf91dbaed6bd68d:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 20, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #6: bounded gfx942 tradeoff (regs 95 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "floats",
+    "source": "8d3d8ffc6230c28ca0e8809a587d54b481c6635ed7e500367fde64b5ed00541e:plain",
+    "limits": {"regs": 104, "private": 344, "spill": 31, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #41: bounded gfx942 tradeoff (spill 30 to 31); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "float_default",
+    "source": "8d680ae756153435688c8d0bb0538c8a514bf9307a7475c9250b2ffbf35f707f:plain",
+    "limits": {"regs": 109, "private": 344, "spill": 91, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #43: bounded gfx942 tradeoff (regs 97 to 109, spill 90 to 91); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "hexfloat_double",
+    "source": "8fc26de441b6c39738756363324488820c3dcb4705c147f2bc69734148195be8:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #18: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "floats",
+    "source": "905e2cdf51eabd8a42dba63e7edd4210e9db79a4dd59698509a4da2ce33be239:plain",
+    "limits": {"regs": 109, "private": 344, "spill": 91, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #30: bounded gfx942 tradeoff (regs 97 to 109, spill 90 to 91); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "floats",
+    "source": "95846d301215f7666a0bc6ae8fb34f6c8130e38bf390cc52448b710de4298064:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #14: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "floats",
+    "source": "963f20664d52b7dc818d71b49df3ba222cc8aa25a5a6e642e4fca7e70f272e6d:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 92, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #76: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "buffer_cap_buffer_only",
+    "source": "989406bf7739b1fd5738a86ad52e5ff7bc5b719ba9b385693f141c328debe7ba:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 20, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #6: bounded gfx942 tradeoff (regs 95 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "dynamic",
+    "source": "9a1b0fe95cdea1703d0280f0c638ef00745af8584e43ea48966224dccf03f41b:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 20, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #22: bounded gfx942 tradeoff (regs 95 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "float_tiny",
+    "source": "a276c6f3d7e731d5976702683c48f8cc44f56cb2ce8f2e8e8968c6df43160851:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #1: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "explicit_float_zero",
+    "source": "a42149be5f8c6d82628ca972e9f84fb320b52439d15a46922eb5f2678b527620:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 76, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #2: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "float_rounding",
+    "source": "a4b0462678643a76e8b780f6b339efd8efdb0f41a6a1582172f7f01ef5d661a5:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #3: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "floats",
+    "source": "a718191bb9fc3ccc3b00c8574c4d02b7b53cf43540f83729c467803bb47ce75e:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #16: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "hexfloat_double",
+    "source": "a775b495a9bcd895c34397b7d893dd43981e45a84ae792b497d0941f961c92db:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 76, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #3: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "hexfloat_double",
+    "source": "a7a205eb30ce65011c90830923a61df3f1ad76ce69c94cb186bf0fcc30db3725:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 76, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #8: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "fast_math",
+    "source": "a902731a7aa0cf0db045e738e2bbc2db70450e06264b5ebaa15f2551fb016dc1:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #3: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "float_default",
+    "source": "a903243ecdef179cab2f7d2cef26ca712f692668b9d1715038f6e9efe9d0c062:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #39: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "float_default",
+    "source": "ad15908b7cf62d9100c668cc49ec9e9193b0638a13c9b2cc6392cdc172394d7d:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 92, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #46: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "floats",
+    "source": "ae3b29140faa2848024e94124d9e058cda29b24aee1135854c776d9cf6bc0029:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #27: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "layout",
+    "source": "aeb3fa119e99d192513cedab7cef1abfe6a1c3fa786a9fc8a071ce59ba9ebb43:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 92, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #17: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "hexfloat_double",
+    "source": "b3f511aa125fafb436868183eea90239b29cf7f64074d994fa4388b482e65f0a:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #11: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "float_rounding",
+    "source": "b5f6d0ff9fe912df500eaad39b3b76def092d09ad15110e9a0ed00730a71f3a2:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #20: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "hexfloat",
+    "source": "b631e83bccafc3a6da36a1814f6a21601a75176d4aa1037e5e0d74d68d065530:plain",
+    "limits": {"regs": 87, "private": 224, "spill": 85, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #6: bounded gfx942 tradeoff (spill 84 to 85); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "float_tiny",
+    "source": "baa06a7c86f531b77e4a61a9aa7621aa97f154957da046c0cafe936ee4347906:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #5: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "hexfloat_double",
+    "source": "baa24b17180e95ba5fda0d0951b59d46046cf3dbaf650c594fe96e41338338ab:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #9: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "fast_math",
+    "source": "bb85b4708d4a24ab9d1cb69ed99601323dde5a99429f409b4c5f31ed390d672a:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #2: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "float_shortest",
+    "source": "bbe91fea72e69e9a670c18c387eb127dfd03b85b4a01768f8289a84d97da9994:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #3: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "floats",
+    "source": "bd4a6b412420acf85f98e54c210ee324e8682f907d1024a0571308de01297b9e:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #13: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "floats",
+    "source": "bf99bc4e6fd0c1cf1988ace543ebf87dcd2d349bfec8e4a76ad1fb5ce6109e4e:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #11: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "floats",
+    "source": "c1b83ad0af5bb7d0ec7170ad00f8319c556049be4b9ceec8fab1332b5c4caac6:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #43: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "float_zero",
+    "source": "c3f9589ff0965e843cf255801ad2b7fe8b4ffbd1653019484befcf771eed01a9:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 76, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #6: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "floats",
+    "source": "c7c3f550506e91582322f66001288f030c424188a72e9bc9ad0c3a64d654e562:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 76, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #23: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "hexfloat_double",
+    "source": "c7d8bf0894e0f7d55d704ef46f6a89842db6e07cbc82cf9d5589dc71effdb065:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #22: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "hexfloat_double",
+    "source": "cb1da0f4df084e055a4799acd741172b36582538ca54084d25807d9154aa5955:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 92, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #16: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "float_rounding",
+    "source": "d224eec83ffd69800f7d17cf9242026434764aa4a242440967af7df04ccff5b6:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #12: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "floats",
+    "source": "d36ad72d3a3f6631ce374e0445d1391b39dee453ea02585cd50e89fee4b08ebe:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #10: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "float_shortest",
+    "source": "d36edc749aa02043f82cc11bd2215466666e902fdf77775fb85f5a65166c55e1:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #6: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "hexfloat_double",
+    "source": "d3fc9f7d9b7216ca3e89d8cb9f15066b33d7e54a7448a54d26d39274ea452d83:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #12: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "float_shortest",
+    "source": "d5fd04e4d78b05abba8cb7f81c0f5778377c9e7c081f0ba594864a76f466c0c6:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #10: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "floats",
+    "source": "d9626c95b5ff7f200b720618c250df1d72c42156324470f176ba65b0fceedfb7:plain",
+    "limits": {"regs": 104, "private": 344, "spill": 31, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #32: bounded gfx942 tradeoff (spill 30 to 31); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "float_rounding",
+    "source": "d9745ffb214707d0ba9d219d2fa4ac924123f688802f28699a36d0fccb9ca7cb:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #1: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "float_default",
+    "source": "df2fde3d3bf82990d5d3eaacf06bb5b335330a12fcfcc2bca54168fbb78072f8:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 76, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #45: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "float_default",
+    "source": "e38e431dd324abeaff96ca4a759d56963a4baf3fd1d846f546cd63b1bc3e69cf:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 92, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #48: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "float_shortest",
+    "source": "e8d1616fe7982f4866bcade146e0bfa1e1a36cbc52961f62b72b3de9a35d1ec1:plain",
+    "limits": {"regs": 109, "private": 344, "spill": 91, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #8: bounded gfx942 tradeoff (regs 97 to 109, spill 90 to 91); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "float_zero",
+    "source": "eaa126c021c0fb87e02f301c9e4eda925a6f9eb21c0ab8833844d511593bf702:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 76, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #1: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "float_shortest",
+    "source": "eaac79a5b7cf7818c887a9e39064d82f91520030977052ee5d17a366db1c2666:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #7: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "float_zero",
+    "source": "eac998c96c76a3e7fd95de1f1a3c018fc6b70b86fc5cc379fb2af1338a8f8781:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 76, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #5: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "complex_specs",
+    "source": "eed2b97fdefd9098827772a90f49d433167002d55a826c2ca025cbae441c292f:plain",
+    "limits": {"regs": 128, "private": 352, "spill": 66, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #15: bounded gfx942 tradeoff (spill 62 to 66); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "float_rounding",
+    "source": "f0572dfa4c67596cb0ca9f5ec27c9e936c2c93a0d23c281221745fea304b1a7c:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #32: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "float_rounding",
+    "source": "f13edcaf4e1e8d0af7e49f4c126447ad9fcbcd57164c33676d8ea0b1209eda1d:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #11: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "hexfloat_layout",
+    "source": "f3a1515b42f23b932330d8fc8f14a1fe151ee006e0effc67e0af014eee107ab1:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 92, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #1: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "float_tiny",
+    "source": "f59f34d26ccf8eb3eead3505bbe81b274941d4608830e76ce3310e94f799862f:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #6: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "hexfloat_double",
+    "source": "fd3f44e872b5b22d27a5ef061f5abe2ea0204ee457eac58fed091ab587797123:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 92, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #15: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "float_default",
+    "source": "fd543c6c284ea687451e4b7f3fb0d8db50a1c33bf589ce6bd4a80be4ddfe4ded:plain",
+    "limits": {"regs": 109, "private": 344, "spill": 91, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #42: bounded gfx942 tradeoff (regs 97 to 109, spill 90 to 91); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "float_fixed_extreme",
+    "source": "ff706ae1e760ae0ea7361ebf82d57dfd21e923bc8e626d0620629008237062df:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #1: bounded gfx942 tradeoff (regs 97 to 106); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "float_sweep_exp",
+    "source": "kernel:_Z16_ffmt_run_kernelIZZ4mainENKUlvE_clEvEUlvE_EvT_",
+    "limits": {"regs": 120, "private": 344, "spill": 390, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #1: bounded gfx942 tradeoff (spill 374 to 390); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "float_sweep_fixed",
+    "source": "kernel:_Z16_ffmt_run_kernelIZZ4mainENKUlvE_clEvEUlvE_EvT_",
+    "limits": {"regs": 120, "private": 344, "spill": 400, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #1: bounded gfx942 tradeoff (spill 370 to 400); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "float_sweep_general",
+    "source": "kernel:_Z16_ffmt_run_kernelIZZ4mainENKUlvE_clEvEUlvE2_EvT_",
+    "limits": {"regs": 126, "private": 344, "spill": 424, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #4: bounded gfx942 tradeoff (spill 421 to 424); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "float_sweep_general",
+    "source": "kernel:_Z16_ffmt_run_kernelIZZ4mainENKUlvE_clEvEUlvE_EvT_",
+    "limits": {"regs": 120, "private": 344, "spill": 390, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #1: bounded gfx942 tradeoff (spill 374 to 390); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "hexfloat_sweep",
+    "source": "kernel:_Z16_ffmt_run_kernelIZZ4mainENKUlvE_clEvEUlvE_EvT_",
+    "limits": {"regs": 120, "private": 344, "spill": 390, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #1: bounded gfx942 tradeoff (spill 374 to 390); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "hexfloat_sweep_rounding",
+    "source": "kernel:_Z16_ffmt_run_kernelIZZ4mainENKUlvE_clEvEUlvE1_EvT_",
+    "limits": {"regs": 114, "private": 344, "spill": 85, "local": 0},
+    "reason": "Issue #77 general/scientific-float emission fix, lambda #3: bounded gfx942 tradeoff (spill 82 to 85); all other metrics are capped at their measured values. No memory growth is permitted beyond the validated absolute limits."
   }
 ]
