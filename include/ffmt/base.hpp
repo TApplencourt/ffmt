@@ -765,7 +765,8 @@ inline constexpr bool is_complex<std::complex<T>> = true;
 
 // Types ffmt prints itself (bool and char are integral).
 template <typename T>
-concept sycl_printable = std::is_arithmetic_v<T> || std::is_pointer_v<T> || is_complex<T>;
+concept sycl_printable = std::is_arithmetic_v<T> || std::is_pointer_v<T> ||
+                         std::is_null_pointer_v<T> || is_complex<T>;
 
 // const char*, char*, ... (printed as a string, unless {:p}).
 template <typename T>
@@ -1101,7 +1102,7 @@ consteval bool spec_compatible_with_arg(const format_spec &spec) {
   if constexpr (!sycl_printable<U>) // custom formatter: only "{}" / "{:}"
     return !spec.align && !spec.width && spec.width_arg < 0 && !t;
   return !t || one_of(t, c_string<U>              ? "sp"
-                         : std::is_pointer_v<U>     ? "p"
+                         : std::is_pointer_v<U> || std::is_null_pointer_v<U> ? "p"
                          : std::same_as<U, bool>    ? "dbBoxXs"
                          : std::integral<U>         ? "dbBoxXc"
                                                     : "aAeEfFgG");
@@ -1278,6 +1279,8 @@ FMT_HD inline double widen_exact(float f) {
 template <char Type, bool Wide, typename T> FMT_HD inline auto printf_cast(T arg) {
   if constexpr (std::same_as<T, bool> && Type == 's')
     return arg ? "true" : "false";
+  else if constexpr (std::is_null_pointer_v<T>) // printf takes a pointer
+    return static_cast<const void *>(arg);
   else if constexpr (std::is_pointer_v<T> && Type == 's') // a C string
     return arg ? arg : "(null)"; // as the buffer path: printf never sees a null %s
   else if constexpr (Type == 'c')
@@ -2236,7 +2239,7 @@ FMT_HD inline void write_arg_rt(fmt_buf &out, T arg, const format_spec &spec, co
       return;
     }
   }
-  if constexpr (std::is_pointer_v<U>) {
+  if constexpr (std::is_pointer_v<U> || std::is_null_pointer_v<U>) {
     int content_start = out.len;
     write_uint_raw<16>(out.data, out.len, fmt_buf::cap,
                        reinterpret_cast<std::uintptr_t>(arg));
