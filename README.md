@@ -1,4 +1,4 @@
-# ffmt
+# <img src="logo/ffmt.svg" alt="ffmt" width="240">
 
 - `fmt::print`-like formatting from device code: SYCL, OpenMP target, CUDA, HIP.
 - Required C++20
