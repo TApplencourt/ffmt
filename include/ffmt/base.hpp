@@ -1366,8 +1366,7 @@ template <typename T> FMT_HD inline int shortest_choice(T value) {
 // How one placeholder is printed: its printf conversion and argument.
 template <typename U, format_spec Spec> struct conversion {
   static constexpr bool shortest =
-      (std::same_as<U, float> || std::same_as<U, double>) &&
-      Spec.type == '\0' && Spec.precision < 0;
+      std::floating_point<U> && Spec.type == '\0' && Spec.precision < 0;
   static constexpr char type = [] {
     char t = effective_type<U>(Spec.type);
     return std::unsigned_integral<U> && t == 'd' ? 'u' : t;
