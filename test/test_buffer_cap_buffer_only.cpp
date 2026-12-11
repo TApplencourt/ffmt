@@ -29,19 +29,11 @@ RUN(PRINT("{:.{}e}\n", 1.0 / 3.0, 5000));
 
 // ── Huge dynamic width and precision: used to overflow int ───────────────────
 // In pad_in_place (no padding, or a write far past the buffer) and in fmt_g.
-// {fmt} would print gigabytes: the reference is its output for a width just
-// big enough to reach the cap, cut there like ffmt's. The multi-byte fill is
-// spelled out, as the cut keeps only whole code points.
-#ifdef FFMT_REFERENCE_PASS
-RUN(PRINTLN("a{:>{}}", 42, 200));
-RUN(PRINTLN("{:0{}}", 42, 200));
-RUN(PRINT("{:.{}g}\n", 1e-4, 1000));
-RUN({ for (int i = 0; i < 42; i++) std::cout << "─"; std::cout << '\n'; });
-#else
+// A 2-byte fill, so that ffmt's cut (whole code points) and the reference's
+// (bytes) agree.
 RUN(PRINTLN("a{:>{}}", 42, std::numeric_limits<int>::max()));
 RUN(PRINTLN("{:0{}}", 42, std::numeric_limits<int>::max()));
 RUN(PRINT("{:.{}g}\n", 1e-4, std::numeric_limits<int>::max()));
-RUN(PRINTLN("{:─>{}}", 42, 1000000000));
-#endif
+RUN(PRINTLN("{:é>{}}", 42, std::numeric_limits<int>::max()));
 
 #endif

@@ -1694,8 +1694,9 @@ FMT_HD inline void pad_in_place(fmt_buf &out, int content_start,
   int lpad = (align == '>') ? pad : (align == '^') ? pad / 2 : 0;
   int rpad = pad - lpad;
   // A huge dynamic width must not overflow int: the output is cut at the cap.
-  int prepend = (lpad > fmt_buf::cap ? fmt_buf::cap : lpad) * fill.size + sign_n + prefix_n +
-                (zfill > fmt_buf::cap ? fmt_buf::cap : zfill);
+  if (lpad > fmt_buf::cap) lpad = fmt_buf::cap;
+  if (zfill > fmt_buf::cap) zfill = fmt_buf::cap;
+  int prepend = lpad * fill.size + sign_n + prefix_n + zfill;
 
   if (prepend > 0) {
     int end = fmt_buf::cap;
