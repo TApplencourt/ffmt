@@ -7,11 +7,14 @@ export LD_LIBRARY_PATH=/vast/projects/intel_anl_shared/ffmt-ci/releases/20261110
 export PATH=/vast/projects/intel_anl_shared/ffmt-ci/releases/20261110-r1/software/chiatta/install/intel-llvm/bin:$PATH
 export ONEAPI_DEVICE_SELECTOR=level_zero:gpu
 unset ZE_AFFINITY_MASK
-export CXX=/vast/projects/intel_anl_shared/ffmt-ci/releases/20261110-r1/software/chiatta/install/intel-llvm/bin/clang++
-export FMT_DIR=/vast/projects/intel_anl_shared/ffmt-ci/releases/20261110-r1/third_party/fmt-main
-export FFMT_FLAGS="-std=c++20 -Wall -Werror -fsycl -include sycl/sycl.hpp -O2 -fno-fast-math"
-export FFMT_EXTRA_FILES="examples/readme1_sycl.cpp examples/readme2_sycl.cpp"
-# The {fmt} reference (Makefile.id): GCC 16 builds it on every id.
 module use /vast/projects/intel_anl_shared/ffmt-ci/releases/20261110-r1/software/x86_64/modulefiles
 module load ffmt-gcc/16.2.0
+# clang picks its GCC by install path, not PATH: without this it takes
+# the system GCC 14.
+export FFMT_CLANG_GCC_INSTALL_DIR=$GCC_HOME/lib/gcc/x86_64-pc-linux-gnu/16.2.0
+export CXX=/vast/projects/intel_anl_shared/ffmt-ci/releases/20261110-r1/software/chiatta/install/intel-llvm/bin/clang++
+export FMT_DIR=/vast/projects/intel_anl_shared/ffmt-ci/releases/20261110-r1/third_party/fmt-main
+export FFMT_FLAGS="-std=c++20 -Wall -Werror --gcc-install-dir=$FFMT_CLANG_GCC_INSTALL_DIR -fsycl -include sycl/sycl.hpp -O2 -fno-fast-math"
+export FFMT_EXTRA_FILES="examples/readme1_sycl.cpp examples/readme2_sycl.cpp"
+# The {fmt} reference (Makefile.id): GCC 16 builds it on every id.
 export FFMT_ORACLE_CXX=$GCC_HOME/bin/g++

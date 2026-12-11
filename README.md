@@ -25,7 +25,7 @@ The output matches `fmt::format` exactly, including where {fmt} and
 | HIP                      | `hipcc -x hip --offload-arch=gfx942` | ✅ | Buffer path. Auto-detected via `__HIPCC__`. |
 | HIP (chipStar, Level Zero) | chipStar `hipcc -x hip`           | ✅ | Buffer path. At `-O2`, `umul128_upper64` keeps the multiply out of LLVM 23's fold to `mul i128`, which the SPIR-V backend cannot emit ([llvm#247367](https://github.com/llvm/llvm-project/issues/247367)). |
 | Kokkos                   | Kokkos over Serial, CUDA, HIP, SYCL | ✅ | The path of the backend underneath (SYCL: specifiers path). |
-| CUDA                     | `nvcc`                              | ✅ | Buffer path. ffmt keeps its lookup tables function-local, since nvcc device code cannot index a namespace-scope `constexpr` array, and avoids `toolchain_bugs/nvcc_constexpr_local_in_nested_lambda.cpp`. On x86-64 hosts one test differs from {fmt}: nvcc rounds a float literal halfway between two floats to the wrong one (`toolchain_bugs/nvcc_float_literal_halfway.cpp`). |
+| CUDA                     | `nvcc`                              | ✅ | Buffer path. ffmt keeps its lookup tables function-local, since nvcc device code cannot index a namespace-scope `constexpr` array, and avoids `toolchain_bugs/nvcc_constexpr_local_in_nested_lambda.cpp`. |
 | CUDA                     | `nvc++ -cuda`                       | ❌ | nvc++'s libstdc++ wiring blocks C++20 headers. |
 
 Auto-detection is purely preprocessor — `#include <ffmt/base.hpp>` and the right emit hook installs itself based on the active compiler/backend macros.
@@ -50,7 +50,7 @@ Each has a small reproducer in `toolchain_bugs/`.
 | `acpp_stream_percent.cpp` | AdaptiveCpp generic target, NVIDIA and AMD GPUs: `sycl::stream` prints a string as a `printf` format (`%%` prints `%`); on the host backend it prints verbatim. ffmt's AdaptiveCpp device print goes through the same builtin, `__acpp_sscp_print`, so it doubles each `%` first (`escape_percent_inplace`, [ffmt#116](https://github.com/TApplencourt/ffmt/issues/116)) | [AdaptiveCpp#2362](https://github.com/AdaptiveCpp/AdaptiveCpp/issues/2362) |
 | `nvcc_constexpr_array_value_init.cpp` | nvcc: a `constexpr` array of aggregates value-initialized with `{}` is rejected when the aggregate has a member with a default initializer | not yet |
 | `nvcc_constexpr_local_in_nested_lambda.cpp` | nvcc: a `constexpr` local of a lambda, used in a constant expression inside a nested lambda that captures `[&]`, is rejected ("attempt to access run-time storage") | not yet ([ffmt#130](https://github.com/TApplencourt/ffmt/issues/130)) |
-| `nvcc_float_literal_halfway.cpp` | nvcc: a float literal exactly halfway between two floats becomes the wrong one (`16777217.0f` is 16777218, not 16777216), in host and device code | not yet |
+| `nvcc_float_literal_halfway.cpp` | nvcc: a float literal exactly halfway between two floats becomes the wrong one (`16777217.0f` is 16777218, not 16777216), in host and device code | not reported; fixed in nvcc 13.5.1 |
 
 ## Quick example
 
