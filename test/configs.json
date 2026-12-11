@@ -363,14 +363,16 @@
     "id": "017",
     "notes": "Rome g++ 16.2.0, specifiers path, -O0, no fast-math",
     "ci": "jlse:rome-extended",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "4a3f907edc48f9c645ce38026672e0713b60aa7b",
     "device": "host",
     "failed_to_compile": [
       "alternate:1-18",
       "binary:1-29",
       "buffer_cap_buffer_only:1-6",
+      "buffer_cap_large_values:1-6",
       "complex_specs:1-19",
       "dynamic:1-22",
+      "dynamic_indices:1",
       "escape_percent_inplace:1-12",
       "fill:1-32",
       "hexfloat_double:1-22",
@@ -384,7 +386,7 @@
       "to_underlying:1-2"
     ],
     "failed_to_run": [
-      "buffer_cap:1-23",
+      "buffer_cap:1-24",
       "complex_layouts:1-9",
       "strings:11"
     ],
@@ -394,7 +396,7 @@
     "id": "018",
     "notes": "Rome g++ 16.2.0, specifiers path, -O2, no fast-math",
     "ci": "jlse:rome-extended",
-    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
+    "previous_main_commit": "4a3f907edc48f9c645ce38026672e0713b60aa7b",
     "device": "host",
     "failed_to_compile": [
       "alternate:1-18",
@@ -427,7 +429,7 @@
     "id": "019",
     "notes": "Rome g++ 16.2.0, buffer path, -O0, no fast-math",
     "ci": "jlse:rome-extended",
-    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
+    "previous_main_commit": "4a3f907edc48f9c645ce38026672e0713b60aa7b",
     "device": "host",
     "failed_to_compile": [
       "sycl_types:1-8",
@@ -455,14 +457,16 @@
     "id": "021",
     "notes": "GH200 native g++ 16.2.0 (aarch64), specifiers path, -O0, no fast-math",
     "ci": "jlse:gh200-extended",
-    "previous_main_commit": "50d760a1baf1b0ee9281bed17d9f149bfd59b0de",
+    "previous_main_commit": "4a3f907edc48f9c645ce38026672e0713b60aa7b",
     "device": "host",
     "failed_to_compile": [
       "alternate:1-18",
       "binary:1-29",
       "buffer_cap_buffer_only:1-6",
+      "buffer_cap_large_values:1-6",
       "complex_specs:1-19",
       "dynamic:1-22",
+      "dynamic_indices:1",
       "escape_percent_inplace:1-12",
       "fill:1-32",
       "hexfloat_double:1-22",
@@ -476,7 +480,7 @@
       "to_underlying:1-2"
     ],
     "failed_to_run": [
-      "buffer_cap:1-23",
+      "buffer_cap:1-24",
       "complex_layouts:1-9",
       "strings:11"
     ],
@@ -486,14 +490,16 @@
     "id": "022",
     "notes": "GH200 native g++ 16.2.0 (aarch64), specifiers path, -O2, no fast-math",
     "ci": "jlse:gh200-extended",
-    "previous_main_commit": "50d760a1baf1b0ee9281bed17d9f149bfd59b0de",
+    "previous_main_commit": "4a3f907edc48f9c645ce38026672e0713b60aa7b",
     "device": "host",
     "failed_to_compile": [
       "alternate:1-18",
       "binary:1-29",
       "buffer_cap_buffer_only:1-6",
+      "buffer_cap_large_values:1-6",
       "complex_specs:1-19",
       "dynamic:1-22",
+      "dynamic_indices:1",
       "escape_percent_inplace:1-12",
       "fill:1-32",
       "hexfloat_double:1-22",
@@ -507,7 +513,7 @@
       "to_underlying:1-2"
     ],
     "failed_to_run": [
-      "buffer_cap:1-23",
+      "buffer_cap:1-24",
       "complex_layouts:1-9",
       "strings:11"
     ],
@@ -573,14 +579,16 @@
     "id": "100",
     "notes": "icpx OpenMP offload to SPIR-V on PVC, -O0, no fast-math",
     "ci": "jlse:chiatta",
-    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
+    "previous_main_commit": "4a3f907edc48f9c645ce38026672e0713b60aa7b",
     "device": "OpenMP device 0",
     "failed_to_compile": [
       "alternate:1-18",
       "binary:1-29",
       "buffer_cap_buffer_only:1-6",
+      "buffer_cap_large_values:1-6",
       "complex_specs:1-19",
       "dynamic:1-22",
+      "dynamic_indices:1",
       "escape_percent_inplace:1-12",
       "fill:1-32",
       "hexfloat_double:1-22",
@@ -603,8 +611,8 @@
       "strings:1"
     ],
     "compiled_but_not_run": [
-      "bools:2-6",
-      "buffer_cap:2-23",
+      "bools:2-8",
+      "buffer_cap:2-24",
       "null_string:2-3",
       "nvptx_o2_ice:2",
       "strings:2-16"
@@ -614,14 +622,16 @@
     "id": "101",
     "notes": "icpx OpenMP offload to SPIR-V on PVC, -O2, no fast-math",
     "ci": "jlse:chiatta",
-    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
+    "previous_main_commit": "4a3f907edc48f9c645ce38026672e0713b60aa7b",
     "device": "OpenMP device 0",
     "failed_to_compile": [
       "alternate:1-18",
       "binary:1-29",
       "buffer_cap_buffer_only:1-6",
+      "buffer_cap_large_values:1-6",
       "complex_specs:1-19",
       "dynamic:1-22",
+      "dynamic_indices:1",
       "escape_percent_inplace:1-12",
       "fill:1-32",
       "hexfloat_double:1-22",
@@ -642,7 +652,7 @@
       "strings:1"
     ],
     "compiled_but_not_run": [
-      "buffer_cap:2-23",
+      "buffer_cap:2-24",
       "nvptx_o2_ice:2",
       "strings:2-16"
     ]
@@ -651,14 +661,16 @@
     "id": "102",
     "notes": "icpx SYCL (DPC++) on PVC, -O0, no fast-math",
     "ci": "jlse:chiatta",
-    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
+    "previous_main_commit": "4a3f907edc48f9c645ce38026672e0713b60aa7b",
     "device": "Intel(R) Data Center GPU Max 1550",
     "failed_to_compile": [
       "alternate:1-18",
       "binary:1-29",
       "buffer_cap_buffer_only:1-6",
+      "buffer_cap_large_values:1-6",
       "complex_specs:1-19",
       "dynamic:1-22",
+      "dynamic_indices:1",
       "escape_percent_inplace:1-12",
       "fill:1-32",
       "hexfloat_double:1-22",
@@ -679,8 +691,8 @@
       "strings:1"
     ],
     "compiled_but_not_run": [
-      "bools:2-6",
-      "buffer_cap:2-23",
+      "bools:2-8",
+      "buffer_cap:2-24",
       "null_string:2-3",
       "nvptx_o2_ice:2",
       "strings:2-16"
@@ -690,14 +702,16 @@
     "id": "103",
     "notes": "icpx SYCL (DPC++) on PVC, -O2, no fast-math",
     "ci": "jlse:chiatta",
-    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
+    "previous_main_commit": "4a3f907edc48f9c645ce38026672e0713b60aa7b",
     "device": "Intel(R) Data Center GPU Max 1550",
     "failed_to_compile": [
       "alternate:1-18",
       "binary:1-29",
       "buffer_cap_buffer_only:1-6",
+      "buffer_cap_large_values:1-6",
       "complex_specs:1-19",
       "dynamic:1-22",
+      "dynamic_indices:1",
       "escape_percent_inplace:1-12",
       "fill:1-32",
       "hexfloat_double:1-22",
@@ -716,7 +730,7 @@
       "strings:1"
     ],
     "compiled_but_not_run": [
-      "buffer_cap:2-23",
+      "buffer_cap:2-24",
       "nvptx_o2_ice:2",
       "strings:2-16"
     ]
@@ -725,14 +739,16 @@
     "id": "104",
     "notes": "icpx SYCL (DPC++) on PVC, -O0, fast-math",
     "ci": "jlse:chiatta",
-    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
+    "previous_main_commit": "4a3f907edc48f9c645ce38026672e0713b60aa7b",
     "device": "Intel(R) Data Center GPU Max 1550",
     "failed_to_compile": [
       "alternate:1-18",
       "binary:1-29",
       "buffer_cap_buffer_only:1-6",
+      "buffer_cap_large_values:1-6",
       "complex_specs:1-19",
       "dynamic:1-22",
+      "dynamic_indices:1",
       "escape_percent_inplace:1-12",
       "fill:1-32",
       "hexfloat_double:1-22",
@@ -753,8 +769,8 @@
       "strings:1"
     ],
     "compiled_but_not_run": [
-      "bools:2-6",
-      "buffer_cap:2-23",
+      "bools:2-8",
+      "buffer_cap:2-24",
       "null_string:2-3",
       "nvptx_o2_ice:2",
       "strings:2-16"
@@ -764,14 +780,16 @@
     "id": "105",
     "notes": "icpx SYCL (DPC++) on PVC, -O2, fast-math",
     "ci": "jlse:chiatta",
-    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
+    "previous_main_commit": "4a3f907edc48f9c645ce38026672e0713b60aa7b",
     "device": "Intel(R) Data Center GPU Max 1550",
     "failed_to_compile": [
       "alternate:1-18",
       "binary:1-29",
       "buffer_cap_buffer_only:1-6",
+      "buffer_cap_large_values:1-6",
       "complex_specs:1-19",
       "dynamic:1-22",
+      "dynamic_indices:1",
       "escape_percent_inplace:1-12",
       "fill:1-32",
       "hexfloat_double:1-22",
@@ -790,7 +808,7 @@
       "strings:1"
     ],
     "compiled_but_not_run": [
-      "buffer_cap:2-23",
+      "buffer_cap:2-24",
       "nvptx_o2_ice:2",
       "strings:2-16"
     ]
@@ -799,14 +817,16 @@
     "id": "106",
     "notes": "icpx OpenMP offload to SPIR-V on PVC, -O0, fast-math",
     "ci": "jlse:chiatta",
-    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
+    "previous_main_commit": "4a3f907edc48f9c645ce38026672e0713b60aa7b",
     "device": "OpenMP device 0",
     "failed_to_compile": [
       "alternate:1-18",
       "binary:1-29",
       "buffer_cap_buffer_only:1-6",
+      "buffer_cap_large_values:1-6",
       "complex_specs:1-19",
       "dynamic:1-22",
+      "dynamic_indices:1",
       "escape_percent_inplace:1-12",
       "fill:1-32",
       "hexfloat_double:1-22",
@@ -829,8 +849,8 @@
       "strings:1"
     ],
     "compiled_but_not_run": [
-      "bools:2-6",
-      "buffer_cap:2-23",
+      "bools:2-8",
+      "buffer_cap:2-24",
       "null_string:2-3",
       "nvptx_o2_ice:2",
       "strings:2-16"
@@ -840,14 +860,16 @@
     "id": "107",
     "notes": "icpx OpenMP offload to SPIR-V on PVC, -O2, fast-math",
     "ci": "jlse:chiatta",
-    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
+    "previous_main_commit": "4a3f907edc48f9c645ce38026672e0713b60aa7b",
     "device": "OpenMP device 0",
     "failed_to_compile": [
       "alternate:1-18",
       "binary:1-29",
       "buffer_cap_buffer_only:1-6",
+      "buffer_cap_large_values:1-6",
       "complex_specs:1-19",
       "dynamic:1-22",
+      "dynamic_indices:1",
       "escape_percent_inplace:1-12",
       "fill:1-32",
       "hexfloat_double:1-22",
@@ -868,7 +890,7 @@
       "strings:1"
     ],
     "compiled_but_not_run": [
-      "buffer_cap:2-23",
+      "buffer_cap:2-24",
       "nvptx_o2_ice:2",
       "strings:2-16"
     ]
@@ -933,14 +955,16 @@
     "id": "112",
     "notes": "Intel LLVM 7.2.0 clang++ SYCL on Chiatta Max 1550, -O0, no fast-math",
     "ci": "jlse:chiatta",
-    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
+    "previous_main_commit": "4a3f907edc48f9c645ce38026672e0713b60aa7b",
     "device": "Intel(R) Data Center GPU Max 1550",
     "failed_to_compile": [
       "alternate:1-18",
       "binary:1-29",
       "buffer_cap_buffer_only:1-6",
+      "buffer_cap_large_values:1-6",
       "complex_specs:1-19",
       "dynamic:1-22",
+      "dynamic_indices:1",
       "escape_percent_inplace:1-12",
       "fill:1-32",
       "hexfloat_double:1-22",
@@ -961,8 +985,8 @@
       "strings:1"
     ],
     "compiled_but_not_run": [
-      "bools:2-6",
-      "buffer_cap:2-23",
+      "bools:2-8",
+      "buffer_cap:2-24",
       "null_string:2-3",
       "nvptx_o2_ice:2",
       "strings:2-16"
@@ -972,14 +996,16 @@
     "id": "113",
     "notes": "Intel LLVM 7.2.0 clang++ SYCL on Chiatta Max 1550, -O2, no fast-math",
     "ci": "jlse:chiatta",
-    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
+    "previous_main_commit": "4a3f907edc48f9c645ce38026672e0713b60aa7b",
     "device": "Intel(R) Data Center GPU Max 1550",
     "failed_to_compile": [
       "alternate:1-18",
       "binary:1-29",
       "buffer_cap_buffer_only:1-6",
+      "buffer_cap_large_values:1-6",
       "complex_specs:1-19",
       "dynamic:1-22",
+      "dynamic_indices:1",
       "escape_percent_inplace:1-12",
       "fill:1-32",
       "hexfloat_double:1-22",
@@ -998,7 +1024,7 @@
       "strings:1"
     ],
     "compiled_but_not_run": [
-      "buffer_cap:2-23",
+      "buffer_cap:2-24",
       "nvptx_o2_ice:2",
       "strings:2-16"
     ]
@@ -1035,14 +1061,16 @@
     "id": "116",
     "notes": "Kokkos 5.2.2 SYCL on Chiatta Max 1550, Intel LLVM 7.2.0 clang++, -O0, no fast-math",
     "ci": "jlse:chiatta",
-    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
+    "previous_main_commit": "4a3f907edc48f9c645ce38026672e0713b60aa7b",
     "device": "Kokkos SYCL",
     "failed_to_compile": [
       "alternate:1-18",
       "binary:1-29",
       "buffer_cap_buffer_only:1-6",
+      "buffer_cap_large_values:1-6",
       "complex_specs:1-19",
       "dynamic:1-22",
+      "dynamic_indices:1",
       "escape_percent_inplace:1-12",
       "fill:1-32",
       "hexfloat_double:1-22",
@@ -1064,8 +1092,8 @@
       "strings:1"
     ],
     "compiled_but_not_run": [
-      "bools:2-6",
-      "buffer_cap:2-23",
+      "bools:2-8",
+      "buffer_cap:2-24",
       "null_string:2-3",
       "nvptx_o2_ice:2",
       "strings:2-16"
@@ -1075,14 +1103,16 @@
     "id": "117",
     "notes": "Kokkos 5.2.2 SYCL on Chiatta Max 1550, Intel LLVM 7.2.0 clang++, -O2, no fast-math",
     "ci": "jlse:chiatta",
-    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
+    "previous_main_commit": "4a3f907edc48f9c645ce38026672e0713b60aa7b",
     "device": "Kokkos SYCL",
     "failed_to_compile": [
       "alternate:1-18",
       "binary:1-29",
       "buffer_cap_buffer_only:1-6",
+      "buffer_cap_large_values:1-6",
       "complex_specs:1-19",
       "dynamic:1-22",
+      "dynamic_indices:1",
       "escape_percent_inplace:1-12",
       "fill:1-32",
       "hexfloat_double:1-22",
@@ -1102,7 +1132,7 @@
       "strings:1"
     ],
     "compiled_but_not_run": [
-      "buffer_cap:2-23",
+      "buffer_cap:2-24",
       "nvptx_o2_ice:2",
       "strings:2-16"
     ]
