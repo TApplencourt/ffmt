@@ -19,7 +19,7 @@
   "float_default": 59,
   "float_fixed_extreme": 2,
   "float_literal_halfway": 1,
-  "float_precision": 4,
+  "float_precision": 5,
   "float_rounding": 35,
   "float_shortest": 12,
   "float_sweep_exp": 5,
