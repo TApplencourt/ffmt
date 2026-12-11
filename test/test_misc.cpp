@@ -68,4 +68,8 @@ RUN(PRINT("{:p}\n",       static_cast<void*>(nullptr)));
 // ── Type-instantiation coverage ───────────────────────────────────────────────
 RUN(PRINT("{:o}\n", static_cast<uint64_t>(0xDEADBEEFCAFEULL)));
 
+// nullptr, as a null void*: "0x0".
+RUN(PRINT("{}\n", nullptr));
+RUN(PRINT("{:p}\n", nullptr));
+
 #endif
