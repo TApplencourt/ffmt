@@ -1422,6 +1422,7 @@
   {
     "id": "224",
     "notes": "nvc++ -mp=gpu OpenMP offload on A100 (cc80), nvhpc 26.11 (cuda 13.4) + GCC 15.3.0 libstdc++, -O0, -Kieee",
+    "ci": "jlse:a100",
     "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "OpenMP device 0",
     "failed_to_compile": [
@@ -1444,6 +1445,7 @@
   {
     "id": "225",
     "notes": "nvc++ -mp=gpu OpenMP offload on A100 (cc80), nvhpc 26.11 (cuda 13.4) + GCC 15.3.0 libstdc++, -O2, -Kieee",
+    "ci": "jlse:a100",
     "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "OpenMP device 0",
     "failed_to_compile": [
