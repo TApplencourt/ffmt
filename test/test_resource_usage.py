@@ -317,7 +317,7 @@ class Measure(unittest.TestCase):
 
 
 class Compare(unittest.TestCase):
-    def run_compare(self, base, head, failed_to_compile=()):
+    def run_compare(self, base, head, failed_to_compile=(), allowances=()):
         with tempfile.TemporaryDirectory() as b, tempfile.TemporaryDirectory() as h:
             if base is not None:
                 write(b, "208", base)
@@ -328,7 +328,7 @@ class Compare(unittest.TestCase):
             )
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
-                code = resource_usage.compare(b, h, configs)
+                code = resource_usage.compare(b, h, configs, allowances=allowances)
             return code, out.getvalue()
 
     def test_same_numbers_pass_and_list_nothing(self):
@@ -530,6 +530,98 @@ class Compare(unittest.TestCase):
         self.assertLess(out.index("| 208 (nvidia) |"), out.index("| 310 (nvidia) |"))
         self.assertIn("id 310 floats, k0: regs 31 → 40", out)
         self.assertIn("1 test(s) grew", out)
+
+    def test_a_bounded_allowance_is_visible_and_passes(self):
+        base = {
+            "floats": {
+                **file_of((31, 40, 10, 0)),
+                "sources": {"k0": "a:plain"},
+            }
+        }
+        head = {
+            "floats": {
+                **file_of((35, 44, 12, 0)),
+                "sources": {"k0": "a:plain"},
+            }
+        }
+        allowances = [
+            {
+                "id": "208",
+                "backend": "nvidia",
+                "file": "floats",
+                "source": "a:plain",
+                "limits": dict(zip(resource_usage.METRICS, (35, 44, 12, 0))),
+                "reason": "focused test justification",
+            }
+        ]
+        code, out = self.run_compare(base, head, allowances=allowances)
+        self.assertEqual(code, 0)
+        self.assertIn("1 bounded resource exception", out)
+        self.assertIn("focused test justification", out)
+        self.assertIn("No test grew", out)
+
+    def test_an_allowance_above_its_absolute_limit_fails(self):
+        base = {"floats": {**file_of((31, 40, 10, 0)), "sources": {"k0": "a:plain"}}}
+        head = {"floats": {**file_of((35, 44, 12, 0)), "sources": {"k0": "a:plain"}}}
+        allowances = [
+            {
+                "id": "208",
+                "backend": "nvidia",
+                "file": "floats",
+                "source": "a:plain",
+                "limits": dict(zip(resource_usage.METRICS, (34, 44, 12, 0))),
+                "reason": "focused test justification",
+            }
+        ]
+        code, out = self.run_compare(base, head, allowances=allowances)
+        self.assertEqual(code, 1)
+        self.assertIn("over limit", out)
+        self.assertNotIn("bounded resource exception", out)
+
+    def test_an_allowance_does_not_hide_unrelated_growth(self):
+        base = {
+            "floats": {
+                **file_of((31, 40, 10, 0), (40, 20, 0, 0)),
+                "sources": {"k0": "a:plain", "k1": "b:plain"},
+            }
+        }
+        head = {
+            "floats": {
+                **file_of((35, 44, 12, 0), (41, 20, 0, 0)),
+                "sources": {"k0": "a:plain", "k1": "b:plain"},
+            }
+        }
+        allowances = [
+            {
+                "id": "208",
+                "backend": "nvidia",
+                "file": "floats",
+                "source": "a:plain",
+                "limits": dict(zip(resource_usage.METRICS, (35, 44, 12, 0))),
+                "reason": "focused test justification",
+            }
+        ]
+        code, out = self.run_compare(base, head, allowances=allowances)
+        self.assertEqual(code, 1)
+        self.assertIn("k1: regs 40 → 41", out)
+
+    def test_a_generated_kernel_allowance_uses_its_full_identity(self):
+        base = {"floats": file_of((31, 40, 10, 0), (40, 20, 0, 0))}
+        head = {"floats": file_of((35, 40, 10, 0), (41, 20, 0, 0))}
+        allowances = [
+            {
+                "id": "208",
+                "backend": "nvidia",
+                "file": "floats",
+                "source": "kernel:k0",
+                "limits": dict(zip(resource_usage.METRICS, (35, 40, 10, 0))),
+                "reason": "generated sweep kernel",
+            }
+        ]
+        code, out = self.run_compare(base, head, allowances=allowances)
+        self.assertEqual(code, 1)
+        self.assertIn("1 bounded resource exception", out)
+        self.assertIn("k1: regs 40 → 41", out)
 
 
 if __name__ == "__main__":

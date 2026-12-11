@@ -259,11 +259,13 @@ FMT_HD inline auto umul192_lower128(uint64_t x, uint128 y) noexcept -> uint128 {
 
 FMT_HD inline auto rotr(uint32_t n, uint32_t r) noexcept -> uint32_t {
   r &= 31;
+  if (r == 0) return n;
   return (n >> r) | (n << (32 - r));
 }
 
 FMT_HD inline auto rotr(uint64_t n, uint32_t r) noexcept -> uint64_t {
   r &= 63;
+  if (r == 0) return n;
   return (n >> r) | (n << (64 - r));
 }
 
@@ -726,8 +728,8 @@ struct placeholder_info {
 struct found_placeholder {
   placeholder_info info; // default when !found
   bool found = false;
-  constexpr explicit operator bool() const { return found; }
-  constexpr const placeholder_info *operator->() const { return &info; }
+  FMT_HD constexpr explicit operator bool() const { return found; }
+  FMT_HD constexpr const placeholder_info *operator->() const { return &info; }
 };
 // ── end: written this way for GPU register pressure ───────────────────────
 
@@ -758,13 +760,30 @@ template <typename T>
 inline constexpr bool is_complex<std::complex<T>> = true;
 #endif
 
-// Types ffmt prints itself (bool and char are integral).
-template <typename T>
-concept sycl_printable = std::is_arithmetic_v<T> || std::is_pointer_v<T> || is_complex<T>;
-
 // const char*, char*, ... (printed as a string, unless {:p}).
 template <typename T>
-concept c_string = std::is_pointer_v<T> && std::same_as<std::remove_cv_t<std::remove_pointer_t<T>>, char>;
+concept c_string = std::is_pointer_v<T> &&
+                   (std::same_as<std::remove_pointer_t<T>, char> ||
+                    std::same_as<std::remove_pointer_t<T>, const char>);
+
+template <typename T>
+concept void_pointer = std::is_pointer_v<T> &&
+                       std::same_as<std::remove_cv_t<std::remove_pointer_t<T>>, void>;
+
+template <typename T>
+concept supported_integer = std::integral<T> &&
+                            !(std::same_as<T, wchar_t> || std::same_as<T, char8_t> ||
+                              std::same_as<T, char16_t> || std::same_as<T, char32_t>);
+
+template <typename T>
+concept dynamic_integer = std::integral<T> && !std::same_as<T, bool> && !std::same_as<T, char>;
+
+// Exclude arithmetic types that {fmt} rejects or the buffer path cannot
+// represent exactly, rather than allowing a path-dependent narrowing failure.
+template <typename T>
+concept sycl_printable = supported_integer<T> || std::same_as<T, float> ||
+                         std::same_as<T, double> || c_string<T> || void_pointer<T> ||
+                         std::same_as<T, std::nullptr_t> || is_complex<T>;
 
 } // namespace detail
 
@@ -799,13 +818,13 @@ namespace detail {
 // Format spec parsing and printf format string generation
 // ============================================================
 
-constexpr bool is_type_char(char c) {
+FMT_HD constexpr bool is_type_char(char c) {
   return c == 'd' || c == 'x' || c == 'X' || c == 'o' || c == 'b' || c == 'B' || c == 'f' ||
          c == 'F' || c == 'e' || c == 'E' || c == 'g' || c == 'G' || c == 'a' || c == 'A' ||
          c == 'c' || c == 's' || c == 'p';
 }
 
-constexpr bool is_align_char(char c) { return c == '<' || c == '>' || c == '^'; }
+FMT_HD constexpr bool is_align_char(char c) { return c == '<' || c == '>' || c == '^'; }
 
 // ── UTF-8 display width, as {fmt} computes it ───────────────────────────
 // Code points of display width 2: Unicode East_Asian_Width W/F plus emoji,
@@ -890,6 +909,7 @@ namespace consteval_error {
 FMT_HD inline void format_argument_index_out_of_range() {}
 FMT_HD inline void dynamic_width_argument_index_out_of_range() {}
 FMT_HD inline void dynamic_precision_argument_index_out_of_range() {}
+FMT_HD inline void dynamic_argument_index_above_127() {}
 FMT_HD inline void format_spec_type_incompatible_with_argument_type() {}
 FMT_HD inline void invalid_format_spec() {}
 FMT_HD inline void invalid_placeholder() {}
@@ -906,7 +926,7 @@ struct fill_char {
   // Constant indices only: a byte read or written at a run-time index keeps
   // the whole spec in memory, which AMDGPU then moves to local memory
   // (18 KiB per work-group).
-  constexpr char at(int k) const { return k == 0 ? data[0] : k == 1 ? data[1] : k == 2 ? data[2] : data[3]; }
+  FMT_HD constexpr char at(int k) const { return k == 0 ? data[0] : k == 1 ? data[1] : k == 2 ? data[2] : data[3]; }
 };
 
 // Parsed format spec: [[fill]align][sign][#][0][width][.precision][type]
@@ -923,7 +943,7 @@ struct format_spec {
   int8_t prec_arg = -1;  // >=0: dynamic precision from arg N, -1: static
   uint8_t dyn_count = 0; // number of auto-indexed dynamic args consumed
 
-  constexpr char align_or(char def = '>') const { return align ? align : def; }
+  FMT_HD constexpr char align_or(char def = '>') const { return align ? align : def; }
 };
 
 // Parse a dynamic width/precision reference ({} or {N}) at data[i] == '{' and
@@ -931,7 +951,7 @@ struct format_spec {
 // placeholder ({} consumes it) and -1 inside a manual one; mixing the two is
 // an error, as is anything else between the braces. Like parse_spec, also
 // runs on the device for already-validated strings, where errors cannot fire.
-constexpr int parse_dynamic_arg(const char *data, size_t len, size_t &i, int &auto_idx) {
+FMT_HD constexpr int parse_dynamic_arg(const char *data, size_t len, size_t &i, int &auto_idx) {
   int idx = -1;
   for (i++; i < len && data[i] >= '0' && data[i] <= '9'; i++)
     idx = (idx < 0 ? 0 : idx * 10) + (data[i] - '0');
@@ -953,7 +973,7 @@ constexpr int parse_dynamic_arg(const char *data, size_t len, size_t &i, int &au
 // (registers, private memory, spills; test/resource_usage.py). Measure
 // before changing.
 // Find the first {} or {:spec} or {N} or {N:spec} placeholder in s[from..len).
-constexpr found_placeholder find_placeholder(const char *s, int len, int from) {
+FMT_HD constexpr found_placeholder find_placeholder(const char *s, int len, int from) {
   int i = from;
   while (i < len) {
     if (s[i] == '{') {
@@ -994,12 +1014,13 @@ constexpr found_placeholder find_placeholder(const char *s, int len, int from) {
   }
   return {};
 }
+
 // ── end: written this way for GPU register pressure ───────────────────────
 
 // Parse data[begin, end). Validation runs it at compile time, so a malformed
 // spec fails the build like it does with {fmt}; the buffer path runs it again
 // on the device, on validated strings, where no error can fire.
-constexpr format_spec parse_spec(const char *data, int begin, int end,
+FMT_HD constexpr format_spec parse_spec(const char *data, int begin, int end,
                                     int dyn_auto_start = -1) {
   format_spec s{};
   size_t i = static_cast<size_t>(begin);
@@ -1052,7 +1073,7 @@ constexpr format_spec parse_spec(const char *data, int begin, int end,
 // The printf conversion for a spec without a type ('\0'), from the argument
 // type: 'u' for unsigned, 'g' for floats (write_float_rt prints the shortest
 // form itself when there is neither a type nor a precision).
-template <typename U> constexpr char effective_type(char spec_type) {
+template <typename U> FMT_HD constexpr char effective_type(char spec_type) {
   if (spec_type != '\0') return spec_type;
   if constexpr (std::same_as<U, bool> || c_string<U>) return 's';
   else if constexpr (std::same_as<U, char>) return 'c';
@@ -1068,7 +1089,7 @@ template <typename T> consteval bool type_can_produce_pct() {
   return std::same_as<U, char> || c_string<U> || !sycl_printable<U>;
 }
 
-constexpr bool one_of(char c, const char *set) {
+FMT_HD constexpr bool one_of(char c, const char *set) {
   for (; *set; set++)
     if (*set == c) return true;
   return false;
@@ -1096,7 +1117,7 @@ consteval bool spec_compatible_with_arg(const format_spec &spec) {
   if constexpr (!sycl_printable<U>) // custom formatter: only "{}" / "{:}"
     return !spec.align && !spec.width && spec.width_arg < 0 && !t;
   return !t || one_of(t, c_string<U>              ? "sp"
-                         : std::is_pointer_v<U>     ? "p"
+                         : (std::is_pointer_v<U> || std::same_as<U, std::nullptr_t>) ? "p"
                          : std::same_as<U, bool>    ? "dbBoxXs"
                          : std::integral<U>         ? "dbBoxXc"
                                                     : "aAeEfFgG");
@@ -1105,6 +1126,41 @@ consteval bool spec_compatible_with_arg(const format_spec &spec) {
 // {fmt}'s compile-time checks over a whole format string, for both paths:
 // brace structure, argument ids, no mixing of automatic and manual indexing,
 // spec syntax (parse_spec) and spec/argument compatibility.
+consteval void validate_dynamic_index(const char *data, size_t len, size_t i) {
+  int idx = -1;
+  for (i++; i < len && data[i] >= '0' && data[i] <= '9'; i++) {
+    if ((idx < 0 && data[i] == '0' && i + 1 < len &&
+         data[i + 1] >= '0' && data[i + 1] <= '9') ||
+        idx > (0x7fff - (data[i] - '0')) / 10)
+      consteval_error::invalid_format_spec();
+    idx = (idx < 0 ? 0 : idx * 10) + (data[i] - '0');
+  }
+  if (idx > 127) consteval_error::dynamic_argument_index_above_127();
+}
+
+consteval void validate_spec_syntax(const char *data, size_t begin, size_t end) {
+  size_t i = begin;
+  size_t n = i < end ? 1 : 0;
+  if (n && static_cast<unsigned char>(data[i]) >= 0x80) {
+    uint32_t cp = 0;
+    n = static_cast<size_t>(utf8_decode(data + i, cp));
+    if (cp == invalid_code_point) return;
+  }
+  if (n && i + n < end && is_align_char(data[i + n])) i += n + 1;
+  else if (i < end && is_align_char(data[i])) i++;
+  if (i < end && (data[i] == '+' || data[i] == '-' || data[i] == ' ')) i++;
+  if (i < end && data[i] == '#') i++;
+  if (i < end && data[i] == '0') i++;
+  if (i < end && data[i] == '{') validate_dynamic_index(data, end, i);
+  else if (i < end && data[i] == '0') consteval_error::invalid_format_spec();
+  if (i < end && data[i] == '.') {
+    i++;
+    if (i >= end) consteval_error::invalid_format_spec();
+    if (data[i] == '{') validate_dynamic_index(data, end, i);
+    else if (data[i] < '0' || data[i] > '9') consteval_error::invalid_format_spec();
+  }
+}
+
 template <typename... Args>
 consteval void validate_format(const char *s, int len) {
   constexpr int n_args = static_cast<int>(sizeof...(Args));
@@ -1114,11 +1170,14 @@ consteval void validate_format(const char *s, int len) {
     if (s[i] != '{' && s[i] != '}') continue;
     if (i + 1 < len && s[i + 1] == s[i]) { i++; continue; } // "{{" or "}}"
     if (s[i] == '}') consteval_error::unmatched_closing_brace();
+    if (i + 2 < len && s[i + 1] == '0' && s[i + 2] >= '0' && s[i + 2] <= '9')
+      consteval_error::invalid_format_spec();
     auto ph = find_placeholder(s, len, i).info; // s[i] is an unescaped '{'
     int close = static_cast<int>(ph.close);
     if (close >= len || s[close] != '}') consteval_error::invalid_placeholder();
     (ph.index < 0 ? automatic : manual) = true;
     int arg = ph.index < 0 ? auto_idx++ : ph.index;
+    validate_spec_syntax(s, ph.spec_beg, close);
     format_spec spec = parse_spec(s, static_cast<int>(ph.spec_beg), close,
                                      ph.index < 0 ? auto_idx : -1);
     if (ph.index < 0) auto_idx += spec.dyn_count;
@@ -1130,7 +1189,7 @@ consteval void validate_format(const char *s, int len) {
     bool ok = true, dyn_ok = true;
     ((ok = ok && (j != arg || spec_compatible_with_arg<Args>(spec)),
       dyn_ok = dyn_ok && ((j != spec.width_arg && j != spec.prec_arg) ||
-                          std::integral<std::decay_t<Args>>),
+                          dynamic_integer<std::decay_t<Args>>),
       j++), ...);
     if (!ok) consteval_error::format_spec_type_incompatible_with_argument_type();
     if (!dyn_ok) consteval_error::dynamic_width_or_precision_must_be_an_integer();
@@ -1157,6 +1216,19 @@ consteval bool any_spec(const char *fmt, int fmt_len) {
   return false;
 }
 
+consteval bool any_char_conversion(const char *fmt, int fmt_len) {
+  int pos = 0, auto_idx = 0;
+  while (auto ph = find_placeholder(fmt, fmt_len, pos)) {
+    format_spec spec = parse_spec(fmt, static_cast<int>(ph->spec_beg),
+                                  static_cast<int>(ph->close),
+                                  ph->index < 0 ? auto_idx + 1 : -1);
+    if (spec.type == 'c') return true;
+    if (ph->index < 0) auto_idx += 1 + spec.dyn_count;
+    pos = static_cast<int>(ph->close) + 1;
+  }
+  return false;
+}
+
 template <sycl_formattable... Args>
 struct print_string {
   const char *str;
@@ -1168,7 +1240,7 @@ struct print_string {
   consteval print_string(const char (&s)[N]) : str(s), len(static_cast<int>(N - 1)) {
     validate_format<Args...>(s, len);
     has_specs = any_spec(s, len);
-    needs_pct_escape = (type_can_produce_pct<Args>() || ...);
+    needs_pct_escape = (type_can_produce_pct<Args>() || ...) || any_char_conversion(s, len);
     for (int i = 0; i < len && !needs_pct_escape; i++)
       needs_pct_escape = s[i] == '%';
   }
@@ -1261,7 +1333,6 @@ FMT_HD inline char hex_digit(int d, bool upper) {
 // float → double through the bits. A real conversion is an FP operation, and
 // under DAZ (-ffast-math on x86, icpx's default) it flushes subnormals to 0.
 FMT_HD inline double widen_exact(double d) { return d; }
-FMT_HD inline double widen_exact(long double d) { return static_cast<double>(d); }
 FMT_HD inline double widen_exact(float f) {
   uint32_t b = __builtin_bit_cast(uint32_t, f);
   if ((b & 0x7F800000u) != 0 || (b & 0x7FFFFFu) == 0) return static_cast<double>(f);
@@ -1273,6 +1344,8 @@ FMT_HD inline double widen_exact(float f) {
 template <char Type, bool Wide, typename T> FMT_HD inline auto printf_cast(T arg) {
   if constexpr (std::same_as<T, bool> && Type == 's')
     return arg ? "true" : "false";
+  else if constexpr (std::same_as<T, std::nullptr_t> && Type == 'p')
+    return static_cast<const void *>(arg);
   else if constexpr (std::is_pointer_v<T> && Type == 's') // a C string
     return arg ? arg : "(null)"; // as the buffer path: printf never sees a null %s
   else if constexpr (Type == 'c')
@@ -1285,6 +1358,11 @@ template <char Type, bool Wide, typename T> FMT_HD inline auto printf_cast(T arg
     return widen_exact(arg); // not static_cast: DAZ would flush float subnormals
   else
     return arg;
+}
+
+template <typename T> FMT_HD inline std::uintptr_t pointer_value(T arg) {
+  if constexpr (std::same_as<T, std::nullptr_t>) return 0;
+  else return reinterpret_cast<std::uintptr_t>(arg);
 }
 
 #if !FFMT_BUFFER_PATH
@@ -1304,6 +1382,8 @@ struct printf_fmt_buf {
   }
 };
 
+consteval size_t flen(const printf_fmt_buf &buf) { return buf.len; }
+
 // %[flags][width][.precision][ll]type
 template <format_spec Spec, char Type, bool Wide, typename U>
 consteval printf_fmt_buf build_printf_fmt() {
@@ -1315,7 +1395,9 @@ consteval printf_fmt_buf build_printf_fmt() {
       Spec.alt && (Type == 'x' || Type == 'X') && !std::signed_integral<U>;
   if (pointer_as_hex || explicit_hex_prefix) { buf.push('0'); buf.push(pointer_as_hex ? 'x' : Type); }
   buf.push('%');
-  if (Spec.align == '<' || (!Spec.align && (Type == 'c' || Type == 's'))) buf.push('-');
+  if constexpr (!Spec.zero_pad || Spec.align) {
+    if (Spec.align == '<' || (!Spec.align && (Type == 'c' || Type == 's'))) buf.push('-');
+  }
   if (Spec.sign == '+' || Spec.sign == ' ') buf.push(Spec.sign);
   if (Spec.alt && !explicit_hex_prefix) buf.push('#');
   if (Spec.zero_pad && !Spec.align) buf.push('0'); // ignored once an alignment is given
@@ -1350,6 +1432,20 @@ template <typename T> FMT_HD inline int shortest_choice(T value) {
   return 2 + shortest_fixed_limit<T> + digits - 1;
 }
 
+// printf ignores the 0 flag for strings and characters. Spell their zero
+// fill in the constant format, keeping one atomic conversion per argument.
+template <format_spec Spec, char Type, int ContentLen>
+consteval auto zero_padded_printf_fmt() {
+  constexpr size_t zeros = Spec.width > ContentLen ? Spec.width - ContentLen : 0;
+  fixed_string<zeros + (Spec.alt ? 1 : 0) + 3> result{};
+  size_t pos = 0;
+  for (int i = ContentLen; i < Spec.width; i++) result.data[pos++] = '0';
+  result.data[pos++] = '%';
+  if (Spec.alt) result.data[pos++] = '#';
+  result.data[pos++] = Type;
+  return result;
+}
+
 // How one placeholder is printed: its printf conversion and argument.
 template <typename U, format_spec Spec> struct conversion {
   static constexpr bool shortest =
@@ -1360,6 +1456,17 @@ template <typename U, format_spec Spec> struct conversion {
     return std::unsigned_integral<U> && t == 'd' ? 'u' : t;
   }();
   static constexpr bool wide = sizeof(U) > 4;
+  static constexpr bool zero_bool =
+      std::same_as<U, bool> && type == 's' && Spec.zero_pad && !Spec.align;
+  static constexpr bool zero_string =
+      zero_bool || (std::integral<U> && type == 'c' && Spec.zero_pad && !Spec.align);
+  static constexpr bool has_choice = shortest || zero_bool;
+  static constexpr int choice_count = shortest ? shortest_choice_count<U> : zero_bool ? 2 : 1;
+  static FMT_HD int choice(U value) {
+    if constexpr (shortest) return shortest_choice(value);
+    else if constexpr (zero_bool) return value ? 0 : 1;
+    else return 0;
+  }
   template <int Choice> static consteval auto format() {
     if constexpr (shortest) {
       static_assert(Choice >= 0 && Choice < shortest_choice_count<U>);
@@ -1378,6 +1485,10 @@ template <typename U, format_spec Spec> struct conversion {
         return result;
       }();
       return build_printf_fmt<selected, selected.type, wide, U>();
+    } else if constexpr (zero_string) {
+      static_assert(Choice == -1 || !zero_bool || Choice == 0 || Choice == 1);
+      return zero_padded_printf_fmt<Spec, type,
+                                    zero_bool ? (Choice == 0 ? 4 : 5) : 1>();
     } else {
       static_assert(Choice == -1);
       return build_printf_fmt<Spec, type, wide, U>();
@@ -1399,7 +1510,7 @@ template <typename U, format_spec Spec> struct conversion {
   static auto arg(U v) {
     if constexpr (type == 'p' && Spec.width == 0 && !Spec.align)
       return static_cast<std::conditional_t<wide, unsigned long long, unsigned>>(
-          reinterpret_cast<std::uintptr_t>(v));
+          pointer_value(v));
     else
       return printf_cast<type, wide>(v);
   }
@@ -1445,12 +1556,12 @@ consteval size_t write_printf_fmt(char *out, size_t pos = 0) {
   } else {
     pos = walk_literal<Fmt, Pos, P::info.open>(out, pos);
     using C = conversion<arg_t<P, Args...>, P::spec>;
-    constexpr int choice = C::shortest ? Choices[ShortestIdx] : -1;
+    constexpr int choice = C::has_choice ? Choices[ShortestIdx] : -1;
     constexpr auto f = C::template format<choice>();
-    for (size_t i = 0; i < f.len; i++, pos++)
+    for (size_t i = 0; i < flen(f); i++, pos++)
       if (out) out[pos] = f.data[i];
     return write_printf_fmt<Fmt, Choices, P::info.close + 1, P::next_auto,
-                            ShortestIdx + (C::shortest ? 1 : 0), Args...>(out, pos);
+                            ShortestIdx + (C::has_choice ? 1 : 0), Args...>(out, pos);
   }
 }
 
@@ -1510,14 +1621,14 @@ template <auto Choices, int Choice> consteval auto append_choice() {
 }
 
 template <fixed_string Fmt, size_t Pos, size_t AutoIdx, typename... Args>
-consteval bool any_shortest() {
+consteval bool any_choice() {
   using P = placeholder<Fmt, Pos, AutoIdx>;
   if constexpr (!P::found) return false;
-  else return conversion<arg_t<P, Args...>, P::spec>::shortest ||
-              any_shortest<Fmt, P::info.close + 1, P::next_auto, Args...>();
+  else return conversion<arg_t<P, Args...>, P::spec>::has_choice ||
+              any_choice<Fmt, P::info.close + 1, P::next_auto, Args...>();
 }
 
-// A print with default floats has one printf format per combination of
+// Runtime-dependent conversions have one printf format per combination of
 // their choices. Optimized, the format is picked at run time by a ?: chain
 // (not a table: Intel's SPIR-V printf rejects a format loaded from a table
 // of pointers) and the print has one printf call. At -O0 the picked pointer
@@ -1535,22 +1646,22 @@ inline auto dispatch(const std::tuple<Args...> &original, const Tuple &converted
 
 template <fixed_string Fmt, typename P, auto Choices, int Choice, bool AtRunTime,
           typename Tuple, typename... Args>
-inline auto select_shortest(int selected, const std::tuple<Args...> &original,
-                            const Tuple &converted) {
+inline auto select_conversion(int selected, const std::tuple<Args...> &original,
+                              const Tuple &converted) {
   constexpr auto choices = append_choice<Choices, Choice>();
-  if constexpr (Choice + 1 == shortest_choice_count<arg_t<P, Args...>>)
+  if constexpr (Choice + 1 == conversion<arg_t<P, Args...>, P::spec>::choice_count)
     return dispatch<Fmt, P::info.close + 1, P::next_auto, choices, AtRunTime>(original,
                                                                              converted);
   else if constexpr (AtRunTime)
     return selected == Choice
                ? dispatch<Fmt, P::info.close + 1, P::next_auto, choices, true>(original,
                                                                                converted)
-               : select_shortest<Fmt, P, Choices, Choice + 1, true>(selected, original,
-                                                                    converted);
+               : select_conversion<Fmt, P, Choices, Choice + 1, true>(selected, original,
+                                                                      converted);
   else if (selected == Choice)
     dispatch<Fmt, P::info.close + 1, P::next_auto, choices, false>(original, converted);
   else
-    select_shortest<Fmt, P, Choices, Choice + 1, false>(selected, original, converted);
+    select_conversion<Fmt, P, Choices, Choice + 1, false>(selected, original, converted);
 }
 
 // AtRunTime: returns the printf format of the choices; otherwise prints.
@@ -1565,12 +1676,13 @@ inline auto dispatch(const std::tuple<Args...> &original, const Tuple &converted
     else
       emit_printf<pf>(std::make_index_sequence<flen(pf)>{}, converted,
                       std::make_index_sequence<std::tuple_size_v<Tuple>>{});
-  } else if constexpr (!conversion<arg_t<P, Args...>, P::spec>::shortest) {
+  } else if constexpr (!conversion<arg_t<P, Args...>, P::spec>::has_choice) {
     return dispatch<Fmt, P::info.close + 1, P::next_auto, Choices, AtRunTime>(original,
                                                                              converted);
   } else {
-    return select_shortest<Fmt, P, Choices, 0, AtRunTime>(
-        shortest_choice(std::get<P::index>(original)), original, converted);
+    return select_conversion<Fmt, P, Choices, 0, AtRunTime>(
+        conversion<arg_t<P, Args...>, P::spec>::choice(std::get<P::index>(original)),
+        original, converted);
   }
 }
 
@@ -1594,7 +1706,7 @@ template <fixed_string Fmt, typename... Args> inline void print(Args... args) {
   } else {
     auto original = std::tuple<Args...>(args...);
     auto converted = printf_args<Fmt, 0, 0>(original);
-    if constexpr (format_at_run_time && any_shortest<Fmt, 0, 0, Args...>())
+    if constexpr (format_at_run_time && any_choice<Fmt, 0, 0, Args...>())
       emit_selected<Fmt>(original, converted,
                          std::make_index_sequence<std::tuple_size_v<decltype(converted)>>{});
     else
@@ -1688,7 +1800,8 @@ FMT_HD inline void pad_in_place(fmt_buf &out, int content_start,
   int pad = width > total ? width - total : 0;
   int lpad = (align == '>') ? pad : (align == '^') ? pad / 2 : 0;
   int rpad = pad - lpad;
-  int prepend = lpad * fill.size + sign_n + prefix_n + zfill;
+  int prepend = (lpad > fmt_buf::cap ? fmt_buf::cap : lpad) * fill.size + sign_n + prefix_n +
+                (zfill > fmt_buf::cap ? fmt_buf::cap : zfill);
 
   if (prepend > 0) {
     int end = fmt_buf::cap;
@@ -1864,13 +1977,14 @@ struct digit_writer {
 // rounded half to even. Returns true when the carry ran off the front.
 template <int LIMBS>
 FMT_HD inline bool put_fraction(fmt_buf &out, digit_writer &w, exact_decimal<LIMBS> &x,
-                                int prec, bool alt) {
+                                int prec, bool alt, bool pad_zeros = true) {
   if (prec > 0 || alt) out.push('.');
-  // The expansion is finite: once it runs out the rest is zeros and nothing
-  // needs rounding, so even a huge precision costs at most ~1100 steps.
   int i = 0;
   for (; i < prec && x.rest_nonzero(); i++) w.put(x.next());
-  if (i < prec) { out.push_n('0', prec - i); return false; }
+  if (i < prec) {
+    if (pad_zeros) out.push_n('0', prec - i);
+    return false;
+  }
   int next_digit = x.next();
   return w.round(next_digit, x.rest_nonzero());
 }
@@ -1894,7 +2008,7 @@ FMT_HD inline void fmt_fixed(fmt_buf &out, exact_decimal<LIMBS> &x, int prec, bo
 // non-negative finite val. Returns the decimal exponent after rounding.
 template <int LIMBS>
 FMT_HD inline int fmt_sci(fmt_buf &out, exact_decimal<LIMBS> &x, int prec, bool upper,
-                          bool alt = false) {
+                          bool alt = false, bool trim_zeros = false) {
   digit_writer w(out);
   int exp = x.int_digits - 1; // exponent of the next digit
   int d = 0;
@@ -1903,7 +2017,7 @@ FMT_HD inline int fmt_sci(fmt_buf &out, exact_decimal<LIMBS> &x, int prec, bool 
   else
     exp = 0;                           // zero: 0.000e+00
   w.put(d);
-  if (put_fraction(out, w, x, prec, alt)) { // 9.99e+00 → 1.00e+01
+  if (put_fraction(out, w, x, prec, alt, !trim_zeros)) {
     out.data[w.first] = '1';
     exp++;
   }
@@ -1946,12 +2060,12 @@ FMT_HD inline void trim_trailing_zeros(fmt_buf &buf, int start = 0) {
 // 'e' form would have at precision P-1, use fixed with P-1-X digits when
 // P > X >= -4, else scientific; trailing zeros are dropped unless alt.
 template <int LIMBS>
-FMT_HD inline void fmt_g(fmt_buf &out, exact_decimal<LIMBS> &x, double val, int prec,
-                         bool upper, bool alt) {
+FMT_HD inline void fmt_g(fmt_buf &out, exact_decimal<LIMBS> &x, double val,
+                         int prec, bool upper, bool alt) {
   if (prec == 0)
     prec = 1;
   int start = out.len;
-  int e = fmt_sci(out, x, prec - 1, upper, alt);
+  int e = fmt_sci(out, x, prec - 1, upper, alt, !alt);
   if (e >= -4 && e < prec) {
     out.len = start;
     x.init(val);
@@ -2099,6 +2213,9 @@ FMT_HD inline void write_float_rt(fmt_buf &out, T arg, const format_spec &spec, 
         for (int i = out.len; i > e; i--) out.data[i] = out.data[i - 1];
         out.data[e] = '.';
         out.len++;
+      } else if (out.len == fmt_buf::cap && e < out.len && out.data[e] == 'e') {
+        for (int i = out.len - 1; i > e; i--) out.data[i] = out.data[i - 1];
+        out.data[e] = '.';
       }
     }
   } else {
@@ -2186,7 +2303,7 @@ template <bool Specs, typename T> FMT_HD inline void write_arg_default(fmt_buf &
     write_complex(out, arg, [](fmt_buf &o, auto v, bool) { write_arg_default<Specs>(o, v); });
   } else {
     out.push_str("0x");
-    write_uint_direct<16>(out, reinterpret_cast<std::uintptr_t>(arg));
+    write_uint_direct<16>(out, pointer_value(arg));
   }
 }
 // ── end: written this way for GPU register pressure ───────────────────────
@@ -2211,7 +2328,9 @@ FMT_HD inline void write_arg_rt(fmt_buf &out, T arg, const format_spec &spec, co
     if (spec.type == '\0' || spec.type == 's') {
       const char *bs = arg ? "true" : "false";
       int blen = arg ? 4 : 5;
-      apply_padding_data(out, bs, blen, blen, spec.fill, spec.align_or('<'), dyn_w);
+      bool zero = spec.zero_pad && !spec.align;
+      if (zero) out.push_n('0', dyn_w > blen ? dyn_w - blen : 0);
+      apply_padding_data(out, bs, blen, blen, spec.fill, spec.align_or('<'), zero ? blen : dyn_w);
       return;
     }
   }
@@ -2229,10 +2348,10 @@ FMT_HD inline void write_arg_rt(fmt_buf &out, T arg, const format_spec &spec, co
       return;
     }
   }
-  if constexpr (std::is_pointer_v<U>) {
+  if constexpr (std::is_pointer_v<U> || std::same_as<U, std::nullptr_t>) {
     int content_start = out.len;
     write_uint_raw<16>(out.data, out.len, fmt_buf::cap,
-                       reinterpret_cast<std::uintptr_t>(arg));
+                       pointer_value(arg));
     pad_in_place(out, content_start, '\0', "0x", 2, 0,
                  spec.fill, spec.align_or('>'), dyn_w);
   } else if constexpr (std::floating_point<U>) {
@@ -2259,7 +2378,9 @@ FMT_HD inline void write_arg_rt(fmt_buf &out, T arg, const format_spec &spec, co
     char etype = effective_type<U>(spec.type);
     if (etype == 'c') {
       char ch = static_cast<char>(arg);
-      apply_padding_data(out, &ch, 1, 1, spec.fill, spec.align_or('<'), dyn_w);
+      bool zero = spec.zero_pad && !spec.align;
+      if (zero) out.push_n('0', dyn_w > 1 ? dyn_w - 1 : 0);
+      apply_padding_data(out, &ch, 1, 1, spec.fill, spec.align_or('<'), zero ? 1 : dyn_w);
     } else {
       write_int_rt(out, arg, spec, etype, dyn_w);
     }
@@ -2280,8 +2401,19 @@ template <typename... Args>
 FMT_HD inline void resolve_int_arg(int idx, int &out, Args&&... args) {
   dispatch_pack(idx,
     [&out](auto val) {
-      if constexpr (std::integral<std::decay_t<decltype(val)>>)
-        out = static_cast<int>(val);
+      using T = std::decay_t<decltype(val)>;
+      if constexpr (std::integral<T>) {
+        if constexpr (std::signed_integral<T> && sizeof(T) > sizeof(int))
+          out = val < std::numeric_limits<int>::min() ? std::numeric_limits<int>::min()
+                : val > std::numeric_limits<int>::max() ? std::numeric_limits<int>::max()
+                                                      : static_cast<int>(val);
+        else if constexpr (std::unsigned_integral<T> && sizeof(T) >= sizeof(int))
+          out = val > static_cast<T>(std::numeric_limits<int>::max())
+                    ? std::numeric_limits<int>::max()
+                    : static_cast<int>(val);
+        else
+          out = static_cast<int>(val);
+      }
     }, args...);
 }
 
@@ -2289,7 +2421,11 @@ template <typename... Args>
 FMT_HD inline dyn_args resolve_dyn_args(const format_spec &spec, Args&&... args) {
   dyn_args dyn{spec.width, spec.precision};
   if (spec.width_arg >= 0) resolve_int_arg(spec.width_arg, dyn.w, args...);
-  if (spec.prec_arg >= 0) resolve_int_arg(spec.prec_arg, dyn.p, args...);
+  if (spec.prec_arg >= 0) {
+    resolve_int_arg(spec.prec_arg, dyn.p, args...);
+    // Keep prec - 1 - e in range at the fixed-notation boundary e >= -4.
+    if (dyn.p > std::numeric_limits<int>::max() - 4) dyn.p = std::numeric_limits<int>::max() - 4;
+  }
   return dyn;
 }
 
@@ -2343,7 +2479,7 @@ FMT_HD inline void dispatch_arg(fmt_buf &out, int idx, bool has_spec,
         std::apply(
             [&](auto... vs) {
               constexpr bool specs = any_spec(inner_t::format_string.data, n);
-              if constexpr (specs) validate_format<std::decay_t<decltype(vs)>...>(inner_t::format_string.data, n);
+              validate_format<std::decay_t<decltype(vs)>...>(inner_t::format_string.data, n);
               format_rt<specs>(out, f.data, n, vs...);
             },
             inner.values);
@@ -2364,8 +2500,8 @@ FMT_HD inline void format_rt(fmt_buf &out, const char *fmt, int fmt_len, Args...
     if constexpr (Specs) {
       int idx = (ph->index >= 0) ? ph->index : auto_idx;
       format_spec spec = parse_spec(fmt, static_cast<int>(ph->spec_beg),
-                                    static_cast<int>(ph->close),
-                                    ph->index < 0 ? auto_idx + 1 : -1);
+                                           static_cast<int>(ph->close),
+                                           ph->index < 0 ? auto_idx + 1 : -1);
       if (ph->index < 0) auto_idx += 1 + spec.dyn_count;
       dyn_args dyn = resolve_dyn_args(spec, args...);
       dispatch_arg<true>(out, idx, ph->has_spec && ph->close > ph->spec_beg, spec, dyn, args...);
@@ -2538,7 +2674,20 @@ template <typename... Args> consteval size_t splice(char *out, const char *s, in
   return op;
 }
 
+template <fixed_string Fmt, typename... Values>
+consteval void validate_inner_values(const formatted<Fmt, Values...> *) {
+  validate_format<std::decay_t<Values>...>(Fmt.data, static_cast<int>(flen(Fmt)));
+}
+
+template <typename T> consteval void validate_inner() {
+  if constexpr (!sycl_printable<T>) {
+    using V = decltype(formatter<T>::format(std::declval<T>()));
+    validate_inner_values(static_cast<V *>(nullptr));
+  }
+}
+
 template <fixed_string Fmt, typename... Args> consteval auto splice_format() {
+  (validate_inner<std::decay_t<Args>>(), ...);
   fixed_string<splice<Args...>(nullptr, Fmt.data, static_cast<int>(flen(Fmt))) + 1> r{};
   splice<Args...>(r.data, Fmt.data, static_cast<int>(flen(Fmt)));
   return r;

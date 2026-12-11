@@ -1,0 +1,146 @@
+[
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "alternate",
+    "source": "7a70b1452888b62d8ef936a079ca6acada33ed2c762e6d6104d78a962b040fa9:plain",
+    "limits": {"regs": 96, "private": 344, "spill": 35, "local": 0},
+    "reason": "Issue #77 general-float fix, lambda #13: measured 34 to 35 spill bytes on gfx942; cap at the validated 35."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "buffer_cap",
+    "source": "b150ce490cb1b7080069d6a9542cdea1225b989370ae92a2ba25abb0100187ab:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 78, "local": 0},
+    "reason": "Issue #77 bounded large-float emission, lambda #17: registers grow 97 to 106 while spills fall 96 to 78; caps are the validated gfx942 values."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "buffer_cap",
+    "source": "0161d1c9a2ce09b596f95f7918cf38ef48008ff21bea111c743c5dbd7c996d1b:plain",
+    "limits": {"regs": 120, "private": 344, "spill": 400, "local": 0},
+    "reason": "Issue #77 high-precision float fix, lambda #20: measured 368 to 400 spill bytes on gfx942; cap at the validated 400."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "buffer_cap_buffer_only",
+    "source": "ad699af1c9bb0931052fa0bc00c728a3be7498cdf056cc0d242ffded831b2931:plain",
+    "limits": {"regs": 106, "private": 344, "spill": 127, "local": 0},
+    "reason": "Issue #77 bounded hexadecimal-float emission, lambda #2: spills grow 103 to 127 while registers fall 109 to 106; caps are the validated gfx942 values."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "complex_specs",
+    "source": "906ed57ad768e75a721a141b333bdc160400dce91beb5d8059e1f00d830a9872:plain",
+    "limits": {"regs": 128, "private": 352, "spill": 216, "local": 0},
+    "reason": "Issue #77 general-float fix, lambda #1: measured 176 to 216 spill bytes on gfx942; cap at the validated 216."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "complex_specs",
+    "source": "dbf56f306a04688d9615876fa8f538bc7698409b82fccdfff64ed342f5685337:plain",
+    "limits": {"regs": 128, "private": 352, "spill": 216, "local": 0},
+    "reason": "Issue #77 general-float fix, lambda #2: measured 176 to 216 spill bytes on gfx942; cap at the validated 216."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "complex_specs",
+    "source": "e7a9bb95af4248f158b990f82dad04b635b690c1e7295311bebda0d7f43924b6:plain",
+    "limits": {"regs": 128, "private": 352, "spill": 65, "local": 0},
+    "reason": "Issue #77 general-float fix, lambda #6: measured 64 to 65 spill bytes on gfx942; cap at the validated 65."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "complex_specs",
+    "source": "1bb61b4be9c6c3aec7f54061161c948137100ef75f2241e251782d400d8729e9:plain",
+    "limits": {"regs": 128, "private": 368, "spill": 220, "local": 0},
+    "reason": "Issue #77 general-float fix, lambda #7: measured 178 to 220 spill bytes on gfx942; cap at the validated 220."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "complex_specs",
+    "source": "6febc8a65eeab0b40b5997f33c68af4d7198c384665aa073350f6a1a44f60e05:plain",
+    "limits": {"regs": 128, "private": 352, "spill": 216, "local": 0},
+    "reason": "Issue #77 general-float fix, lambda #8: measured 176 to 216 spill bytes on gfx942; cap at the validated 216."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "complex_specs",
+    "source": "b938599c6828b44c7776e20b74931cf8c242e6be5ca901bb04b48ad3e07f3004:plain",
+    "limits": {"regs": 128, "private": 352, "spill": 216, "local": 0},
+    "reason": "Issue #77 general-float fix, lambda #10: measured 176 to 216 spill bytes on gfx942; cap at the validated 216."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "complex_specs",
+    "source": "22053a3bfa83954a83a5d48f01d6d4efc5c42a208189b629cb69d756648faf5e:plain",
+    "limits": {"regs": 128, "private": 352, "spill": 216, "local": 0},
+    "reason": "Issue #77 general-float fix, lambda #11: measured 176 to 216 spill bytes on gfx942; cap at the validated 216."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "complex_specs",
+    "source": "34f64794b7bad8c748d4eccdf61ab99f651a8e7866778201e0b93ccd673e870c:plain",
+    "limits": {"regs": 128, "private": 352, "spill": 216, "local": 0},
+    "reason": "Issue #77 general-float fix, lambda #12: measured 176 to 216 spill bytes on gfx942; cap at the validated 216."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "complex_specs",
+    "source": "54ec282e02aea4e5440beed321cbe2b9491790a0e3ca1fd6b9b6dcf10d4a5d89:plain",
+    "limits": {"regs": 128, "private": 352, "spill": 200, "local": 0},
+    "reason": "Issue #77 general-float fix, lambda #13: measured 184 to 200 spill bytes on gfx942; cap at the validated 200."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "complex_specs",
+    "source": "8cad6669d2fc506b797f23bfea7c94744eb66df03bbc4690cd4bf3243e8bbb09:plain",
+    "limits": {"regs": 128, "private": 368, "spill": 220, "local": 0},
+    "reason": "Issue #77 general-float fix, lambda #18: measured 178 to 220 spill bytes on gfx942; cap at the validated 220."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "complex_specs",
+    "source": "87dfd4c19614804731cdeb16407fce03dc86cb3a0044088754a658334cfea082:plain",
+    "limits": {"regs": 128, "private": 352, "spill": 216, "local": 0},
+    "reason": "Issue #77 general-float fix, lambda #19: measured 176 to 216 spill bytes on gfx942; cap at the validated 216."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "float_sweep_shortest",
+    "source": "kernel:_Z16_ffmt_run_kernelIZZ4mainENKUlvE_clEvEUlvE0_EvT_",
+    "limits": {"regs": 120, "private": 344, "spill": 390, "local": 0},
+    "reason": "Issue #77 shortest-float fix, lambda #2: spills grow 374 to 390 while registers fall 126 to 120; caps are the validated gfx942 values."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "float_sweep_shortest",
+    "source": "kernel:_Z16_ffmt_run_kernelIZZ4mainENKUlvE_clEvEUlvE1_EvT_",
+    "limits": {"regs": 126, "private": 344, "spill": 424, "local": 0},
+    "reason": "Issue #77 alternate shortest-float fix, lambda #3: measured 421 to 424 spill bytes on gfx942; cap at the validated 424."
+  },
+  {
+    "id": "310",
+    "backend": "amd",
+    "file": "float_sweep_shortest",
+    "source": "kernel:_Z16_ffmt_run_kernelIZZ4mainENKUlvE_clEvEUlvE4_EvT_",
+    "limits": {"regs": 98, "private": 224, "spill": 128, "local": 0},
+    "reason": "Issue #77 alternate shortest-float fix, lambda #6: measured 127 to 128 spill bytes on gfx942; cap at the validated 128."
+  }
+]

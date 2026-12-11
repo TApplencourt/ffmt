@@ -94,4 +94,11 @@ RUN(PRINT("{}\n", std::numeric_limits<float>::denorm_min()));
 RUN(PRINT("{}\n", std::numeric_limits<double>::max()));
 RUN(PRINT("{}\n", std::numeric_limits<double>::min()));
 
+// r = 0 is a no-op, not a shift by the width of the integer (latent UBSan).
+RUN(PRINT("{}\n", ffmt::detail::dragonbox::rotr(opaque(0x12345678u), opaque(0u))));
+
+// Dragonbox tie branches omitted by the earlier coverage cases.
+RUN(PRINT("{}\n", 0x1p-25)); // shorter_interval_tie: round to even
+RUN(PRINT("{}\n", from_bits<double>(0x43578479000a8c8d))); // right-endpoint tie
+
 #endif

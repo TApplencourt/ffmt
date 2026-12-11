@@ -504,8 +504,20 @@ def average_change(pairs, metric):
 class Report:
     """What compare prints, filled one id at a time."""
 
-    def __init__(self):
+    def __init__(self, allowances=()):
         self.ids, self.rows, self.grown, self.missing, self.skipped = [], [], [], [], []
+        self.allowed = []
+        self.allowances = {}
+        for allowance in allowances:
+            key = (
+                allowance["id"],
+                allowance["backend"],
+                allowance["file"],
+                allowance["source"],
+            )
+            if key in self.allowances:
+                raise ValueError(f"duplicate resource allowance: {key}")
+            self.allowances[key] = allowance
         self.unchanged = 0
 
     def add(self, id_, b, h, failed_to_compile):
@@ -522,7 +534,7 @@ class Report:
         self.no_reference(id_, b, h, unmatched)
         groups = collections.defaultdict(list)  # (base file, head file) -> its kernel pairs
         grew_groups = set()
-        for (old_name, _, old, _), (new_name, kernel, new, _) in pairs:
+        for (old_name, _, old, _), (new_name, kernel, new, source) in pairs:
             groups[old_name, new_name].append((old, new))
             up = [
                 f"{m} {old[m]} → {new[m]}"
@@ -530,10 +542,26 @@ class Report:
                 if None not in (old[m], new[m]) and new[m] > old[m]
             ]
             if up:
-                grew += 1
-                grew_groups.add((old_name, new_name))
                 name = file_name(old_name, new_name)
-                self.grown.append(f"id {id_} {name}, {short(kernel)}: " + ", ".join(up))
+                identity = source or f"kernel:{kernel}"
+                allowance = self.allowances.get((id_, h.get("backend"), new_name, identity))
+                limits = allowance["limits"] if allowance else {}
+                if allowance and all(new[m] is None or new[m] <= limits[m] for m in METRICS):
+                    self.allowed.append(
+                        f"id {id_} {name}, {short(kernel)}: "
+                        + ", ".join(
+                            f"{m} {old[m]} → {new[m]} (limit {limits[m]})"
+                            for m in METRICS
+                            if None not in (old[m], new[m]) and new[m] > old[m]
+                        )
+                        + f" — {allowance['reason']}"
+                    )
+                else:
+                    if allowance:
+                        up.append("over limit: " + ", ".join(f"{m} ≤ {limits[m]}" for m in METRICS))
+                    grew += 1
+                    grew_groups.add((old_name, new_name))
+                    self.grown.append(f"id {id_} {name}, {short(kernel)}: " + ", ".join(up))
         for group, kernel_pairs in sorted(groups.items()):
             self.file_row(label, group, kernel_pairs, group in grew_groups)
         cells = [average_change(pairs, m) for m in METRICS]
@@ -619,6 +647,13 @@ class Report:
                     [", ".join(self.skipped)],
                 )
             )
+        if self.allowed:
+            print(
+                details(
+                    f"{len(self.allowed)} bounded resource exception(s)",
+                    [f"- {allowed}" for allowed in self.allowed],
+                )
+            )
         if self.grown:
             print(details(f"<b>{len(self.grown)} test(s) grew</b>", [f"- {g}" for g in self.grown]))
         else:
@@ -626,7 +661,7 @@ class Report:
         return 1 if self.grown else 0
 
 
-def compare(base_dir, head_dir, configs_path="test/configs.json"):
+def compare(base_dir, head_dir, configs_path="test/configs.json", allowances=()):
     """One row per id: each metric's average over the kernels measured on both
     sides, base → head; then, collapsed, each changed file's min / avg / max.
     What fails is a test, i.e. a kernel, measured on both sides whose number
@@ -636,7 +671,7 @@ def compare(base_dir, head_dir, configs_path="test/configs.json"):
     base, head = load(base_dir), load(head_dir)
     with open(configs_path) as f:
         failed_to_compile = {r["id"]: r.get("failed_to_compile", []) for r in json.load(f)}
-    report = Report()
+    report = Report(allowances)
     for id_ in sorted(head):
         report.add(id_, base.get(id_), head[id_], failed_to_compile.get(id_, []))
     return report.write()
@@ -652,11 +687,17 @@ def main():
     c = sub.add_parser("compare")
     c.add_argument("base")
     c.add_argument("head")
+    c.add_argument(
+        "--allowances",
+        default=os.path.join(os.path.dirname(__file__), "resource_allowances.json"),
+    )
     args = parser.parse_args()
     if args.command == "measure":
         measure(args.id, args.out, args.tree)
         return 0
-    return compare(args.base, args.head)
+    with open(args.allowances) as f:
+        allowances = json.load(f)
+    return compare(args.base, args.head, allowances=allowances)
 
 
 if __name__ == "__main__":

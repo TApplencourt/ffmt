@@ -3,7 +3,7 @@
     "id": "000",
     "notes": "host g++ 16 (ubuntu-26.04), specifiers path, -O2, no fast-math",
     "ci": "github:ubuntu-26.04",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "host",
     "failed_to_compile": [
       "alternate:1-18",
@@ -24,7 +24,7 @@
       "to_underlying:1-2"
     ],
     "failed_to_run": [
-      "buffer_cap:1-23",
+      "buffer_cap:1-24",
       "complex_layouts:1-9",
       "strings:11"
     ],
@@ -48,7 +48,7 @@
     "id": "002",
     "notes": "host g++ 16 (ubuntu-26.04), specifiers path, -O2, fast-math",
     "ci": "github:ubuntu-26.04",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "host",
     "failed_to_compile": [
       "alternate:1-18",
@@ -69,7 +69,7 @@
       "to_underlying:1-2"
     ],
     "failed_to_run": [
-      "buffer_cap:1-23",
+      "buffer_cap:1-24",
       "complex_layouts:1-9",
       "strings:11"
     ],
@@ -93,7 +93,7 @@
     "id": "004",
     "notes": "host g++ 16 (ubuntu-26.04), specifiers path, ASan+UBSan, -O0, no fast-math",
     "ci": "github:ubuntu-26.04",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "host",
     "failed_to_compile": [
       "alternate:1-18",
@@ -114,7 +114,7 @@
       "to_underlying:1-2"
     ],
     "failed_to_run": [
-      "buffer_cap:1-23",
+      "buffer_cap:1-24",
       "complex_layouts:1-9",
       "strings:11"
     ],
@@ -124,7 +124,7 @@
     "id": "005",
     "notes": "host g++ 16 (ubuntu-26.04), specifiers path, ASan+UBSan, -O2, no fast-math",
     "ci": "github:ubuntu-26.04",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "host",
     "failed_to_compile": [
       "alternate:1-18",
@@ -145,7 +145,7 @@
       "to_underlying:1-2"
     ],
     "failed_to_run": [
-      "buffer_cap:1-23",
+      "buffer_cap:1-24",
       "complex_layouts:1-9",
       "strings:11"
     ],
@@ -183,7 +183,7 @@
     "id": "008",
     "notes": "host clang++ 23 (ubuntu-26.04), specifiers path, ASan+UBSan, -O0, no fast-math",
     "ci": "github:ubuntu-26.04",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "host",
     "failed_to_compile": [
       "alternate:1-18",
@@ -204,7 +204,7 @@
       "to_underlying:1-2"
     ],
     "failed_to_run": [
-      "buffer_cap:1-23",
+      "buffer_cap:1-24",
       "complex_layouts:1-9",
       "strings:11"
     ],
@@ -273,7 +273,7 @@
     "id": "012",
     "notes": "macOS Apple clang (libc++), specifiers path, -O2, no fast-math",
     "ci": "github:macos-latest",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "host",
     "failed_to_compile": [
       "alternate:1-18",
@@ -294,7 +294,7 @@
       "to_underlying:1-2"
     ],
     "failed_to_run": [
-      "buffer_cap:1-23",
+      "buffer_cap:1-24",
       "complex_layouts:1-9",
       "fast_math:8,15",
       "floats:73",
@@ -380,14 +380,16 @@
     "id": "018",
     "notes": "Rome g++ 16.2.0, specifiers path, -O2, no fast-math",
     "ci": "jlse:rome-extended",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "host",
     "failed_to_compile": [
       "alternate:1-18",
       "binary:1-29",
       "buffer_cap_buffer_only:1-6",
+      "buffer_cap_large_values:1-6",
       "complex_specs:1-19",
       "dynamic:1-22",
+      "dynamic_indices:1",
       "escape_percent_inplace:1-12",
       "fill:1-32",
       "hexfloat_double:1-22",
@@ -401,7 +403,7 @@
       "to_underlying:1-2"
     ],
     "failed_to_run": [
-      "buffer_cap:1-23",
+      "buffer_cap:1-24",
       "complex_layouts:1-9",
       "strings:11"
     ],
@@ -411,7 +413,7 @@
     "id": "019",
     "notes": "Rome g++ 16.2.0, buffer path, -O0, no fast-math",
     "ci": "jlse:rome-extended",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "host",
     "failed_to_compile": [
       "sycl_types:1-8",

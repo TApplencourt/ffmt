@@ -9,8 +9,8 @@
 // with -std=c++17 or c++20 -pedantic-errors -Wall -Wextra. Host code only,
 // no device code needed.
 //
-// ffmt hits it in print_string's ph_entry phs[MAX_PH]{} (ph_entry holds a
-// format_spec): every test of the nvcc ids (210-213) fails to compile.
+// ffmt originally exposed this with namespace-scope table values whose
+// aggregate elements contained specs with default member initializers.
 //
 // Seen with nvcc 12.9, 13.2 and 13.3 (V13.3.73), host g++ 13.3.
 //

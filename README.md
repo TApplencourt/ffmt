@@ -230,6 +230,20 @@ Two emit paths share the same front-end:
   Dragonbox selects a fixed/scientific conversion and precision, then one
   literal-format `printf` emits the complete call with its static layout.
 
+Builtin arguments are bool, char, ordinary integer types (not `wchar_t` or
+the other wide character types), `float`, `double`, C strings, `void *` /
+`const void *` (including their pointed-to cv-qualified forms), `nullptr`,
+and `std::complex<float/double>`. `long double` is rejected on both paths
+rather than being narrowed or failing inside its representation. Non-void
+data pointers are rejected as they are by {fmt}.
+
+Dynamic width and precision require an integer argument other than bool or
+char. Those two cases produce a runtime `format_error` in {fmt}; ffmt rejects
+them at compile time rather than silently treating them as integers, because
+device code has no exception path. Dynamic argument indices must be at most
+127, matching the compact metadata used by device formatting; larger indices
+are diagnosed rather than narrowed into another argument or the static sentinel.
+
 DPC++ rejects unsupported features at compile time:
 
 ```
@@ -402,6 +416,14 @@ CI runs the ids whose `ci` is `github:<runner>`
     metadata cannot attach another file's register counts. The resource job
     uses the candidate `Makefile.id` for both sides' dump layouts while
     compiling each side's own test sources.
+    `test/resource_allowances.json` can grant only individual, justified
+    exceptions: each entry names the id, backend, file and unchanged `RUN`
+    source identity, sets absolute per-metric limits, and explains why.
+    Macro-generated sweeps without a direct `RUN` hash use their full mangled
+    kernel name as `kernel:<name>` instead, keeping the exception per kernel.
+    Exceeding a limit, growth anywhere else, or a newly failing build still
+    fails. Applied exceptions are listed in the resource summary; they do not
+    change configuration conformance or permit incorrect output.
 - GitLab (JLSE): every id, on real hardware.
 
 The six H100 ids belong to

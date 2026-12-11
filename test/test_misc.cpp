@@ -64,6 +64,16 @@ RUN(PRINTLN("}}{{"));
 // Null-pointer formatting — {fmt} prints "0x0" on both paths.
 RUN(PRINT("{}\n",         static_cast<void*>(nullptr)));
 RUN(PRINT("{:p}\n",       static_cast<void*>(nullptr)));
+RUN(PRINT("{}\n",         nullptr));
+RUN(PRINT("{:p}\n",       nullptr));
+
+static_assert(!ffmt::sycl_formattable<long double>);
+static_assert(!ffmt::sycl_formattable<wchar_t>);
+static_assert(!ffmt::sycl_formattable<char8_t>);
+static_assert(!ffmt::sycl_formattable<char16_t>);
+static_assert(!ffmt::sycl_formattable<char32_t>);
+static_assert(!ffmt::sycl_formattable<int *>);
+static_assert(!ffmt::sycl_formattable<volatile char *>);
 
 // ── Type-instantiation coverage ───────────────────────────────────────────────
 RUN(PRINT("{:o}\n", static_cast<uint64_t>(0xDEADBEEFCAFEULL)));
