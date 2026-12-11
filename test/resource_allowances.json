@@ -1,5 +1,205 @@
 [
   {
+    "id": "109",
+    "backend": "intel",
+    "file": "float_sweep_shortest",
+    "source": "kernel:__omp_offloading__Z4main_l18",
+    "limits": {"regs": 66, "private": 128, "spill": 0, "local": 0},
+    "reason": "Issue #77 shortest-float fix, line 18: measured one additional GRF (65 to 66); private memory, spills and SLM remain unchanged. Cap at the validated PVC values."
+  },
+  {
+    "id": "109",
+    "backend": "intel",
+    "file": "float_sweep_shortest",
+    "source": "kernel:__omp_offloading__Z4main_l19",
+    "limits": {"regs": 66, "private": 128, "spill": 0, "local": 0},
+    "reason": "Issue #77 shortest-float fix, line 19: measured one additional GRF (65 to 66); private memory, spills and SLM remain unchanged. Cap at the validated PVC values."
+  },
+  {
+    "id": "208",
+    "backend": "nvidia",
+    "file": "signed_radix",
+    "source": "014b570e5b067e206acb08182a54177a84abe676bfc89dbc6efece91d3c8e77a:plain",
+    "limits": {"regs": 40, "private": 184, "spill": 0, "local": 0},
+    "reason": "Issue #77 shared formatting fixes, lambda #17: measured one additional register (39 to 40); stack, spills and shared memory remain unchanged. Cap at the validated sm_80 values."
+  },
+  {
+    "id": "208",
+    "backend": "nvidia",
+    "file": "binary",
+    "source": "0bec89475a074a20e6cc130dcd316644915016ed710985e026455137818b7ee0:plain",
+    "limits": {"regs": 40, "private": 184, "spill": 0, "local": 0},
+    "reason": "Issue #77 shared formatting fixes, lambda #25: measured one additional register (39 to 40); stack, spills and shared memory remain unchanged. Cap at the validated sm_80 values."
+  },
+  {
+    "id": "208",
+    "backend": "nvidia",
+    "file": "complex_specs",
+    "source": "3d02e27ddcf21cf7070ab4367c9ebc2871af340208b094c1744249312ef5fdfe:plain",
+    "limits": {"regs": 66, "private": 368, "spill": 0, "local": 0},
+    "reason": "Issue #77 shared formatting fixes, lambda #14: measured one additional register (65 to 66); stack, spills and shared memory remain unchanged. Cap at the validated sm_80 values."
+  },
+  {
+    "id": "208",
+    "backend": "nvidia",
+    "file": "complex_specs",
+    "source": "54ec282e02aea4e5440beed321cbe2b9491790a0e3ca1fd6b9b6dcf10d4a5d89:plain",
+    "limits": {"regs": 65, "private": 368, "spill": 0, "local": 0},
+    "reason": "Issue #77 shared formatting fixes, lambda #13: measured one additional register (64 to 65); stack, spills and shared memory remain unchanged. Cap at the validated sm_80 values."
+  },
+  {
+    "id": "208",
+    "backend": "nvidia",
+    "file": "buffer_cap",
+    "source": "0161d1c9a2ce09b596f95f7918cf38ef48008ff21bea111c743c5dbd7c996d1b:plain",
+    "limits": {"regs": 69, "private": 384, "spill": 0, "local": 0},
+    "reason": "Issue #77 shared formatting fixes, lambda #20: measured one additional register (68 to 69); stack, spills and shared memory remain unchanged. Cap at the validated sm_80 values."
+  },
+  {
+    "id": "208",
+    "backend": "nvidia",
+    "file": "buffer_cap",
+    "source": "kernel:_Z16_ffmt_run_kernelIZZ4mainENKUlvE_clEvEUlvE20_EvT_",
+    "limits": {"regs": 69, "private": 384, "spill": 0, "local": 0},
+    "reason": "Issue #77 shared formatting fixes, lambda #22: measured one additional register (68 to 69); stack, spills and shared memory remain unchanged. Cap at the validated sm_80 values."
+  },
+  {
+    "id": "208",
+    "backend": "nvidia",
+    "file": "buffer_cap",
+    "source": "kernel:_Z16_ffmt_run_kernelIZZ4mainENKUlvE_clEvEUlvE21_EvT_",
+    "limits": {"regs": 69, "private": 384, "spill": 0, "local": 0},
+    "reason": "Issue #77 shared formatting fixes, lambda #23: measured one additional register (68 to 69); stack, spills and shared memory remain unchanged. Cap at the validated sm_80 values."
+  },
+  {
+    "id": "208",
+    "backend": "nvidia",
+    "file": "float_sweep_exp",
+    "source": "kernel:_Z16_ffmt_run_kernelIZZ4mainENKUlvE_clEvEUlvE1_EvT_",
+    "limits": {"regs": 69, "private": 384, "spill": 0, "local": 0},
+    "reason": "Issue #77 shared formatting fixes, lambda #3: measured one additional register (68 to 69); stack, spills and shared memory remain unchanged. Cap at the validated sm_80 values."
+  },
+  {
+    "id": "208",
+    "backend": "nvidia",
+    "file": "float_sweep_exp",
+    "source": "kernel:_Z16_ffmt_run_kernelIZZ4mainENKUlvE_clEvEUlvE2_EvT_",
+    "limits": {"regs": 69, "private": 384, "spill": 0, "local": 0},
+    "reason": "Issue #77 shared formatting fixes, lambda #4: measured one additional register (68 to 69); stack, spills and shared memory remain unchanged. Cap at the validated sm_80 values."
+  },
+  {
+    "id": "208",
+    "backend": "nvidia",
+    "file": "float_sweep_exp",
+    "source": "kernel:_Z16_ffmt_run_kernelIZZ4mainENKUlvE_clEvEUlvE_EvT_",
+    "limits": {"regs": 69, "private": 384, "spill": 0, "local": 0},
+    "reason": "Issue #77 shared formatting fixes, lambda #1: measured one additional register (68 to 69); stack, spills and shared memory remain unchanged. Cap at the validated sm_80 values."
+  },
+  {
+    "id": "208",
+    "backend": "nvidia",
+    "file": "float_sweep_fixed",
+    "source": "kernel:_Z16_ffmt_run_kernelIZZ4mainENKUlvE_clEvEUlvE1_EvT_",
+    "limits": {"regs": 69, "private": 384, "spill": 0, "local": 0},
+    "reason": "Issue #77 shared formatting fixes, lambda #3: measured one additional register (68 to 69); stack, spills and shared memory remain unchanged. Cap at the validated sm_80 values."
+  },
+  {
+    "id": "208",
+    "backend": "nvidia",
+    "file": "float_sweep_fixed",
+    "source": "kernel:_Z16_ffmt_run_kernelIZZ4mainENKUlvE_clEvEUlvE2_EvT_",
+    "limits": {"regs": 69, "private": 384, "spill": 0, "local": 0},
+    "reason": "Issue #77 shared formatting fixes, lambda #4: measured one additional register (68 to 69); stack, spills and shared memory remain unchanged. Cap at the validated sm_80 values."
+  },
+  {
+    "id": "208",
+    "backend": "nvidia",
+    "file": "float_sweep_fixed",
+    "source": "kernel:_Z16_ffmt_run_kernelIZZ4mainENKUlvE_clEvEUlvE_EvT_",
+    "limits": {"regs": 69, "private": 384, "spill": 0, "local": 0},
+    "reason": "Issue #77 shared formatting fixes, lambda #1: measured one additional register (68 to 69); stack, spills and shared memory remain unchanged. Cap at the validated sm_80 values."
+  },
+  {
+    "id": "208",
+    "backend": "nvidia",
+    "file": "float_sweep_general",
+    "source": "kernel:_Z16_ffmt_run_kernelIZZ4mainENKUlvE_clEvEUlvE0_EvT_",
+    "limits": {"regs": 69, "private": 384, "spill": 0, "local": 0},
+    "reason": "Issue #77 shared formatting fixes, lambda #2: measured one additional register (68 to 69); stack, spills and shared memory remain unchanged. Cap at the validated sm_80 values."
+  },
+  {
+    "id": "208",
+    "backend": "nvidia",
+    "file": "float_sweep_general",
+    "source": "kernel:_Z16_ffmt_run_kernelIZZ4mainENKUlvE_clEvEUlvE1_EvT_",
+    "limits": {"regs": 69, "private": 384, "spill": 0, "local": 0},
+    "reason": "Issue #77 shared formatting fixes, lambda #3: measured one additional register (68 to 69); stack, spills and shared memory remain unchanged. Cap at the validated sm_80 values."
+  },
+  {
+    "id": "208",
+    "backend": "nvidia",
+    "file": "float_sweep_general",
+    "source": "kernel:_Z16_ffmt_run_kernelIZZ4mainENKUlvE_clEvEUlvE2_EvT_",
+    "limits": {"regs": 69, "private": 384, "spill": 0, "local": 0},
+    "reason": "Issue #77 shared formatting fixes, lambda #4: measured one additional register (68 to 69); stack, spills and shared memory remain unchanged. Cap at the validated sm_80 values."
+  },
+  {
+    "id": "208",
+    "backend": "nvidia",
+    "file": "float_sweep_general",
+    "source": "kernel:_Z16_ffmt_run_kernelIZZ4mainENKUlvE_clEvEUlvE3_EvT_",
+    "limits": {"regs": 69, "private": 384, "spill": 0, "local": 0},
+    "reason": "Issue #77 shared formatting fixes, lambda #5: measured one additional register (68 to 69); stack, spills and shared memory remain unchanged. Cap at the validated sm_80 values."
+  },
+  {
+    "id": "208",
+    "backend": "nvidia",
+    "file": "float_sweep_general",
+    "source": "kernel:_Z16_ffmt_run_kernelIZZ4mainENKUlvE_clEvEUlvE_EvT_",
+    "limits": {"regs": 69, "private": 384, "spill": 0, "local": 0},
+    "reason": "Issue #77 shared formatting fixes, lambda #1: measured one additional register (68 to 69); stack, spills and shared memory remain unchanged. Cap at the validated sm_80 values."
+  },
+  {
+    "id": "208",
+    "backend": "nvidia",
+    "file": "float_sweep_shortest",
+    "source": "kernel:_Z16_ffmt_run_kernelIZZ4mainENKUlvE_clEvEUlvE0_EvT_",
+    "limits": {"regs": 69, "private": 384, "spill": 0, "local": 0},
+    "reason": "Issue #77 shared formatting fixes, lambda #2: measured one additional register (68 to 69); stack, spills and shared memory remain unchanged. Cap at the validated sm_80 values."
+  },
+  {
+    "id": "208",
+    "backend": "nvidia",
+    "file": "float_sweep_shortest",
+    "source": "kernel:_Z16_ffmt_run_kernelIZZ4mainENKUlvE_clEvEUlvE1_EvT_",
+    "limits": {"regs": 69, "private": 384, "spill": 0, "local": 0},
+    "reason": "Issue #77 shared formatting fixes, lambda #3: measured one additional register (68 to 69); stack, spills and shared memory remain unchanged. Cap at the validated sm_80 values."
+  },
+  {
+    "id": "208",
+    "backend": "nvidia",
+    "file": "hexfloat_sweep",
+    "source": "kernel:_Z16_ffmt_run_kernelIZZ4mainENKUlvE_clEvEUlvE_EvT_",
+    "limits": {"regs": 69, "private": 384, "spill": 0, "local": 0},
+    "reason": "Issue #77 shared formatting fixes, lambda #1: measured one additional register (68 to 69); stack, spills and shared memory remain unchanged. Cap at the validated sm_80 values."
+  },
+  {
+    "id": "208",
+    "backend": "nvidia",
+    "file": "hexfloat_sweep_rounding",
+    "source": "kernel:_Z16_ffmt_run_kernelIZZ4mainENKUlvE_clEvEUlvE0_EvT_",
+    "limits": {"regs": 69, "private": 384, "spill": 0, "local": 0},
+    "reason": "Issue #77 shared formatting fixes, lambda #2: measured one additional register (68 to 69); stack, spills and shared memory remain unchanged. Cap at the validated sm_80 values."
+  },
+  {
+    "id": "208",
+    "backend": "nvidia",
+    "file": "hexfloat_sweep_rounding",
+    "source": "kernel:_Z16_ffmt_run_kernelIZZ4mainENKUlvE_clEvEUlvE1_EvT_",
+    "limits": {"regs": 69, "private": 384, "spill": 0, "local": 0},
+    "reason": "Issue #77 shared formatting fixes, lambda #3: measured one additional register (68 to 69); stack, spills and shared memory remain unchanged. Cap at the validated sm_80 values."
+  },
+  {
     "id": "310",
     "backend": "amd",
     "file": "alternate",
