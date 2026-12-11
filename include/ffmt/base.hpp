@@ -212,10 +212,10 @@ namespace dragonbox {
 
 struct uint128 {
   uint64_t hi, lo;
-  constexpr uint128(uint64_t h, uint64_t l) : hi(h), lo(l) {}
-  constexpr uint64_t high() const { return hi; }
-  constexpr uint64_t low() const { return lo; }
-  constexpr uint128 &operator+=(uint64_t rhs) {
+  FMT_HD constexpr uint128(uint64_t h, uint64_t l) : hi(h), lo(l) {}
+  FMT_HD constexpr uint64_t high() const { return hi; }
+  FMT_HD constexpr uint64_t low() const { return lo; }
+  FMT_HD constexpr uint128 &operator+=(uint64_t rhs) {
     uint64_t new_lo = lo + rhs;
     hi += (new_lo < lo) ? 1 : 0;
     lo = new_lo;
@@ -726,8 +726,8 @@ struct placeholder_info {
 struct found_placeholder {
   placeholder_info info; // default when !found
   bool found = false;
-  constexpr explicit operator bool() const { return found; }
-  constexpr const placeholder_info *operator->() const { return &info; }
+  FMT_HD constexpr explicit operator bool() const { return found; }
+  FMT_HD constexpr const placeholder_info *operator->() const { return &info; }
 };
 // ── end: written this way for GPU register pressure ───────────────────────
 
@@ -799,13 +799,13 @@ namespace detail {
 // Format spec parsing and printf format string generation
 // ============================================================
 
-constexpr bool is_type_char(char c) {
+FMT_HD constexpr bool is_type_char(char c) {
   return c == 'd' || c == 'x' || c == 'X' || c == 'o' || c == 'b' || c == 'B' || c == 'f' ||
          c == 'F' || c == 'e' || c == 'E' || c == 'g' || c == 'G' || c == 'a' || c == 'A' ||
          c == 'c' || c == 's' || c == 'p';
 }
 
-constexpr bool is_align_char(char c) { return c == '<' || c == '>' || c == '^'; }
+FMT_HD constexpr bool is_align_char(char c) { return c == '<' || c == '>' || c == '^'; }
 
 // ── UTF-8 display width, as {fmt} computes it ───────────────────────────
 // Code points of display width 2: Unicode East_Asian_Width W/F plus emoji,
@@ -906,7 +906,7 @@ struct fill_char {
   // Constant indices only: a byte read or written at a run-time index keeps
   // the whole spec in memory, which AMDGPU then moves to local memory
   // (18 KiB per work-group).
-  constexpr char at(int k) const { return k == 0 ? data[0] : k == 1 ? data[1] : k == 2 ? data[2] : data[3]; }
+  FMT_HD constexpr char at(int k) const { return k == 0 ? data[0] : k == 1 ? data[1] : k == 2 ? data[2] : data[3]; }
 };
 
 // Parsed format spec: [[fill]align][sign][#][0][width][.precision][type]
@@ -923,7 +923,7 @@ struct format_spec {
   int8_t prec_arg = -1;  // >=0: dynamic precision from arg N, -1: static
   uint8_t dyn_count = 0; // number of auto-indexed dynamic args consumed
 
-  constexpr char align_or(char def = '>') const { return align ? align : def; }
+  FMT_HD constexpr char align_or(char def = '>') const { return align ? align : def; }
 };
 
 // Parse a dynamic width/precision reference ({} or {N}) at data[i] == '{' and
@@ -931,7 +931,7 @@ struct format_spec {
 // placeholder ({} consumes it) and -1 inside a manual one; mixing the two is
 // an error, as is anything else between the braces. Like parse_spec, also
 // runs on the device for already-validated strings, where errors cannot fire.
-constexpr int parse_dynamic_arg(const char *data, size_t len, size_t &i, int &auto_idx) {
+FMT_HD constexpr int parse_dynamic_arg(const char *data, size_t len, size_t &i, int &auto_idx) {
   int idx = -1;
   for (i++; i < len && data[i] >= '0' && data[i] <= '9'; i++)
     idx = (idx < 0 ? 0 : idx * 10) + (data[i] - '0');
@@ -953,7 +953,7 @@ constexpr int parse_dynamic_arg(const char *data, size_t len, size_t &i, int &au
 // (registers, private memory, spills; test/resource_usage.py). Measure
 // before changing.
 // Find the first {} or {:spec} or {N} or {N:spec} placeholder in s[from..len).
-constexpr found_placeholder find_placeholder(const char *s, int len, int from) {
+FMT_HD constexpr found_placeholder find_placeholder(const char *s, int len, int from) {
   int i = from;
   while (i < len) {
     if (s[i] == '{') {
@@ -999,8 +999,8 @@ constexpr found_placeholder find_placeholder(const char *s, int len, int from) {
 // Parse data[begin, end). Validation runs it at compile time, so a malformed
 // spec fails the build like it does with {fmt}; the buffer path runs it again
 // on the device, on validated strings, where no error can fire.
-constexpr format_spec parse_spec(const char *data, int begin, int end,
-                                    int dyn_auto_start = -1) {
+FMT_HD constexpr format_spec parse_spec(const char *data, int begin, int end,
+                                           int dyn_auto_start = -1) {
   format_spec s{};
   size_t i = static_cast<size_t>(begin);
   size_t e = static_cast<size_t>(end);
@@ -1052,7 +1052,7 @@ constexpr format_spec parse_spec(const char *data, int begin, int end,
 // The printf conversion for a spec without a type ('\0'), from the argument
 // type: 'u' for unsigned, 'g' for floats (write_float_rt prints the shortest
 // form itself when there is neither a type nor a precision).
-template <typename U> constexpr char effective_type(char spec_type) {
+template <typename U> FMT_HD constexpr char effective_type(char spec_type) {
   if (spec_type != '\0') return spec_type;
   if constexpr (std::same_as<U, bool> || c_string<U>) return 's';
   else if constexpr (std::same_as<U, char>) return 'c';
