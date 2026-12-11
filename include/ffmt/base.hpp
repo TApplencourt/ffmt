@@ -1864,13 +1864,13 @@ struct digit_writer {
 // rounded half to even. Returns true when the carry ran off the front.
 template <int LIMBS>
 FMT_HD inline bool put_fraction(fmt_buf &out, digit_writer &w, exact_decimal<LIMBS> &x,
-                                int prec, bool alt) {
+                                int prec, bool alt, bool pad = true) {
   if (prec > 0 || alt) out.push('.');
   // The expansion is finite: once it runs out the rest is zeros and nothing
   // needs rounding, so even a huge precision costs at most ~1100 steps.
   int i = 0;
   for (; i < prec && x.rest_nonzero(); i++) w.put(x.next());
-  if (i < prec) { out.push_n('0', prec - i); return false; }
+  if (i < prec) { if (pad) out.push_n('0', prec - i); return false; }
   int next_digit = x.next();
   return w.round(next_digit, x.rest_nonzero());
 }
@@ -1894,7 +1894,7 @@ FMT_HD inline void fmt_fixed(fmt_buf &out, exact_decimal<LIMBS> &x, int prec, bo
 // non-negative finite val. Returns the decimal exponent after rounding.
 template <int LIMBS>
 FMT_HD inline int fmt_sci(fmt_buf &out, exact_decimal<LIMBS> &x, int prec, bool upper,
-                          bool alt = false) {
+                          bool alt = false, bool pad = true) {
   digit_writer w(out);
   int exp = x.int_digits - 1; // exponent of the next digit
   int d = 0;
@@ -1903,7 +1903,7 @@ FMT_HD inline int fmt_sci(fmt_buf &out, exact_decimal<LIMBS> &x, int prec, bool 
   else
     exp = 0;                           // zero: 0.000e+00
   w.put(d);
-  if (put_fraction(out, w, x, prec, alt)) { // 9.99e+00 → 1.00e+01
+  if (put_fraction(out, w, x, prec, alt, pad)) { // 9.99e+00 → 1.00e+01
     out.data[w.first] = '1';
     exp++;
   }
@@ -1951,7 +1951,9 @@ FMT_HD inline void fmt_g(fmt_buf &out, exact_decimal<LIMBS> &x, double val, int 
   if (prec == 0)
     prec = 1;
   int start = out.len;
-  int e = fmt_sci(out, x, prec - 1, upper, alt);
+  // Without '#' the trailing zeros go, so do not write them: past the cap
+  // they would push the exponent out of the buffer ({:.130g} of 1.5e-5).
+  int e = fmt_sci(out, x, prec - 1, upper, alt, alt);
   if (e >= -4 && e < prec) {
     out.len = start;
     x.init(val);
