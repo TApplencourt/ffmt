@@ -294,7 +294,7 @@
       "to_underlying:1-2"
     ],
     "failed_to_run_correctly": [
-      "buffer_cap:1-23",
+      "buffer_cap:1-24",
       "complex_layouts:1-9",
       "fast_math:8,15",
       "floats:73",
