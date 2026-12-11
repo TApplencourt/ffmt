@@ -1108,11 +1108,25 @@ consteval bool spec_compatible_with_arg(const format_spec &spec) {
                                                     : "aAeEfFgG");
 }
 
+template <typename... Args> consteval void validate_format(const char *s, int len);
+
+// A custom formatter's own string, against its own values: as with {fmt},
+// its "{1}" cannot reach the next argument of the print.
+template <fixed_string S, typename... V> consteval void validate_formatted(formatted<S, V...> *) {
+  validate_format<std::decay_t<V>...>(S.data, static_cast<int>(flen(S)));
+}
+template <typename T> consteval void validate_formatter() {
+  if constexpr (!sycl_printable<T>)
+    validate_formatted(static_cast<decltype(::ffmt::formatter<T>::format(std::declval<T>())) *>(nullptr));
+}
+
 // {fmt}'s compile-time checks over a whole format string, for both paths:
 // brace structure, argument ids, no mixing of automatic and manual indexing,
-// spec syntax (parse_spec) and spec/argument compatibility.
+// spec syntax (parse_spec) and spec/argument compatibility; and the strings
+// of the custom formatters.
 template <typename... Args>
 consteval void validate_format(const char *s, int len) {
+  (validate_formatter<std::decay_t<Args>>(), ...);
   constexpr int n_args = static_cast<int>(sizeof...(Args));
   int auto_idx = 0;
   bool automatic = false, manual = false;
@@ -2357,7 +2371,6 @@ FMT_HD inline void dispatch_arg(fmt_buf &out, int idx, bool has_spec,
         std::apply(
             [&](auto... vs) {
               constexpr bool specs = any_spec(inner_t::format_string.data, n);
-              if constexpr (specs) validate_format<std::decay_t<decltype(vs)>...>(inner_t::format_string.data, n);
               format_rt<specs>(out, f.data, n, vs...);
             },
             inner.values);
