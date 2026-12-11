@@ -260,6 +260,8 @@ FMT_HD inline auto umul192_lower128(uint64_t x, uint128 y) noexcept -> uint128 {
   return {high + high_low.high(), high_low.low()};
 }
 
+// Precondition: r != 0, else the left shift is by the full width (UB).
+// The callers pass 1 or 2.
 FMT_HD inline auto rotr(uint32_t n, uint32_t r) noexcept -> uint32_t {
   r &= 31;
   return (n >> r) | (n << (32 - r));
