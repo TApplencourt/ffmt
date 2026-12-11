@@ -1798,10 +1798,17 @@ FMT_HD inline void pad_in_place(fmt_buf &out, int content_start,
   int pad = width > total ? width - total : 0;
   int lpad = (align == '>') ? pad : (align == '^') ? pad / 2 : 0;
   int rpad = pad - lpad;
+#if defined(__clang__) && defined(__CUDACC__)
+  // Defined-unsigned arithmetic uses fewer NVPTX registers; elsewhere the
+  // saturating form avoids OpenMP's stack growth and keeps measured AMD caps.
   unsigned raw = static_cast<unsigned>(lpad) * fill.size + sign_n + prefix_n + zfill;
   int prepend = (lpad > fmt_buf::cap || zfill > fmt_buf::cap || raw > fmt_buf::cap)
                     ? fmt_buf::cap + 1
                     : static_cast<int>(raw);
+#else
+  int prepend = (lpad > fmt_buf::cap ? fmt_buf::cap : lpad) * fill.size + sign_n + prefix_n +
+                (zfill > fmt_buf::cap ? fmt_buf::cap : zfill);
+#endif
 
   if (prepend > 0) {
     int end = fmt_buf::cap;
