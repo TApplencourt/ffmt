@@ -763,14 +763,20 @@ template <typename T>
 inline constexpr bool is_complex<std::complex<T>> = true;
 #endif
 
-// Types ffmt prints itself (bool and char are integral).
+// char* and const char* (printed as a string, unless {:p}).
 template <typename T>
-concept sycl_printable = std::is_arithmetic_v<T> || std::is_pointer_v<T> ||
-                         std::is_null_pointer_v<T> || is_complex<T>;
+concept c_string = std::same_as<T, char *> || std::same_as<T, const char *>;
 
-// const char*, char*, ... (printed as a string, unless {:p}).
+// Types ffmt prints itself, as {fmt}: not the wide characters nor a pointer
+// to data. No long double either: the specifiers path would narrow it and
+// the buffer path has no code for it.
 template <typename T>
-concept c_string = std::is_pointer_v<T> && std::same_as<std::remove_cv_t<std::remove_pointer_t<T>>, char>;
+concept sycl_printable =
+    (std::integral<T> && !std::same_as<T, wchar_t> && !std::same_as<T, char8_t> &&
+     !std::same_as<T, char16_t> && !std::same_as<T, char32_t>) ||
+    std::same_as<T, float> || std::same_as<T, double> || c_string<T> ||
+    (std::is_pointer_v<T> && std::is_void_v<std::remove_pointer_t<T>>) ||
+    std::is_null_pointer_v<T> || is_complex<T>;
 
 } // namespace detail
 
@@ -1267,7 +1273,6 @@ FMT_HD inline char hex_digit(int d, bool upper) {
 // float → double through the bits. A real conversion is an FP operation, and
 // under DAZ (-ffast-math on x86, icpx's default) it flushes subnormals to 0.
 FMT_HD inline double widen_exact(double d) { return d; }
-FMT_HD inline double widen_exact(long double d) { return static_cast<double>(d); }
 FMT_HD inline double widen_exact(float f) {
   uint32_t b = __builtin_bit_cast(uint32_t, f);
   if ((b & 0x7F800000u) != 0 || (b & 0x7FFFFFu) == 0) return static_cast<double>(f);
@@ -1361,8 +1366,7 @@ template <typename T> FMT_HD inline int shortest_choice(T value) {
 // How one placeholder is printed: its printf conversion and argument.
 template <typename U, format_spec Spec> struct conversion {
   static constexpr bool shortest =
-      (std::same_as<U, float> || std::same_as<U, double>) &&
-      Spec.type == '\0' && Spec.precision < 0;
+      std::floating_point<U> && Spec.type == '\0' && Spec.precision < 0;
   static constexpr char type = [] {
     char t = effective_type<U>(Spec.type);
     return std::unsigned_integral<U> && t == 'd' ? 'u' : t;
