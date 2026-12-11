@@ -896,6 +896,7 @@ namespace consteval_error {
 FMT_HD inline void format_argument_index_out_of_range() {}
 FMT_HD inline void dynamic_width_argument_index_out_of_range() {}
 FMT_HD inline void dynamic_precision_argument_index_out_of_range() {}
+FMT_HD inline void dynamic_argument_index_above_127() {}
 FMT_HD inline void format_spec_type_incompatible_with_argument_type() {}
 FMT_HD inline void invalid_format_spec() {}
 FMT_HD inline void invalid_placeholder() {}
@@ -939,8 +940,11 @@ struct format_spec {
 // runs on the device for already-validated strings, where errors cannot fire.
 constexpr int parse_dynamic_arg(const char *data, size_t len, size_t &i, int &auto_idx) {
   int idx = -1;
+  size_t first = i + 1;
   for (i++; i < len && data[i] >= '0' && data[i] <= '9'; i++)
     idx = (idx < 0 ? 0 : idx * 10) + (data[i] - '0');
+  if (i > first + 1 && data[first] == '0') consteval_error::invalid_format_spec(); // {01}
+  if (idx > 127) consteval_error::dynamic_argument_index_above_127(); // it is an int8_t
   if (i >= len || data[i] != '}') consteval_error::invalid_format_spec();
   i++;
   if ((idx < 0) != (auto_idx >= 0)) consteval_error::cannot_mix_automatic_and_manual_indexing();
@@ -1042,12 +1046,14 @@ constexpr format_spec parse_spec(const char *data, int begin, int end,
   }
   if (i < e && data[i] == '#') { s.alt = true; i++; }
   if (i < e && data[i] == '0') { s.zero_pad = true; i++; }
+  if (i < e && data[i] == '0') consteval_error::invalid_format_spec(); // {:005}
   if (i < e && data[i] == '{') s.width_arg = static_cast<int8_t>(parse_dynamic_arg(data, e, i, dyn_auto));
   else s.width = static_cast<uint16_t>(number());
   if (i < e && data[i] == '.') {
     i++;
     if (i < e && data[i] == '{') s.prec_arg = static_cast<int8_t>(parse_dynamic_arg(data, e, i, dyn_auto));
-    else s.precision = static_cast<int16_t>(number());
+    else if (i < e && data[i] >= '0' && data[i] <= '9') s.precision = static_cast<int16_t>(number());
+    else consteval_error::invalid_format_spec(); // {:.f}
   }
   if (i < e && is_type_char(data[i])) s.type = data[i++];
   if (i != e) consteval_error::invalid_format_spec();
@@ -1120,6 +1126,8 @@ consteval void validate_format(const char *s, int len) {
     if (s[i] != '{' && s[i] != '}') continue;
     if (i + 1 < len && s[i + 1] == s[i]) { i++; continue; } // "{{" or "}}"
     if (s[i] == '}') consteval_error::unmatched_closing_brace();
+    if (i + 2 < len && s[i + 1] == '0' && s[i + 2] >= '0' && s[i + 2] <= '9')
+      consteval_error::invalid_format_spec(); // {01}
     auto ph = find_placeholder(s, len, i).info; // s[i] is an unescaped '{'
     int close = static_cast<int>(ph.close);
     if (close >= len || s[close] != '}') consteval_error::invalid_placeholder();

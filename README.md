@@ -293,6 +293,9 @@ device can do neither of. ffmt prints it on both paths as the string
 `(null)`, as `fmt::printf` does, spec included: `{:>10}` gives
 `    (null)` and `{:.3}` gives `(nu`.
 
+One limit: the argument index of a dynamic width or precision (`{:{N}}`,
+`{:.{N}}`) is at most 127. A larger one is a compile error.
+
 ### Buffer-path size limit
 
 The buffer-path output buffer defaults to 128 characters. Output longer
