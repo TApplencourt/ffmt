@@ -26,7 +26,7 @@ The output matches `fmt::format` exactly, including where {fmt} and
 | HIP (chipStar, Level Zero) | chipStar `hipcc -x hip`           | ✅ | Buffer path. At `-O2`, `umul128_upper64` keeps the multiply out of LLVM 23's fold to `mul i128`, which the SPIR-V backend cannot emit ([llvm#247367](https://github.com/llvm/llvm-project/issues/247367)). |
 | Kokkos                   | Kokkos over Serial, CUDA, HIP, SYCL | ✅ | The path of the backend underneath (SYCL: specifiers path). |
 | CUDA                     | `nvcc`                              | ✅ | Buffer path. ffmt keeps its lookup tables function-local, since nvcc device code cannot index a namespace-scope `constexpr` array, and avoids `toolchain_bugs/nvcc_constexpr_local_in_nested_lambda.cpp`. |
-| CUDA                     | `nvc++ -cuda`                       | ❌ | nvc++'s libstdc++ wiring blocks C++20 headers. |
+| OpenMP target → NVPTX    | `nvc++ -mp=gpu -gpu=ccXX`           | ✅ | Buffer path. Needs a C++20 libstdc++: nvc++ uses the system GCC's unless a `localrc` (`NVLOCALRC`) names a newer one. The test harness runs each case in a lambda written before the target region, as a generic lambda inside one crashes nvc++ (`toolchain_bugs/nvcxx_omp_target_generic_lambda.cpp`). At `-O2` nvc++ miscompiles a few tests (`toolchain_bugs/nvcxx_omp_O2_*`), and the sweeps' `static` table is not supported in a device lambda (`toolchain_bugs/nvcxx_omp_static_in_lambda.cpp`). Like nvcc before 13.5.1, it rounds a float literal halfway between two floats to the wrong one (`toolchain_bugs/nvcc_float_literal_halfway.cpp`). `nvc++ -cuda` is not tested: nvc++ warns that it does not support CUDA C++ and recommends nvcc. |
 
 Auto-detection is purely preprocessor — `#include <ffmt/base.hpp>` and the right emit hook installs itself based on the active compiler/backend macros.
 
@@ -50,7 +50,11 @@ Each has a small reproducer in `toolchain_bugs/`.
 | `acpp_stream_percent.cpp` | AdaptiveCpp generic target, NVIDIA and AMD GPUs: `sycl::stream` prints a string as a `printf` format (`%%` prints `%`); on the host backend it prints verbatim. ffmt's AdaptiveCpp device print goes through the same builtin, `__acpp_sscp_print`, so it doubles each `%` first (`escape_percent_inplace`, [ffmt#116](https://github.com/TApplencourt/ffmt/issues/116)) | [AdaptiveCpp#2362](https://github.com/AdaptiveCpp/AdaptiveCpp/issues/2362) |
 | `nvcc_constexpr_array_value_init.cpp` | nvcc: a `constexpr` array of aggregates value-initialized with `{}` is rejected when the aggregate has a member with a default initializer | not yet |
 | `nvcc_constexpr_local_in_nested_lambda.cpp` | nvcc: a `constexpr` local of a lambda, used in a constant expression inside a nested lambda that captures `[&]`, is rejected ("attempt to access run-time storage") | not yet ([ffmt#130](https://github.com/TApplencourt/ffmt/issues/130)) |
-| `nvcc_float_literal_halfway.cpp` | nvcc: a float literal exactly halfway between two floats becomes the wrong one (`16777217.0f` is 16777218, not 16777216), in host and device code | not reported; fixed in nvcc 13.5.1 |
+| `nvcc_float_literal_halfway.cpp` | nvcc, and nvc++: a float literal exactly halfway between two floats becomes the wrong one (`16777217.0f` is 16777218, not 16777216), in host and device code | not reported; fixed in nvcc 13.5.1, not in nvc++ 26.11 |
+| `nvcxx_omp_target_generic_lambda.cpp` | nvc++ `-mp=gpu`: a generic lambda written inside a target region crashes the front end (`assertion failed at: "lexical.h", line 3991 in get_last_token`) | not yet |
+| `nvcxx_omp_O2_lost_assignment.cpp` | nvc++ `-mp=gpu`, `-O2` and `-O3`: an assignment to a parameter (`if (prec == 0) prec = 1;`) is deleted from the device code; ffmt's `{:.0g}` then prints `3e+00` for 3.14 | not yet |
+| `nvcxx_omp_O2_lambda_param_through_identity.cpp` | nvc++ `-mp=gpu`, `-O2`: a lambda's `T&&` parameter passed on through an identity function is read from a bad address (`CUDA_ERROR_MISALIGNED_ADDRESS`) | not yet |
+| `nvcxx_omp_static_in_lambda.cpp` | nvc++ `-mp=gpu`: a static local in a lambda called in a target region is not supported, but only warned about (`W-1057`); `-O0` then emits device code its own backend rejects, `-O2` code that faults (clang runs it) | not yet |
 
 ## Quick example
 
@@ -407,7 +411,7 @@ CI runs the ids whose `ci` is `github:<runner>`
 The six H100 ids belong to
 the optional manual `h100-extended` job in that same GitLab pipeline because a
 node can take hours to get. Without it, a successful pipeline reports the other
-54 ids. For all 60, run `h100-extended` and, after it finishes, retry
+56 ids. For all 62, run `h100-extended` and, after it finishes, retry
 `jlse-summary`, then `jlse-wiki`. The retried summary fetches the H100 artifacts;
 completed downstream jobs do not rerun automatically.
 
@@ -421,7 +425,7 @@ builds the {fmt} reference, and the GCC ids' compiler. Intel LLVM, ROCm,
 AdaptiveCpp, ChipStar and NVCC jobs retain their separate toolchains.
 
 GitLab's existing pull mirror imports every GitHub branch. A mirrored push to
-the default branch runs the complete standard 54-id suite and leaves a summary
+the default branch runs the complete standard 56-id suite and leaves a summary
 artifact; a mirrored feature-branch push does not launch the hardware suite.
 Push and Actions-triggered pipelines never replace the wiki, which remains
 limited to web and scheduled pipelines.
@@ -444,9 +448,9 @@ A Maintainer must configure the integration once:
    with value `230`, separately from the trigger secret.
 
 Then use Actions > Dispatch JLSE > Run workflow. Enter the mirrored GitLab
-`ref` and leave `run_h100` off for the usual 54-id report and optional manual
+`ref` and leave `run_h100` off for the usual 56-id report and optional manual
 H100. Enable it to make H100 automatic and required, producing the complete
-60-id summary through the same normal stage ordering. Either request creates a
+62-id summary through the same normal stage ordering. Either request creates a
 summary artifact without changing the wiki. The Action submits asynchronous
 CI: without a separate read token, it deliberately does not report eventual
 hardware success.

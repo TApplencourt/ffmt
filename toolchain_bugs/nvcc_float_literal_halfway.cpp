@@ -17,7 +17,8 @@
 //
 // Seen with nvcc 12.9.1 (host g++ 13.3.0) and 13.3.1 (V13.3.73, host
 // g++ 14.1.0 and 15.3.0) on x86-64, at -O0 and -O2. Fixed in 13.5.1
-// (V13.5.79, host g++ 15.3.0 and 16.2.0).
+// (V13.5.79, host g++ 15.3.0 and 16.2.0). nvc++ 26.11 (x86-64, -O0 and -O2)
+// does the same, which float_literal_halfway:1 shows on its ids (224, 225).
 //
 //   nvcc -std=c++20 -x cu nvcc_float_literal_halfway.cpp -o halfway
 //   ./halfway

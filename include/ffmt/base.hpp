@@ -26,6 +26,8 @@
   #define FFMT_ICPX_OMP 1   // icpx OpenMP
 #elif defined(__clang__) && defined(_OPENMP)
   #define FFMT_CLANG_OMP 1  // clang OpenMP: host and device passes
+#elif defined(__NVCOMPILER) && defined(_OPENMP)
+  #define FFMT_NVHPC_OMP 1  // nvc++ -mp (-mp=gpu: host and device)
 #else
   #define FFMT_HOST 1       // g++ (even with -fopenmp), clang without OpenMP, ...
 #endif
@@ -159,9 +161,10 @@
         (void)(escape_pct); \
         (void)::fwrite((out).data, 1, static_cast<size_t>((out).len), stdout); \
       } while (0)
-  #elif defined(FFMT_CUDA_HIP) || defined(FFMT_CLANG_OMP)
-    // CUDA, HIP and clang OpenMP, host pass included: printf("%s", buf). The device printf takes any
-    // char pointer as a %s argument and prints it verbatim.
+  #elif defined(FFMT_CUDA_HIP) || defined(FFMT_CLANG_OMP) || defined(FFMT_NVHPC_OMP)
+    // CUDA, HIP, clang and nvc++ OpenMP, host included: printf("%s", buf). The
+    // device printf takes any char pointer as a %s argument and prints it
+    // verbatim.
     #define FFMT_EMIT_BUFFER(out, escape_pct) \
       do { (void)(escape_pct); ::printf("%s", (out).data); } while (0)
   #else

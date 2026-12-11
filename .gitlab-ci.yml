@@ -7,8 +7,8 @@
 # (--accept-and-update-config).
 #
 # h100-extended is an optional manual job because a gpu_h100 node can take
-# hours to get. An untriggered pipeline passes with the other 54 ids. After
-# H100 finishes, retry jlse-summary, then jlse-wiki, for the full 60-id report;
+# hours to get. An untriggered pipeline passes with the other 56 ids. After
+# H100 finishes, retry jlse-summary, then jlse-wiki, for the full 62-id report;
 # completed downstream jobs do not rerun automatically.
 #
 # GitLab's existing pull mirror imports every GitHub branch, but only a
@@ -77,7 +77,7 @@ chiatta:
     # but none for chiatta, so set the queue here. 2:00 is its maximum.
     JLSE_SCHEDULER_PARAMETERS: "-n 1 -t 2:00:0 -q chiatta"
 
-# clang CUDA and clang OpenMP offload to NVPTX, on A100.
+# clang CUDA, and clang and nvc++ OpenMP offload to NVPTX, on A100.
 a100:
   extends: .jlse-batch
   resource_group: a100
