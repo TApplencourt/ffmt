@@ -4,7 +4,7 @@
   "binary": 29,
   "bools": 6,
   "buffer_cap": 23,
-  "buffer_cap_buffer_only": 6,
+  "buffer_cap_buffer_only": 10,
   "characters": 8,
   "complex": 9,
   "complex_layouts": 9,
