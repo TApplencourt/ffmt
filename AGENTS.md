@@ -114,7 +114,9 @@ Reuse the existing framework; do not add a new test harness.
   Every case is unique across all files (`test/test_unique_cases.py`, in CI).
 - `test/negative/reject_*.cpp`: one `NEG_EXPECT_REJECTED(...)` per file.
   Every id compiles it three ways: it must compile with the call made a
-  no-op, and fail to compile through ffmt *and* through {fmt}.
+  no-op, and fail to compile through ffmt *and* through {fmt}. ffmt's error
+  must name `consteval_error` or `sycl_formattable`, where its rejections
+  come from: else the file fails for another reason.
 - The test harness never selects a device: the id's setup script does,
   through the runtime's environment (`ONEAPI_DEVICE_SELECTOR`,
   `OMP_TARGET_OFFLOAD=MANDATORY`, `ACPP_VISIBILITY_MASK`,

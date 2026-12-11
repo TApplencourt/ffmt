@@ -46,7 +46,7 @@ class CheckIdTest(unittest.TestCase):
         self.write(
             "negative.log",
             "0 syntax accept_valid\n0 fmt accept_valid\n0 ffmt accept_valid\n"
-            "0 syntax reject_x\n1 fmt reject_x\n1 ffmt reject_x\n",
+            "0 syntax reject_x\n1 fmt reject_x\n1 ffmt reject_x\n0 reason reject_x\n",
         )
         self.write("extra.log", "0 build readme\n0 run readme\n")
 
@@ -210,6 +210,11 @@ class CheckIdTest(unittest.TestCase):
                 "negative.log",
                 "0 syntax reject_x\n1 fmt reject_x\n0 ffmt reject_x\n",
                 "negative:reject_x: ffmt accepts what {fmt} rejects",
+            ),
+            (
+                "negative.log",
+                "0 syntax reject_x\n1 fmt reject_x\n1 ffmt reject_x\n1 reason reject_x\n",
+                "negative:reject_x: ffmt rejects it, but its error names neither",
             ),
             ("config.txt", "", "no goal"),
             ("config.txt", config(fmt="bad"), "the reference is {fmt} bad, not the pinned f00"),
