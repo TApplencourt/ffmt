@@ -557,7 +557,7 @@
     "id": "100",
     "notes": "icpx OpenMP offload to SPIR-V on PVC, -O0, no fast-math",
     "ci": "jlse:chiatta",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "OpenMP device 0",
     "failed_to_compile": [
       "alternate:1-18",
@@ -598,7 +598,7 @@
     "id": "101",
     "notes": "icpx OpenMP offload to SPIR-V on PVC, -O2, no fast-math",
     "ci": "jlse:chiatta",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "OpenMP device 0",
     "failed_to_compile": [
       "alternate:1-18",
@@ -635,7 +635,7 @@
     "id": "102",
     "notes": "icpx SYCL (DPC++) on PVC, -O0, no fast-math",
     "ci": "jlse:chiatta",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "Intel(R) Data Center GPU Max 1550",
     "failed_to_compile": [
       "alternate:1-18",
@@ -674,7 +674,7 @@
     "id": "103",
     "notes": "icpx SYCL (DPC++) on PVC, -O2, no fast-math",
     "ci": "jlse:chiatta",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "Intel(R) Data Center GPU Max 1550",
     "failed_to_compile": [
       "alternate:1-18",
@@ -709,7 +709,7 @@
     "id": "104",
     "notes": "icpx SYCL (DPC++) on PVC, -O0, fast-math",
     "ci": "jlse:chiatta",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "Intel(R) Data Center GPU Max 1550",
     "failed_to_compile": [
       "alternate:1-18",
@@ -748,7 +748,7 @@
     "id": "105",
     "notes": "icpx SYCL (DPC++) on PVC, -O2, fast-math",
     "ci": "jlse:chiatta",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "Intel(R) Data Center GPU Max 1550",
     "failed_to_compile": [
       "alternate:1-18",
@@ -783,7 +783,7 @@
     "id": "106",
     "notes": "icpx OpenMP offload to SPIR-V on PVC, -O0, fast-math",
     "ci": "jlse:chiatta",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "OpenMP device 0",
     "failed_to_compile": [
       "alternate:1-18",
@@ -824,7 +824,7 @@
     "id": "107",
     "notes": "icpx OpenMP offload to SPIR-V on PVC, -O2, fast-math",
     "ci": "jlse:chiatta",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "OpenMP device 0",
     "failed_to_compile": [
       "alternate:1-18",
@@ -913,7 +913,7 @@
     "id": "112",
     "notes": "Intel LLVM 7.2.0 clang++ SYCL on Chiatta Max 1550, -O0, no fast-math",
     "ci": "jlse:chiatta",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "Intel(R) Data Center GPU Max 1550",
     "failed_to_compile": [
       "alternate:1-18",
@@ -952,7 +952,7 @@
     "id": "113",
     "notes": "Intel LLVM 7.2.0 clang++ SYCL on Chiatta Max 1550, -O2, no fast-math",
     "ci": "jlse:chiatta",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "Intel(R) Data Center GPU Max 1550",
     "failed_to_compile": [
       "alternate:1-18",
@@ -987,7 +987,7 @@
     "id": "114",
     "notes": "chipStar 4b91fc6 HIP over Level Zero on Chiatta Max 1550, LLVM 23.1.2 SPIR-V backend, -O0, no fast-math",
     "ci": "jlse:chiatta",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "Intel(R) Data Center GPU Max 1550",
     "failed_to_compile": [
       "sycl_types:1-8",
@@ -1001,7 +1001,7 @@
     "id": "115",
     "notes": "chipStar 4b91fc6 HIP over Level Zero on Chiatta Max 1550, LLVM 23.1.2 SPIR-V backend, -O2, no fast-math",
     "ci": "jlse:chiatta",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "Intel(R) Data Center GPU Max 1550",
     "failed_to_compile": [
       "sycl_types:1-8",
@@ -1015,7 +1015,7 @@
     "id": "116",
     "notes": "Kokkos 5.2.2 SYCL on Chiatta Max 1550, Intel LLVM 7.2.0 clang++, -O0, no fast-math",
     "ci": "jlse:chiatta",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "Kokkos SYCL",
     "failed_to_compile": [
       "alternate:1-18",
@@ -1055,7 +1055,7 @@
     "id": "117",
     "notes": "Kokkos 5.2.2 SYCL on Chiatta Max 1550, Intel LLVM 7.2.0 clang++, -O2, no fast-math",
     "ci": "jlse:chiatta",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "Kokkos SYCL",
     "failed_to_compile": [
       "alternate:1-18",
@@ -1091,7 +1091,7 @@
     "id": "200",
     "notes": "clang CUDA on A100 (sm_80), llvm release-23.1.6 + cuda 13.2.2 + GCC 16.2.0 libstdc++, -O0, no fast-math",
     "ci": "jlse:a100",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "NVIDIA A100-PCIE-40GB",
     "failed_to_compile": [
       "sycl_types:1-8",
@@ -1105,7 +1105,7 @@
     "id": "201",
     "notes": "clang CUDA on A100 (sm_80), llvm release-23.1.6 + cuda 13.2.2 + GCC 16.2.0 libstdc++, -O2, no fast-math",
     "ci": "jlse:a100",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "NVIDIA A100-PCIE-40GB",
     "failed_to_compile": [
       "sycl_types:1-8",
@@ -1119,7 +1119,7 @@
     "id": "202",
     "notes": "clang OpenMP offload to NVPTX on A100 (sm_80), llvm release-23.1.6 + cuda 13.2.2 + GCC 16.2.0 libstdc++, -O0, no fast-math",
     "ci": "jlse:a100",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "OpenMP device 0",
     "failed_to_compile": [
       "sycl_types:1-8",
@@ -1133,7 +1133,7 @@
     "id": "203",
     "notes": "clang OpenMP offload to NVPTX on A100 (sm_80), llvm release-23.1.6 + cuda 13.2.2 + GCC 16.2.0 libstdc++, -O2, no fast-math",
     "ci": "jlse:a100",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "OpenMP device 0",
     "failed_to_compile": [
       "sycl_types:1-8",
@@ -1147,7 +1147,7 @@
     "id": "204",
     "notes": "clang CUDA on A100 (sm_80), llvm release-23.1.6 + cuda 13.2.2 + GCC 16.2.0 libstdc++, -O0, fast-math",
     "ci": "jlse:a100",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "NVIDIA A100-PCIE-40GB",
     "failed_to_compile": [
       "sycl_types:1-8",
@@ -1161,7 +1161,7 @@
     "id": "205",
     "notes": "clang CUDA on A100 (sm_80), llvm release-23.1.6 + cuda 13.2.2 + GCC 16.2.0 libstdc++, -O2, fast-math",
     "ci": "jlse:a100",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "NVIDIA A100-PCIE-40GB",
     "failed_to_compile": [
       "sycl_types:1-8",
@@ -1175,7 +1175,7 @@
     "id": "206",
     "notes": "clang OpenMP offload to NVPTX on A100 (sm_80), llvm release-23.1.6 + cuda 13.2.2 + GCC 16.2.0 libstdc++, -O0, fast-math",
     "ci": "jlse:a100",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "OpenMP device 0",
     "failed_to_compile": [
       "sycl_types:1-8",
@@ -1189,7 +1189,7 @@
     "id": "207",
     "notes": "clang OpenMP offload to NVPTX on A100 (sm_80), llvm release-23.1.6 + cuda 13.2.2 + GCC 16.2.0 libstdc++, -O2, fast-math",
     "ci": "jlse:a100",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "OpenMP device 0",
     "failed_to_compile": [
       "sycl_types:1-8",
@@ -1231,39 +1231,35 @@
     "id": "210",
     "notes": "nvcc CUDA on H100 (sm_90), cuda 13.5.1 + g++ 16.2.0, -O0, no fast-math",
     "ci": "jlse:h100-extended",
-    "previous_main_commit": "4729a1b2fbfb2184065f638122c56156ad2b453a",
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "NVIDIA H100 80GB HBM3",
     "failed_to_compile": [
       "sycl_types:1-8",
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [
-      "float_literal_halfway:1"
-    ],
+    "failed_to_run": [],
     "compiled_but_not_run": []
   },
   {
     "id": "211",
     "notes": "nvcc CUDA on H100 (sm_90), cuda 13.5.1 + g++ 16.2.0, -O2, no fast-math",
     "ci": "jlse:h100-extended",
-    "previous_main_commit": "4729a1b2fbfb2184065f638122c56156ad2b453a",
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "NVIDIA H100 80GB HBM3",
     "failed_to_compile": [
       "sycl_types:1-8",
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [
-      "float_literal_halfway:1"
-    ],
+    "failed_to_run": [],
     "compiled_but_not_run": []
   },
   {
     "id": "212",
     "notes": "nvcc CUDA on GH200 (sm_90), cuda 13.5.1 + g++ 16.2.0, -O0, no fast-math",
     "ci": "jlse:gh200-extended",
-    "previous_main_commit": "4729a1b2fbfb2184065f638122c56156ad2b453a",
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "NVIDIA GH200 480GB",
     "failed_to_compile": [
       "sycl_types:1-8",
@@ -1277,7 +1273,7 @@
     "id": "213",
     "notes": "nvcc CUDA on GH200 (sm_90), cuda 13.5.1 + g++ 16.2.0, -O2, no fast-math",
     "ci": "jlse:gh200-extended",
-    "previous_main_commit": "4729a1b2fbfb2184065f638122c56156ad2b453a",
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "NVIDIA GH200 480GB",
     "failed_to_compile": [
       "sycl_types:1-8",
@@ -1291,7 +1287,7 @@
     "id": "214",
     "notes": "clang CUDA on H100 (sm_90), llvm release-23.1.6 + cuda 13.2.2 + GCC 16.2.0 libstdc++, -O0, no fast-math",
     "ci": "jlse:h100-extended",
-    "previous_main_commit": "a89d714fd57a41efe2c0ef14ee918893fb4f7e95",
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "NVIDIA H100 80GB HBM3",
     "failed_to_compile": [
       "sycl_types:1-8",
@@ -1305,7 +1301,7 @@
     "id": "215",
     "notes": "clang CUDA on H100 (sm_90), llvm release-23.1.6 + cuda 13.2.2 + GCC 16.2.0 libstdc++, -O2, no fast-math",
     "ci": "jlse:h100-extended",
-    "previous_main_commit": "a89d714fd57a41efe2c0ef14ee918893fb4f7e95",
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "NVIDIA H100 80GB HBM3",
     "failed_to_compile": [
       "sycl_types:1-8",
@@ -1319,7 +1315,7 @@
     "id": "216",
     "notes": "clang OpenMP offload to NVPTX on H100 (sm_90), llvm release-23.1.6 + cuda 13.2.2 + GCC 16.2.0 libstdc++, -O0, no fast-math",
     "ci": "jlse:h100-extended",
-    "previous_main_commit": "a89d714fd57a41efe2c0ef14ee918893fb4f7e95",
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "OpenMP device 0",
     "failed_to_compile": [
       "sycl_types:1-8",
@@ -1333,7 +1329,7 @@
     "id": "217",
     "notes": "clang OpenMP offload to NVPTX on H100 (sm_90), llvm release-23.1.6 + cuda 13.2.2 + GCC 16.2.0 libstdc++, -O2, no fast-math",
     "ci": "jlse:h100-extended",
-    "previous_main_commit": "a89d714fd57a41efe2c0ef14ee918893fb4f7e95",
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "OpenMP device 0",
     "failed_to_compile": [
       "sycl_types:1-8",
@@ -1347,7 +1343,7 @@
     "id": "218",
     "notes": "clang CUDA on GH200 (sm_90), llvm release-23.1.6 + cuda 13.2.2 + GCC 16.2.0 libstdc++, -O0, no fast-math",
     "ci": "jlse:gh200-extended",
-    "previous_main_commit": "4729a1b2fbfb2184065f638122c56156ad2b453a",
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "NVIDIA GH200 480GB",
     "failed_to_compile": [
       "sycl_types:1-8",
@@ -1361,7 +1357,7 @@
     "id": "219",
     "notes": "clang CUDA on GH200 (sm_90), llvm release-23.1.6 + cuda 13.2.2 + GCC 16.2.0 libstdc++, -O2, no fast-math",
     "ci": "jlse:gh200-extended",
-    "previous_main_commit": "4729a1b2fbfb2184065f638122c56156ad2b453a",
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "NVIDIA GH200 480GB",
     "failed_to_compile": [
       "sycl_types:1-8",
@@ -1375,7 +1371,7 @@
     "id": "220",
     "notes": "AdaptiveCpp 25.10.0 generic/SSCP on A40 (sm_86), LLVM 20.1.8 + CUDA 12.8.2 + GCC 16.2.0 libstdc++, -O0, no fast-math",
     "ci": "jlse:a40",
-    "previous_main_commit": "e72534f0440fcf7db106ae0345354660d1bb19bd",
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "NVIDIA A40",
     "failed_to_compile": [
       "to_underlying:1-2"
@@ -1387,7 +1383,7 @@
     "id": "221",
     "notes": "AdaptiveCpp 25.10.0 generic/SSCP on A40 (sm_86), LLVM 20.1.8 + CUDA 12.8.2 + GCC 16.2.0 libstdc++, -O2, no fast-math",
     "ci": "jlse:a40",
-    "previous_main_commit": "e72534f0440fcf7db106ae0345354660d1bb19bd",
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "NVIDIA A40",
     "failed_to_compile": [
       "to_underlying:1-2"
@@ -1399,7 +1395,7 @@
     "id": "222",
     "notes": "Kokkos 5.2.2 CUDA on A40 (sm_86), llvm release-23.1.6 + cuda 13.2.2 + GCC 16.2.0 libstdc++, -O0, no fast-math",
     "ci": "jlse:a40",
-    "previous_main_commit": "e72534f0440fcf7db106ae0345354660d1bb19bd",
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "Kokkos Cuda",
     "failed_to_compile": [
       "sycl_types:1-8",
@@ -1413,7 +1409,7 @@
     "id": "223",
     "notes": "Kokkos 5.2.2 CUDA on A40 (sm_86), llvm release-23.1.6 + cuda 13.2.2 + GCC 16.2.0 libstdc++, -O2, no fast-math",
     "ci": "jlse:a40",
-    "previous_main_commit": "e72534f0440fcf7db106ae0345354660d1bb19bd",
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "Kokkos Cuda",
     "failed_to_compile": [
       "sycl_types:1-8",
@@ -1427,7 +1423,7 @@
     "id": "300",
     "notes": "ROCm clang OpenMP offload on MI300X (gfx942), rocm 10.1.0, -O0, no fast-math",
     "ci": "jlse:mi300x",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "OpenMP device 0",
     "failed_to_compile": [
       "sycl_types:1-8",
@@ -1441,7 +1437,7 @@
     "id": "301",
     "notes": "ROCm clang OpenMP offload on MI300X (gfx942), rocm 10.1.0, -O2, no fast-math",
     "ci": "jlse:mi300x",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "OpenMP device 0",
     "failed_to_compile": [
       "sycl_types:1-8",
@@ -1455,7 +1451,7 @@
     "id": "302",
     "notes": "ROCm clang OpenMP offload on MI300X (gfx942), rocm 10.1.0, -O0, fast-math",
     "ci": "jlse:mi300x",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "OpenMP device 0",
     "failed_to_compile": [
       "sycl_types:1-8",
@@ -1469,7 +1465,7 @@
     "id": "303",
     "notes": "ROCm clang OpenMP offload on MI300X (gfx942), rocm 10.1.0, -O2, fast-math",
     "ci": "jlse:mi300x",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "OpenMP device 0",
     "failed_to_compile": [
       "sycl_types:1-8",
@@ -1577,7 +1573,7 @@
     "id": "311",
     "notes": "upstream clang OpenMP offload on MI300X (gfx942), llvm release-23.1.6 + rocm 10.1.0 device libraries, -O0, no fast-math",
     "ci": "jlse:mi300x",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "OpenMP device 0",
     "failed_to_compile": [
       "sycl_types:1-8",
@@ -1591,7 +1587,7 @@
     "id": "312",
     "notes": "upstream clang HIP on MI300X (gfx942), llvm release-23.1.6 + rocm 10.1.0, -O0, no fast-math",
     "ci": "jlse:mi300x",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "AMD Instinct MI300X",
     "failed_to_compile": [
       "many_placeholders:1",
@@ -1606,7 +1602,7 @@
     "id": "313",
     "notes": "upstream clang OpenMP offload on MI300X (gfx942), llvm release-23.1.6 + rocm 10.1.0 device libraries, -O2, no fast-math",
     "ci": "jlse:mi300x",
-    "previous_main_commit": "5147dac15cf0c6c18eaa7c670d632c7ceec69051",
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "OpenMP device 0",
     "failed_to_compile": [
       "sycl_types:1-8",
@@ -1620,7 +1616,7 @@
     "id": "314",
     "notes": "upstream clang HIP on MI300X (gfx942), llvm release-23.1.6 + rocm 10.1.0, -O2, no fast-math",
     "ci": "jlse:mi300x",
-    "previous_main_commit": "5147dac15cf0c6c18eaa7c670d632c7ceec69051",
+    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
     "device": "AMD Instinct MI300X",
     "failed_to_compile": [
       "sycl_types:1-8",
