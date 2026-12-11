@@ -293,6 +293,8 @@ device can do neither of. ffmt prints it on both paths as the string
 `(null)`, as `fmt::printf` does, spec included: `{:>10}` gives
 `    (null)` and `{:.3}` gives `(nu`.
 
+And one type {fmt} prints that ffmt rejects at compile time: `long double`.
+
 ### Buffer-path size limit
 
 The buffer-path output buffer defaults to 128 characters. Output longer
