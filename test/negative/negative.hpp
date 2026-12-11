@@ -4,7 +4,8 @@
 //   -DNEG_SYNTAX_CHECK  → the call made a no-op; must compile, so a typo
 //                         cannot pass as a "rejection"
 //   -DNEG_CHECK_FMT     → fmt::format; must fail
-//   the id's own flags  → ffmt; must fail
+//   the id's own flags  → ffmt; must fail, with an error that names
+//                         consteval_error or sycl_formattable
 //
 // The {fmt} build (our output reference, checked at compile time in C++20)
 // is what stops us from inventing restrictions ffmt rejects but {fmt}

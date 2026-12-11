@@ -140,7 +140,9 @@ config: $(FMT_PIN) | $(OUT)/.dir
 # recorded: with -DNEG_SYNTAX_CHECK, which makes the call a no-op (a file
 # that still fails has a bug of its own, and its rejection means nothing);
 # through {fmt} with -DNEG_CHECK_FMT (which must reject it too, or the
-# restriction is one we invented); and plainly, through ffmt. The {fmt} compile is
+# restriction is one we invented); and plainly, through ffmt, whose error must
+# name consteval_error or sycl_formattable, where every rejection of ffmt
+# comes from (else the file fails for another reason). The {fmt} compile is
 # the same for every id, like fmt.o, and leaves out FFMT_FLAGS: {fmt}'s
 # headers in an offload compile hit llvm/llvm-project#52699.
 # Each file is its own target, so make -j compiles them in parallel.
@@ -152,7 +154,8 @@ $(OUT)/negative/%.status: test/negative/%.cpp $(HDRS) $(SETUP) | $(OUT)/.dir
 	@mkdir -p $(@D)
 	@{ $(NEG_COMPILE) -DNEG_SYNTAX_CHECK $< -o /dev/null >/dev/null 2>&1; echo "$$? syntax $*"; \
 	   $(NEG_FMT) $< -o /dev/null >/dev/null 2>&1; echo "$$? fmt $*"; \
-	   $(NEG_COMPILE) $< -o /dev/null >/dev/null 2>&1; echo "$$? ffmt $*"; } > $@
+	   $(NEG_COMPILE) $< -o /dev/null >$@.log 2>&1; echo "$$? ffmt $*"; \
+	   grep -qE 'consteval_error|sycl_formattable' $@.log; echo "$$? reason $*"; } > $@
 
 .PHONY: negative
 negative: $(NEG_DONE)

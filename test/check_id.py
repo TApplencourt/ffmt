@@ -244,11 +244,18 @@ class Results:
         for kind in ("syntax", "fmt"):
             if not status.pop(("accept_valid", kind), True):
                 self.problems.append(f"the negative control does not compile ({kind} pass)")
+        status.pop(("accept_valid", "reason"), None)
         if not status.pop(("accept_valid", "ffmt"), True):
             # Nothing compiles through ffmt here: every rejection is void.
             self.states["negative:accept_valid"] = "failed_to_compile"
             return
         for (name, kind), compiled in sorted(status.items()):
+            # "reason": ffmt's error names consteval_error or sycl_formattable.
+            if kind == "ffmt" and not compiled and not status.get((name, "reason")):
+                self.problems.append(
+                    f"negative:{name}: ffmt rejects it, but its error names neither "
+                    "consteval_error nor sycl_formattable: another error"
+                )
             if kind == "syntax" and not compiled:
                 self.problems.append(
                     f"negative:{name} is broken: it fails to compile even "
