@@ -8,8 +8,8 @@
 // and `omp parallel for` with -mp=gpu, compile it too.
 //
 // ffmt: the tests' PRINT macro (test/test_body.inc) is a generic lambda
-// written in the RUN target region (test/capture.hpp), so with nvc++
-// DEVICE_RUN runs the case in a lambda written before the region.
+// written in each RUN case, so the OpenMP DEVICE_RUN (test/capture.hpp)
+// runs the case in a lambda written before the target region.
 //
 // Seen with nvc++ 26.5 and 26.11 (x86-64, -gpu=cc80), at -O0 and -O2.
 // clang 23.1.6 (-fopenmp --offload-arch=sm_80 -O2) builds it; it exits 0.
