@@ -2109,10 +2109,10 @@ FMT_HD inline void write_float_rt(fmt_buf &out, T arg, const format_spec &spec, 
     if (spec.alt) { // '#' forces a point: "1" → "1.", "1e+20" → "1.e+20"
       int e = content_start;
       while (e < out.len && out.data[e] != '.' && out.data[e] != 'e') e++;
-      if ((e == out.len || out.data[e] == 'e') && out.len < fmt_buf::cap) {
+      if (e == out.len || out.data[e] == 'e') { // at the cap, its last char is cut
         for (int i = out.len; i > e; i--) out.data[i] = out.data[i - 1];
         out.data[e] = '.';
-        out.len++;
+        if (out.len < fmt_buf::cap) out.len++;
       }
     }
   } else {
