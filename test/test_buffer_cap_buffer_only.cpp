@@ -27,4 +27,13 @@ RUN(PRINT("{:^200s}\n", "x"));      // center align with truncation
 RUN(PRINT("{:.{}f}\n", 1.5, 1000));
 RUN(PRINT("{:.{}e}\n", 1.0 / 3.0, 5000));
 
+// ── Huge dynamic width and precision: used to overflow int ───────────────────
+// In pad_in_place (no padding, or a write far past the buffer) and in fmt_g.
+// A 2-byte fill, so that ffmt's cut (whole code points) and the reference's
+// (bytes) agree.
+RUN(PRINTLN("a{:>{}}", 42, std::numeric_limits<int>::max()));
+RUN(PRINTLN("{:0{}}", 42, std::numeric_limits<int>::max()));
+RUN(PRINT("{:.{}g}\n", 1e-4, std::numeric_limits<int>::max()));
+RUN(PRINTLN("{:é>{}}", 42, std::numeric_limits<int>::max()));
+
 #endif

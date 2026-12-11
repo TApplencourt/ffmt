@@ -238,9 +238,12 @@ struct ieee_subnormals {};
 // '\n' after the cut, as ffmt::println does. Only test_buffer_cap.cpp and
 // test_buffer_cap_buffer_only.cpp print that much. The specifiers path does
 // not cut: test/configs.json expects buffer_cap's cases to fail there.
-[[maybe_unused]] static std::string ffmt_reference(std::string text) {
-  if (text.size() > static_cast<size_t>(FFMT_BUFFER_SIZE)) text.resize(FFMT_BUFFER_SIZE);
-  return text;
+// format_to_n, not format: a width of INT_MAX would build gigabytes first.
+template <class... T>
+static std::string ffmt_reference(fmt::format_string<T...> f, T &&...args) {
+  char buf[FFMT_BUFFER_SIZE];
+  auto r = fmt::format_to_n(buf, sizeof buf, f, static_cast<T &&>(args)...);
+  return std::string(buf, r.size < sizeof buf ? r.size : sizeof buf);
 }
 
 // Sends stdout to an anonymous file from start() to stop(), which returns

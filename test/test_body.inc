@@ -21,7 +21,7 @@ void ffmt_reference_pass(tap_reporter &_t) {
   [[maybe_unused]] ieee_subnormals _ieee;  // {fmt} without FTZ/DAZ
 #define FFMT_STD_PATH
 #define PRINT(fmt_str, ...) \
-  std::cout << ffmt_reference(::fmt::format(fmt_str __VA_OPT__(,) __VA_ARGS__))
+  std::cout << ffmt_reference(fmt_str __VA_OPT__(,) __VA_ARGS__)
 #define PRINTLN(fmt_str, ...) PRINT(fmt_str __VA_OPT__(,) __VA_ARGS__) << '\n'
 #define RUN(...) do { _t.reference_begin(); \
   for (int _i = 0; _i < N; _i++) { __VA_ARGS__; } _t.reference_end(); } while (0)
