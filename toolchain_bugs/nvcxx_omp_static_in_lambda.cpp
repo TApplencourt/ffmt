@@ -14,7 +14,7 @@
 // are its static locals.
 //
 // ffmt: the sweeps (test/sweep_values.inc) read a static table, static to
-// avoid llvm#245290, and OpenMP DEVICE_RUN runs each case in a lambda
+// avoid llvm#245290, and the nvc++ ids run each case in a lambda
 // (test/capture.hpp): the sweeps and buffer_cap do not compile on 224 (-O0)
 // and fault on 225 (-O2).
 //
