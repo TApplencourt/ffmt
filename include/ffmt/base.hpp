@@ -1693,7 +1693,9 @@ FMT_HD inline void pad_in_place(fmt_buf &out, int content_start,
   int pad = width > total ? width - total : 0;
   int lpad = (align == '>') ? pad : (align == '^') ? pad / 2 : 0;
   int rpad = pad - lpad;
-  int prepend = lpad * fill.size + sign_n + prefix_n + zfill;
+  // A huge dynamic width must not overflow int: the output is cut at the cap.
+  int prepend = (lpad > fmt_buf::cap ? fmt_buf::cap : lpad) * fill.size + sign_n + prefix_n +
+                (zfill > fmt_buf::cap ? fmt_buf::cap : zfill);
 
   if (prepend > 0) {
     int end = fmt_buf::cap;
@@ -1955,6 +1957,7 @@ FMT_HD inline void fmt_g(fmt_buf &out, exact_decimal<LIMBS> &x, double val, int 
                          bool upper, bool alt) {
   if (prec == 0)
     prec = 1;
+  if (prec > (1 << 30)) prec = 1 << 30; // no int overflow in prec - 1 - e; cut at the cap anyway
   int start = out.len;
   // Without '#' the trailing zeros go, so do not write them: past the cap
   // they would push the exponent out of the buffer ({:.130g} of 1.5e-5).
