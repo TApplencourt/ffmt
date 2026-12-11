@@ -259,14 +259,12 @@ FMT_HD inline auto umul192_lower128(uint64_t x, uint128 y) noexcept -> uint128 {
 
 FMT_HD inline auto rotr(uint32_t n, uint32_t r) noexcept -> uint32_t {
   r &= 31;
-  if (r == 0) return n;
-  return (n >> r) | (n << (32 - r));
+  return (n >> r) | (n << ((32 - r) & 31));
 }
 
 FMT_HD inline auto rotr(uint64_t n, uint32_t r) noexcept -> uint64_t {
   r &= 63;
-  if (r == 0) return n;
-  return (n >> r) | (n << (64 - r));
+  return (n >> r) | (n << ((64 - r) & 63));
 }
 
 FMT_HD inline auto floor_log10_pow2(int e) noexcept -> int { return (e * 315653) >> 20; }
@@ -1800,8 +1798,10 @@ FMT_HD inline void pad_in_place(fmt_buf &out, int content_start,
   int pad = width > total ? width - total : 0;
   int lpad = (align == '>') ? pad : (align == '^') ? pad / 2 : 0;
   int rpad = pad - lpad;
-  int prepend = (lpad > fmt_buf::cap ? fmt_buf::cap : lpad) * fill.size + sign_n + prefix_n +
-                (zfill > fmt_buf::cap ? fmt_buf::cap : zfill);
+  unsigned raw = static_cast<unsigned>(lpad) * fill.size + sign_n + prefix_n + zfill;
+  int prepend = (lpad > fmt_buf::cap || zfill > fmt_buf::cap || raw > fmt_buf::cap)
+                    ? fmt_buf::cap + 1
+                    : static_cast<int>(raw);
 
   if (prepend > 0) {
     int end = fmt_buf::cap;
@@ -1979,6 +1979,8 @@ template <int LIMBS>
 FMT_HD inline bool put_fraction(fmt_buf &out, digit_writer &w, exact_decimal<LIMBS> &x,
                                 int prec, bool alt, bool pad_zeros = true) {
   if (prec > 0 || alt) out.push('.');
+  // The expansion is finite: once it runs out the rest is zeros and nothing
+  // needs rounding, so even a huge precision costs at most ~1100 steps.
   int i = 0;
   for (; i < prec && x.rest_nonzero(); i++) w.put(x.next());
   if (i < prec) {
@@ -2064,6 +2066,8 @@ FMT_HD inline void fmt_g(fmt_buf &out, exact_decimal<LIMBS> &x, double val,
                          int prec, bool upper, bool alt) {
   if (prec == 0)
     prec = 1;
+  // Keep prec - 1 - e in range at the fixed-notation boundary e >= -4.
+  if (prec > std::numeric_limits<int>::max() - 4) prec = std::numeric_limits<int>::max() - 4;
   int start = out.len;
   int e = fmt_sci(out, x, prec - 1, upper, alt, !alt);
   if (e >= -4 && e < prec) {
@@ -2421,11 +2425,7 @@ template <typename... Args>
 FMT_HD inline dyn_args resolve_dyn_args(const format_spec &spec, Args&&... args) {
   dyn_args dyn{spec.width, spec.precision};
   if (spec.width_arg >= 0) resolve_int_arg(spec.width_arg, dyn.w, args...);
-  if (spec.prec_arg >= 0) {
-    resolve_int_arg(spec.prec_arg, dyn.p, args...);
-    // Keep prec - 1 - e in range at the fixed-notation boundary e >= -4.
-    if (dyn.p > std::numeric_limits<int>::max() - 4) dyn.p = std::numeric_limits<int>::max() - 4;
-  }
+  if (spec.prec_arg >= 0) resolve_int_arg(spec.prec_arg, dyn.p, args...);
   return dyn;
 }
 
