@@ -27,7 +27,6 @@ RUN(PRINT("{}.......{}\n", FILL120, -1.5));                    // 1 left: the si
 RUN(PRINT("{}........{}\n", FILL120, -1.5));                   // full
 // Alternate hex prefix at the cap.
 RUN(PRINT("{}{:#X}\n", FILL120, ~0ull));                      // prefix + base 16
-#undef FILL120
 
 // ── Wide widths ───────────────────────────────────────────────────────────────
 // The truncation branches in pad_in_place.
@@ -59,5 +58,9 @@ SWEEP_DOUBLES_EXP("{:.17f}", SWEEP_FIXED_FITS, 0x7FF);
 #undef SWEEP_DOUBLES_EXP
 #undef SWEEP_FIXED_FITS
 #undef XORSHIFT
+
+// '#' adds a point to a shortest float that reaches the cap: "1.e+" (was "1e+2").
+RUN(PRINT("{}....{:#}\n", FILL120, 1e20));
+#undef FILL120
 
 #endif
