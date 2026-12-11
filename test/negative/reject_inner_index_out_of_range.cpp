@@ -10,7 +10,7 @@ template <> struct fmt::formatter<pt> {
 #elif !defined(NEG_SYNTAX_CHECK)
 template <> struct ffmt::formatter<pt> {
   static constexpr auto format(pt p) {
-    return ffmt::formatted<ffmt::detail::fixed_string{"{1}"}, unsigned>{{p.x}};
+    return ffmt::formatted<"{1}", unsigned>{{p.x}};
   }
 };
 #endif
