@@ -53,6 +53,7 @@ Each has a small reproducer in `toolchain_bugs/`.
 | `nvcc_float_literal_halfway.cpp` | nvcc, and nvc++: a float literal exactly halfway between two floats becomes the wrong one (`16777217.0f` is 16777218, not 16777216), in host and device code | not reported; fixed in nvcc 13.5.1, not in nvc++ 26.11 |
 | `nvcxx_omp_target_generic_lambda.cpp` | nvc++ `-mp=gpu`: a generic lambda written inside a target region crashes the front end (`assertion failed at: "lexical.h", line 3991 in get_last_token`) | not yet |
 | `nvcxx_omp_O2_lost_assignment.cpp` | nvc++ `-mp=gpu`, `-O2` and `-O3`: an assignment to a parameter (`if (prec == 0) prec = 1;`) is deleted from the device code; ffmt's `{:.0g}` then prints `3e+00` for 3.14 | not yet |
+| `nvcxx_omp_O2_Kieee_spurious_clamp.cpp` | nvc++ `-mp=gpu`, `-O2` and `-O3` with `-Kieee`: `if (prec > 1 << 30) prec = 1 << 30;` fires on a precision of 6 in the device code; `{:g}` of 3.14 then prints all its 51 fraction digits | not yet |
 | `nvcxx_omp_O2_lambda_param_through_identity.cpp` | nvc++ `-mp=gpu`, `-O2`: a lambda's `T&&` parameter passed on through an identity function is read from a bad address (`CUDA_ERROR_MISALIGNED_ADDRESS`) | not yet |
 | `nvcxx_omp_static_in_lambda.cpp` | nvc++ `-mp=gpu`: a static local in a lambda called in a target region is not supported, but only warned about (`W-1057`); `-O0` then emits device code its own backend rejects, `-O2` code that faults (clang runs it) | not yet |
 
