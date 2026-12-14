@@ -1965,7 +1965,6 @@ FMT_HD inline void fmt_g(fmt_buf &out, exact_decimal<LIMBS> &x, double val, int 
                          bool upper, bool alt) {
   if (prec == 0)
     prec = 1;
-  if (prec > (1 << 30)) prec = 1 << 30; // no int overflow in prec - 1 - e; cut at the cap anyway
   int start = out.len;
   // Without '#' the trailing zeros go, so do not write them: past the cap
   // they would push the exponent out of the buffer ({:.130g} of 1.5e-5).
@@ -2121,6 +2120,10 @@ FMT_HD inline void write_float_rt(fmt_buf &out, T arg, const format_spec &spec, 
     }
   } else {
     int prec = dyn_p >= 0 ? dyn_p : 6;
+    // No int overflow in fmt_g's prec - 1 - e; the output is cut at the cap
+    // anyway. Here, not in fmt_g, where nvc++ -O2 -Kieee fires it on a prec
+    // of 6 (toolchain_bugs/nvcxx_omp_O2_Kieee_spurious_clamp.cpp).
+    if (prec > (1 << 30)) prec = 1 << 30;
     double dv = widen_exact(val);
     // One exact_decimal for all three: it is the largest local array here.
     exact_decimal<sizeof(T) <= sizeof(float) ? 5 : 35> x(dv); // see exact_decimal
