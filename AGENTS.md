@@ -125,7 +125,7 @@ Reuse the existing framework; do not add a new test harness.
 - The tests use no condition but `FFMT_ID_<id>`. A test is
   `<file>:<number>` (`floats:104`), and each id's row in
   `test/configs.json` lists every test that is not expected to pass there:
-  `failed_to_compile` (its file does not build), `failed_to_run` (its
+  `failed_to_compile` (its file does not build), `failed_to_run_correctly` (its
   output differs, or it crashes), `compiled_but_not_run` (an earlier test
   of its file crashed the binary). A list holds one item per file, its
   tests as ranges (`floats:1-3,7`). The same lists hold `extra:<name>`, a
@@ -196,7 +196,7 @@ CI:
    ```
 
    It prints, per id, every test that is in another state than the config
-   says, e.g. `floats:137-139: expected passed, got failed_to_run`. The
+   says, e.g. `floats:137-139: expected passed, got failed_to_run_correctly`. The
    logs are `results/id-<n>/<file>.run.log` (TAP) and `<file>.build.log`.
 3. Accept, once you agree that those are the expected results:
 
