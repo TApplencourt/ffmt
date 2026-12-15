@@ -129,7 +129,9 @@ class CheckIdTest(unittest.TestCase):
         self.assertEqual(result.returncode, 1, result.stdout)
         self.assertIn("a:1: expected failed_to_compile, got passed", result.stdout)
         self.assertIn("b:1: expected failed_to_run_correctly, got passed", result.stdout)
-        self.assertIn("b:2: expected compiled_but_not_run, got failed_to_run_correctly", result.stdout)
+        self.assertIn(
+            "b:2: expected compiled_but_not_run, got failed_to_run_correctly", result.stdout
+        )
         self.assertIn(
             "matched expected states: 0 failed_to_compile, 0 failed_to_run_correctly, 0 compiled_but_not_run",
             result.stdout,
