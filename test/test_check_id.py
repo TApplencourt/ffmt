@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-EMPTY = {"failed_to_compile": [], "failed_to_run": [], "compiled_but_not_run": []}
+EMPTY = {"failed_to_compile": [], "failed_to_run_correctly": [], "compiled_but_not_run": []}
 
 
 def config(commit="abc", goal="test", fmt="f00"):
@@ -121,17 +121,19 @@ class CheckIdTest(unittest.TestCase):
 
     def test_mixed_state_mismatches_preserve_ids_and_counts(self):
         self.configure(
-            failed_to_compile=["a:1"], failed_to_run=["b:1"], compiled_but_not_run=["b:2"]
+            failed_to_compile=["a:1"], failed_to_run_correctly=["b:1"], compiled_but_not_run=["b:2"]
         )
         self.write("tests.log", "0 build a\n0 build b\n0 run a\n88 run b\n")
         self.write("b.run.log", tap(2, not_ok=[2]))
         result = self.check()
         self.assertEqual(result.returncode, 1, result.stdout)
         self.assertIn("a:1: expected failed_to_compile, got passed", result.stdout)
-        self.assertIn("b:1: expected failed_to_run, got passed", result.stdout)
-        self.assertIn("b:2: expected compiled_but_not_run, got failed_to_run", result.stdout)
+        self.assertIn("b:1: expected failed_to_run_correctly, got passed", result.stdout)
         self.assertIn(
-            "matched expected states: 0 failed_to_compile, 0 failed_to_run, 0 compiled_but_not_run",
+            "b:2: expected compiled_but_not_run, got failed_to_run_correctly", result.stdout
+        )
+        self.assertIn(
+            "matched expected states: 0 failed_to_compile, 0 failed_to_run_correctly, 0 compiled_but_not_run",
             result.stdout,
         )
         self.assertIn("unexpected state differences: 3", result.stdout)
@@ -144,11 +146,11 @@ class CheckIdTest(unittest.TestCase):
         self.write("a.run.log", tap(3, not_ok=[2]))
         result = self.check()
         self.assertEqual(result.returncode, 1)
-        self.assertIn("a:2: expected passed, got failed_to_run", result.stdout)
-        self.configure(failed_to_run=["a:2"])
+        self.assertIn("a:2: expected passed, got failed_to_run_correctly", result.stdout)
+        self.configure(failed_to_run_correctly=["a:2"])
         self.assertEqual(self.check().returncode, 0)
-        self.configure(failed_to_run=["a:2", "b:1"])
-        self.assertIn("b:1: expected failed_to_run, got passed", self.check().stdout)
+        self.configure(failed_to_run_correctly=["a:2", "b:1"])
+        self.assertIn("b:1: expected failed_to_run_correctly, got passed", self.check().stdout)
 
     def test_file_that_does_not_build(self):
         self.write("tests.log", "1 build a\n0 build b\n0 run b\n")
@@ -160,35 +162,35 @@ class CheckIdTest(unittest.TestCase):
         self.write("tests.log", "0 build a\n0 build b\n88 run a\n88 run b\n")
         self.write("a.run.log", tap(3, not_ok=[1, 3]))
         self.write("b.run.log", tap(2, not_ok=[1, 2]))
-        self.configure(failed_to_run=["a:1,3", "b:1-2"])
+        self.configure(failed_to_run_correctly=["a:1,3", "b:1-2"])
         result = self.check()
         self.assertEqual(result.returncode, 0, result.stdout)
-        self.configure(failed_to_run=["a:1-3", "b:1-2"])
-        self.assertIn("a:2: expected failed_to_run, got passed", self.check().stdout)
+        self.configure(failed_to_run_correctly=["a:1-3", "b:1-2"])
+        self.assertIn("a:2: expected failed_to_run_correctly, got passed", self.check().stdout)
 
     def test_crash_names_its_test_and_those_not_run(self):
         self.write("tests.log", "0 build a\n0 build b\n139 run a\n0 run b\n")
         self.write("a.run.log", tap(3, stop_in=2))
         result = self.check()
-        self.assertIn("a:2: expected passed, got failed_to_run", result.stdout)
+        self.assertIn("a:2: expected passed, got failed_to_run_correctly", result.stdout)
         self.assertIn("a:3: expected passed, got compiled_but_not_run", result.stdout)
-        self.configure(failed_to_run=["a:2"], compiled_but_not_run=["a:3"])
+        self.configure(failed_to_run_correctly=["a:2"], compiled_but_not_run=["a:3"])
         result = self.check()
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertIn(
-            "matched expected states: 0 failed_to_compile, 1 failed_to_run, 1 compiled_but_not_run",
+            "matched expected states: 0 failed_to_compile, 1 failed_to_run_correctly, 1 compiled_but_not_run",
             result.stdout,
         )
         self.assertIn("unexpected state differences: 0", result.stdout)
 
     def test_incomplete_artifact_is_not_an_unexpected_pass(self):
-        self.configure(failed_to_run=["a:2"])
+        self.configure(failed_to_run_correctly=["a:2"])
         (self.logs / "a.run.log").unlink()
         result = self.check()
         self.assertEqual(result.returncode, 1, result.stdout)
         self.assertIn("no results/id-001/a.run.log", result.stdout)
         self.assertIn("unexpected state differences: 0", result.stdout)
-        self.assertNotIn("a:2: expected failed_to_run, got passed", result.stdout)
+        self.assertNotIn("a:2: expected failed_to_run_correctly, got passed", result.stdout)
 
     def test_what_no_state_can_express_always_fails(self):
         for name, contents, message in [
@@ -232,7 +234,7 @@ class CheckIdTest(unittest.TestCase):
             "0 syntax reject_x\n1 fmt reject_x\n0 ffmt reject_x\n",
         )
         result = self.check()
-        self.assertIn("extra:readme: expected passed, got failed_to_run", result.stdout)
+        self.assertIn("extra:readme: expected passed, got failed_to_run_correctly", result.stdout)
         self.assertIn("extra:other: expected passed, got failed_to_compile", result.stdout)
         self.assertIn(
             "negative:accept_valid: expected passed, got failed_to_compile", result.stdout
@@ -242,7 +244,7 @@ class CheckIdTest(unittest.TestCase):
     def test_build_only_run_checks_only_what_it_built(self):
         self.write("config.txt", config(goal="build"))
         self.write("tests.log", "1 build a\n0 build b\n")
-        self.configure(failed_to_compile=["a:1", "a:2", "a:3"], failed_to_run=["b:1"])
+        self.configure(failed_to_compile=["a:1", "a:2", "a:3"], failed_to_run_correctly=["b:1"])
         self.assertEqual(self.check().returncode, 0)
 
     def test_accept_rewrites_the_row_and_the_counts(self):
@@ -260,7 +262,7 @@ class CheckIdTest(unittest.TestCase):
                 "previous_main_commit": self.main(),
                 "device": "gpu",
                 "failed_to_compile": ["b:1-2"],
-                "failed_to_run": ["a:1,3"],
+                "failed_to_run_correctly": ["a:1,3"],
                 "compiled_but_not_run": ["a:4"],
             },
         )
@@ -354,7 +356,7 @@ class CheckIdTest(unittest.TestCase):
         self.write("config.txt", config(commit=self.commit()))
         self.write("tests.log", "0 build a\n0 build b\n88 run a\n")
         self.assertIn("not accepted", self.check("--accept-and-update-config").stdout)
-        self.assertEqual(self.row()["failed_to_run"], [])
+        self.assertEqual(self.row()["failed_to_run_correctly"], [])
 
     def test_accept_needs_results_of_this_tree(self):
         accept = lambda: self.check("--accept-and-update-config")

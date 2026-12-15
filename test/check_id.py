@@ -12,10 +12,10 @@
 Reads results/id-<id>/ (written by test/run_id.sh, or unpacked from a CI
 artifact) and gives every test one state:
 
-    passed                it ran and printed what {fmt} prints
-    failed_to_compile     its file did not build
-    failed_to_run         it ran and printed something else, or crashed
-    compiled_but_not_run  an earlier test of its file crashed the binary
+    passed                   it ran and printed what {fmt} prints
+    failed_to_compile        its file did not build
+    failed_to_run_correctly  it ran and printed something else, or crashed
+    compiled_but_not_run     an earlier test of its file crashed the binary
 
 A test is <file>:<number> (floats:104 is the 104th RUN of
 test/test_floats.cpp); test/configs.json writes the tests of a file as one
@@ -62,9 +62,9 @@ import sys
 
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 CONFIGS, TESTS = "test/configs.json", "test/tests.json"
-STATES = ("failed_to_compile", "failed_to_run", "compiled_but_not_run")
+STATES = ("failed_to_compile", "failed_to_run_correctly", "compiled_but_not_run")
 FIELDS = ("id", "notes", "ci", "goal", "previous_main_commit", "device")  # of a row, before STATES
-STATE_OF_STEP = {"build": "failed_to_compile", "run": "failed_to_run"}
+STATE_OF_STEP = {"build": "failed_to_compile", "run": "failed_to_run_correctly"}
 TEST_FAILED = 88  # test/capture.hpp: ran to the end, some test failed
 
 
@@ -222,7 +222,7 @@ class Results:
         count = self.counts[name] = int(plan.group(1))
         result = {int(n): r for r, n in re.findall(r"^(ok|not ok) (\d+) - ", log, re.MULTILINE)}
         failed = [n for n, r in result.items() if r == "not ok"]
-        self.set(name, failed, "failed_to_run")
+        self.set(name, failed, "failed_to_run_correctly")
         finished = sorted(result) == list(range(1, count + 1))
         if finished and status == (TEST_FAILED if failed else 0):
             return
@@ -234,7 +234,7 @@ class Results:
             )
             return
         # It died in test `last`: that one failed, the ones after it did not run.
-        self.set(name, [last], "failed_to_run")
+        self.set(name, [last], "failed_to_run_correctly")
         self.set(name, range(last + 1, count + 1), "compiled_but_not_run")
 
     def negative(self):

@@ -23,7 +23,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [
+    "failed_to_run_correctly": [
       "buffer_cap:1-23",
       "complex_layouts:1-9",
       "strings:11"
@@ -41,7 +41,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -68,7 +68,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [
+    "failed_to_run_correctly": [
       "buffer_cap:1-23",
       "complex_layouts:1-9",
       "strings:11"
@@ -86,7 +86,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -113,7 +113,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [
+    "failed_to_run_correctly": [
       "buffer_cap:1-23",
       "complex_layouts:1-9",
       "strings:11"
@@ -144,7 +144,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [
+    "failed_to_run_correctly": [
       "buffer_cap:1-23",
       "complex_layouts:1-9",
       "strings:11"
@@ -162,7 +162,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -176,7 +176,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -203,7 +203,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [
+    "failed_to_run_correctly": [
       "buffer_cap:1-23",
       "complex_layouts:1-9",
       "strings:11"
@@ -234,7 +234,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [
+    "failed_to_run_correctly": [
       "buffer_cap:1-23",
       "complex_layouts:1-9",
       "strings:11"
@@ -252,7 +252,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -266,7 +266,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -293,7 +293,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [
+    "failed_to_run_correctly": [
       "buffer_cap:1-23",
       "complex_layouts:1-9",
       "fast_math:8,15",
@@ -313,7 +313,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -321,7 +321,7 @@
     "notes": "host clang++ 23 (ubuntu-26.04), specifiers path, coverage instrumentation, -O2, no fast-math",
     "previous_main_commit": "N/A",
     "failed_to_compile": [],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -329,7 +329,7 @@
     "notes": "host clang++ 23 (ubuntu-26.04), buffer path, coverage instrumentation, -O2, no fast-math",
     "previous_main_commit": "N/A",
     "failed_to_compile": [],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -342,7 +342,7 @@
       "sycl_types:1-8",
       "sycl_usm_string:1"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -369,7 +369,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [
+    "failed_to_run_correctly": [
       "buffer_cap:1-23",
       "complex_layouts:1-9",
       "strings:11"
@@ -400,7 +400,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [
+    "failed_to_run_correctly": [
       "buffer_cap:1-23",
       "complex_layouts:1-9",
       "strings:11"
@@ -418,7 +418,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -432,7 +432,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -459,7 +459,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [
+    "failed_to_run_correctly": [
       "buffer_cap:1-23",
       "complex_layouts:1-9",
       "strings:11"
@@ -490,7 +490,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [
+    "failed_to_run_correctly": [
       "buffer_cap:1-23",
       "complex_layouts:1-9",
       "strings:11"
@@ -508,7 +508,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -522,7 +522,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -536,7 +536,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -550,7 +550,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -577,7 +577,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [
+    "failed_to_run_correctly": [
       "bools:1",
       "buffer_cap:1",
       "complex_layouts:1-9",
@@ -618,7 +618,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [
+    "failed_to_run_correctly": [
       "buffer_cap:1",
       "complex_layouts:1-9",
       "extra:readme1_omp",
@@ -653,7 +653,7 @@
       "signed_radix:1-19",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [
+    "failed_to_run_correctly": [
       "bools:1",
       "buffer_cap:1",
       "complex_layouts:1-9",
@@ -692,7 +692,7 @@
       "signed_radix:1-19",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [
+    "failed_to_run_correctly": [
       "buffer_cap:1",
       "complex_layouts:1-9",
       "extra:readme1_sycl",
@@ -727,7 +727,7 @@
       "signed_radix:1-19",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [
+    "failed_to_run_correctly": [
       "bools:1",
       "buffer_cap:1",
       "complex_layouts:1-9",
@@ -766,7 +766,7 @@
       "signed_radix:1-19",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [
+    "failed_to_run_correctly": [
       "buffer_cap:1",
       "complex_layouts:1-9",
       "extra:readme1_sycl",
@@ -803,7 +803,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [
+    "failed_to_run_correctly": [
       "bools:1",
       "buffer_cap:1",
       "complex_layouts:1-9",
@@ -844,7 +844,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [
+    "failed_to_run_correctly": [
       "buffer_cap:1",
       "complex_layouts:1-9",
       "extra:readme1_omp",
@@ -879,7 +879,7 @@
       "signed_radix:1-19",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -906,7 +906,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -931,7 +931,7 @@
       "signed_radix:1-19",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [
+    "failed_to_run_correctly": [
       "bools:1",
       "buffer_cap:1",
       "complex_layouts:1-9",
@@ -970,7 +970,7 @@
       "signed_radix:1-19",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [
+    "failed_to_run_correctly": [
       "buffer_cap:1",
       "complex_layouts:1-9",
       "extra:readme1_sycl",
@@ -994,7 +994,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -1008,7 +1008,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -1034,7 +1034,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [
+    "failed_to_run_correctly": [
       "bools:1",
       "buffer_cap:1",
       "complex_layouts:1-9",
@@ -1074,7 +1074,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [
+    "failed_to_run_correctly": [
       "buffer_cap:1",
       "complex_layouts:1-9",
       "extra:readme1_sycl",
@@ -1098,7 +1098,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -1112,7 +1112,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -1126,7 +1126,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -1140,7 +1140,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -1154,7 +1154,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -1168,7 +1168,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -1182,7 +1182,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -1196,7 +1196,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -1210,7 +1210,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -1224,7 +1224,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -1238,7 +1238,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -1252,7 +1252,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -1266,7 +1266,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -1280,7 +1280,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -1294,7 +1294,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -1308,7 +1308,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -1322,7 +1322,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -1336,7 +1336,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -1350,7 +1350,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -1364,7 +1364,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -1376,7 +1376,7 @@
     "failed_to_compile": [
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -1388,7 +1388,7 @@
     "failed_to_compile": [
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -1402,7 +1402,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -1416,7 +1416,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -1437,7 +1437,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [
+    "failed_to_run_correctly": [
       "float_literal_halfway:1"
     ],
     "compiled_but_not_run": []
@@ -1453,7 +1453,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [
+    "failed_to_run_correctly": [
       "buffer_cap:20",
       "fill:32",
       "float_literal_halfway:1",
@@ -1489,7 +1489,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -1503,7 +1503,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -1517,7 +1517,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -1531,7 +1531,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -1545,7 +1545,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -1559,7 +1559,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -1571,7 +1571,7 @@
     "failed_to_compile": [
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -1583,7 +1583,7 @@
     "failed_to_compile": [
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -1597,7 +1597,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -1611,7 +1611,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -1625,7 +1625,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -1639,7 +1639,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -1654,7 +1654,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -1668,7 +1668,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   },
   {
@@ -1682,7 +1682,7 @@
       "sycl_usm_string:1",
       "to_underlying:1-2"
     ],
-    "failed_to_run": [],
+    "failed_to_run_correctly": [],
     "compiled_but_not_run": []
   }
 ]
