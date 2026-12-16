@@ -25,12 +25,12 @@
     int e = static_cast<int>(b >> 52 & 0x7FF);                                   \
     if (e >= (lo) && e < (hi)) { PRINTLN(fmt, __builtin_bit_cast(double, b)); n++; } \
   }                                                                              \
-  /* 10^j by products, exact for j < 8: no table, neither a local one     */ \
+  /* 10^j from the bits of j, exact for j < 8: no table, neither a local one */ \
   /* (llvm#245290) nor a static one (toolchain_bugs/nvcxx_omp_static_in_lambda). */ \
   for (int i = 0; i < 200; i++) {                /* k / 10^j and (k + 0.5) / 2^j */ \
     double k = static_cast<double>(XORSHIFT(st) % 100000);                       \
-    double p10 = 1;                                                              \
-    for (int j = static_cast<int>(XORSHIFT(st) % 8); j > 0; j--) p10 *= 10;      \
+    unsigned j = static_cast<unsigned>(XORSHIFT(st) % 8);                        \
+    double p10 = (j & 1 ? 1e1 : 1) * (j & 2 ? 1e2 : 1) * (j & 4 ? 1e4 : 1);     \
     PRINTLN(fmt, k / p10);                                                       \
     PRINTLN(fmt, (k + 0.5) / static_cast<double>(1u << (XORSHIFT(st) % 12)));    \
   })
