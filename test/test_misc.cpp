@@ -37,22 +37,6 @@ RUN(PRINT("{:x}\n", 0u));
 RUN(PRINT("{:X}\n", 0u));
 RUN(PRINT("{:o}\n", 0u));
 
-// Pointer formatting — fixed-value casts so host and device produce
-// identical addresses (no real &x: device address would diverge from the
-// host {fmt} reference).
-RUN(PRINT("{}\n",         reinterpret_cast<void*>(0xdeadbeef)));
-RUN(PRINT("{:p}\n",       reinterpret_cast<void*>(0xcafef00d)));
-RUN(PRINT("[{:>20p}]\n",  reinterpret_cast<void*>(0xdeadbeef)));
-RUN(PRINT("[{:<20p}]\n",  reinterpret_cast<void*>(0xdeadbeef)));
-// {:p} on a char pointer prints the address, as {fmt} does (std::format
-// rejects it; this used to be a negative test).
-RUN(PRINT("{:p}\n",       reinterpret_cast<const char*>(0xdeadbeef)));
-RUN(PRINT("[{:>20p}]\n",  reinterpret_cast<const char*>(0xcafef00d)));
-// Pointers are right-aligned by default (the buffer path left-aligned them).
-RUN(PRINT("[{:20}]\n",    reinterpret_cast<void*>(0xdeadbeef)));
-RUN(PRINT("[{:20p}]\n",   reinterpret_cast<void*>(0xdeadbeef)));
-RUN(PRINT("[{:20p}]\n",   reinterpret_cast<const char*>(0xdeadbeef)));
-
 // No arguments: on the specifiers path the literal is printed through "%s"
 // ('%' kept as is: it used to come out doubled, "100%%").
 RUN(PRINT("no args\n"));
@@ -60,16 +44,9 @@ RUN(PRINT("100% {{braces}} %d %s %%\n"));
 RUN(PRINTLN(""));
 RUN(PRINTLN("}}{{"));
 
-// ── Misc ──────────────────────────────────────────────────────────────────────
-// Null-pointer formatting — {fmt} prints "0x0" on both paths.
-RUN(PRINT("{}\n",         static_cast<void*>(nullptr)));
-RUN(PRINT("{:p}\n",       static_cast<void*>(nullptr)));
-
 // ── Type-instantiation coverage ───────────────────────────────────────────────
 RUN(PRINT("{:o}\n", static_cast<uint64_t>(0xDEADBEEFCAFEULL)));
 
-// nullptr, as a null void*: "0x0".
-RUN(PRINT("{}\n", nullptr));
-RUN(PRINT("{:p}\n", nullptr));
+// Pointers: test_pointer.cpp.
 
 #endif

@@ -12,7 +12,7 @@
 // ffmt: the tests' PRINT (test/test_body.inc) is a lambda that hands each
 // argument to ffmt through test_arg, which returns pointers and strings by
 // T&& like id here: on the nvc++ -O2 id (225) the pointer and null-string
-// cases fault (fill:32, misc:18, null_string:1). ffmt alone prints them right.
+// cases fault (fill:32, pointer:1, null_string:1). ffmt alone prints them right.
 //
 // Seen with nvc++ 26.11 (x86-64), on an A100 (-gpu=cc80).
 //
