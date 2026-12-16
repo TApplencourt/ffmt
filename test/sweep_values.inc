@@ -25,11 +25,13 @@
     int e = static_cast<int>(b >> 52 & 0x7FF);                                   \
     if (e >= (lo) && e < (hi)) { PRINTLN(fmt, __builtin_bit_cast(double, b)); n++; } \
   }                                                                              \
-  /* static avoids llvm#245290's invalid OpenMP NVPTX local-address rewrite. */ \
-  static const double p10[] = {1e0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7};       \
+  /* 10^j by products, exact for j < 8: no table, neither a local one     */ \
+  /* (llvm#245290) nor a static one (toolchain_bugs/nvcxx_omp_static_in_lambda). */ \
   for (int i = 0; i < 200; i++) {                /* k / 10^j and (k + 0.5) / 2^j */ \
     double k = static_cast<double>(XORSHIFT(st) % 100000);                       \
-    PRINTLN(fmt, k / p10[XORSHIFT(st) % 8]);                                     \
+    double p10 = 1;                                                              \
+    for (int j = static_cast<int>(XORSHIFT(st) % 8); j > 0; j--) p10 *= 10;      \
+    PRINTLN(fmt, k / p10);                                                       \
     PRINTLN(fmt, (k + 0.5) / static_cast<double>(1u << (XORSHIFT(st) % 12)));    \
   })
 #define SWEEP_FLOATS(fmt) RUN(                                                   \
