@@ -1450,12 +1450,12 @@
       "fill:32",
       "float_literal_halfway:1",
       "floats:69-70",
-      "misc:18",
-      "null_string:1"
+      "null_string:1",
+      "pointer:1"
     ],
     "compiled_but_not_run": [
-      "misc:19-35",
-      "null_string:2-3"
+      "null_string:2-3",
+      "pointer:2-13"
     ]
   },
   {
