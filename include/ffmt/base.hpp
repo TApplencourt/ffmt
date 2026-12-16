@@ -1340,27 +1340,33 @@ consteval printf_fmt_buf build_printf_fmt() {
   return buf;
 }
 
-template <typename T> constexpr int shortest_fixed_limit =
-    std::numeric_limits<T>::max_digits10 + 3;
+// Shortest digits with P significant digits print as %.Pg, which is fixed
+// or scientific where {fmt} is, except: integers with trailing zeros below
+// exp_upper (1000, %.0f), and exponents in [exp_upper, P) (%.{P-1}e).
+// Infinity and NaN take %.1g. 19 formats for double, 12 for float.
+template <typename T> constexpr int shortest_scientific_start =
+    1 + std::numeric_limits<T>::max_digits10;
 template <typename T> constexpr int shortest_choice_count =
-    2 + shortest_fixed_limit<T> + std::numeric_limits<T>::max_digits10;
+    shortest_scientific_start<T> + std::numeric_limits<T>::max_digits10 -
+    dragonbox::exp_upper<T>();
 
-// Select a fixed/scientific conversion and a constant precision. printf then
-// rounds the original value exactly as Dragonbox did, without a computed
-// string or a runtime-precision argument (both broken on Intel GPUs).
+// Select a conversion and a constant precision. printf then rounds the
+// original value exactly as Dragonbox did, without a computed string or a
+// runtime-precision argument (both broken on Intel GPUs).
 template <typename T> FMT_HD inline int shortest_choice(T value) {
   using bits_type = std::conditional_t<sizeof(T) == 4, uint32_t, uint64_t>;
   constexpr bits_type sign_bit = bits_type(1) << (sizeof(T) * 8 - 1);
   bits_type bits = __builtin_bit_cast(bits_type, value);
   T magnitude = __builtin_bit_cast(T, static_cast<bits_type>(bits & ~sign_bit));
   constexpr bits_type exponent_mask = dragonbox::exponent_mask<T>();
-  if ((bits & exponent_mask) == exponent_mask) return 0;
+  if ((bits & exponent_mask) == exponent_mask) return 1;
   auto dec = dragonbox::to_decimal(magnitude);
   int digits = dragonbox::count_digits(dec.significand);
   int exponent = dec.exponent + digits - 1;
-  if (exponent >= -4 && exponent < dragonbox::exp_upper<T>())
-    return 1 + (dec.exponent < 0 ? -dec.exponent : 0);
-  return 2 + shortest_fixed_limit<T> + digits - 1;
+  if (exponent >= dragonbox::exp_upper<T>())
+    return exponent < digits ? shortest_scientific_start<T> + exponent - dragonbox::exp_upper<T>()
+                             : digits;
+  return exponent >= -4 && exponent >= digits ? 0 : digits;
 }
 
 // How one placeholder is printed: its printf conversion and argument.
@@ -1375,17 +1381,17 @@ template <typename U, format_spec Spec> struct conversion {
   template <int Choice> static consteval auto format() {
     if constexpr (shortest) {
       static_assert(Choice >= 0 && Choice < shortest_choice_count<U>);
-      constexpr int scientific_start = 2 + shortest_fixed_limit<U>;
       constexpr format_spec selected = [] {
         format_spec result = Spec;
         if constexpr (Choice == 0) {
-          result.type = 'g';
-        } else if constexpr (Choice < scientific_start) {
           result.type = 'f';
-          result.precision = Choice - 1;
+          result.precision = 0;
+        } else if constexpr (Choice < shortest_scientific_start<U>) {
+          result.type = 'g';
+          result.precision = Choice;
         } else {
           result.type = 'e';
-          result.precision = Choice - scientific_start;
+          result.precision = Choice - shortest_scientific_start<U> + dragonbox::exp_upper<U>();
         }
         return result;
       }();
