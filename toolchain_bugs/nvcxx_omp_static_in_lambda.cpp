@@ -13,10 +13,10 @@
 // function called in a target region is implicitly declare target, and so
 // are its static locals.
 //
-// ffmt: the sweeps (test/sweep_values.inc) read a static table, static to
-// avoid llvm#245290, and the nvc++ ids run each case in a lambda
-// (test/capture.hpp): the sweeps and buffer_cap do not compile on 224 (-O0)
-// and fault on 225 (-O2).
+// ffmt's tests hit it: the sweeps (test/sweep_values.inc) read a static table
+// (static to avoid llvm#245290), and the nvc++ ids run each case in a lambda
+// (test/capture.hpp), so the sweeps and buffer_cap did not compile on 224
+// (-O0) and faulted on 225 (-O2), until the sweeps computed 10^j instead.
 //
 // Seen with nvc++ 26.11 (x86-64), on an A100 (-gpu=cc80).
 //
