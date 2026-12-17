@@ -1343,23 +1343,15 @@ consteval printf_fmt_buf build_printf_fmt() {
 // Default floats ("{}"): printf prints the shortest digits D (P digits,
 // decimal exponent X) through one of a few formats of constant precision,
 // picked at run time; a computed string or a runtime precision (%.*g) does
-// not work on Intel GPUs. Each scheme lists its formats; prepare() runs
-// Dragonbox once and returns the index of the format that prints D, and
-// the printf arguments.
+// not work on Intel GPUs. Each scheme lists its formats; args() runs
+// Dragonbox once, sets choice to the index of the format that prints D, and
+// returns the printf arguments, of the same types for every choice.
 struct shortest_format {
   char type;
   int precision;
   const char *suffix = ""; // printed after the conversion
   int suffix_width = 0;    // what the suffix prints, taken off the field width
 };
-
-template <typename Tuple> struct shortest_prepared {
-  int choice; // index into the scheme's formats
-  Tuple args; // the printf arguments, the same types for every choice
-};
-template <typename Tuple> FMT_HD inline auto prepared(int choice, Tuple args) {
-  return shortest_prepared<Tuple>{choice, args};
-}
 
 // What Dragonbox finds for a float: P and X of its shortest digits D.
 // Infinity and NaN get p = 1, x = 0, which each scheme prints through %g.
@@ -1404,13 +1396,13 @@ template <typename T> struct shortest_exact {
     f.back() = {'f', 0};
     return f;
   }();
-  FMT_HD static auto prepare(T value) {
+  FMT_HD static auto args(T value, int &choice) {
     auto d = shortest_digits<T>::of(value);
-    int choice = d.x >= exp_up && d.x < d.p ? max_p + d.p - 1 - exp_up
-                 : d.finite && d.x >= -4 && d.x < exp_up && d.x >= d.p
-                     ? static_cast<int>(formats.size()) - 1
-                     : d.p - 1;
-    return prepared(choice, std::tuple(widen_exact(value)));
+    choice = d.x >= exp_up && d.x < d.p ? max_p + d.p - 1 - exp_up
+             : d.finite && d.x >= -4 && d.x < exp_up && d.x >= d.p
+                 ? static_cast<int>(formats.size()) - 1
+                 : d.p - 1;
+    return std::tuple(widen_exact(value));
   }
 };
 
@@ -1426,14 +1418,15 @@ struct shortest_double {
   static constexpr shortest_format formats[] = {
       {'g', 15, "%.0d"}, {'g', 16, "%.0d"}, {'g', 17, "%.0d"}, {'e', 16, "%.0d"},
       {'g', 15, "e%d", 5}}; // "e-3xx"
-  FMT_HD static auto prepare(double value) {
+  FMT_HD static auto args(double value, int &choice) {
     auto d = shortest_digits<double>::of(value);
     if (d.subnormal && d.p <= 15) {
+      choice = split;
       double m = static_cast<double>(d.significand) / pow10_double(d.p - 1); // exact operands
-      return prepared(split, std::tuple(d.negative ? -m : m, d.x));
+      return std::tuple(d.negative ? -m : m, d.x);
     }
-    int choice = d.p == 17 ? (d.x == 16 ? e16 : g17) : d.p == 16 || d.x == 15 ? g16 : g15;
-    return prepared(choice, std::tuple(value, 0));
+    choice = d.p == 17 ? (d.x == 16 ? e16 : g17) : d.p == 16 || d.x == 15 ? g16 : g15;
+    return std::tuple(value, 0);
   }
 };
 
@@ -1444,14 +1437,14 @@ struct shortest_float {
   static_assert(std::numeric_limits<float>::max_digits10 == 9 && dragonbox::exp_upper<float>() == 7);
   enum : int { g9, g7, e7, e8 };
   static constexpr shortest_format formats[] = {{'g', 9}, {'g', 7}, {'e', 7}, {'e', 8}};
-  FMT_HD static auto prepare(float value) {
+  FMT_HD static auto args(float value, int &choice) {
     auto d = shortest_digits<float>::of(value);
-    int choice = d.x < 7 ? g9 : d.p <= 7 ? g7 : d.p == 8 ? e7 : e8;
-    if (!d.finite) return prepared(choice, std::tuple(widen_exact(value)));
+    choice = d.x < 7 ? g9 : d.p <= 7 ? g7 : d.p == 8 ? e7 : e8;
+    if (!d.finite) return std::tuple(widen_exact(value));
     int k = d.x - d.p + 1;
     double m = static_cast<double>(d.significand);
     m = k < 0 ? m / pow10_double(-k) : m * pow10_double(k);
-    return prepared(choice, std::tuple(d.negative ? -m : m));
+    return std::tuple(d.negative ? -m : m);
   }
 };
 
@@ -1501,8 +1494,11 @@ template <typename U, format_spec Spec> struct conversion {
       !(std::signed_integral<U> && (type == 'x' || type == 'X' || type == 'o')) &&
       !(Spec.alt && (type == 'x' || type == 'X') &&
         (std::signed_integral<U> || Spec.width != 0 || Spec.align));
-  static auto args(U v) { // not shortest: see scheme::prepare
-    if constexpr (type == 'p' && Spec.width == 0 && !Spec.align)
+  // choice: where a default float's format index goes.
+  static auto args(U v, [[maybe_unused]] int *choice) {
+    if constexpr (shortest)
+      return scheme::args(v, *choice);
+    else if constexpr (type == 'p' && Spec.width == 0 && !Spec.align)
       return std::tuple(static_cast<std::conditional_t<wide, unsigned long long, unsigned>>(
           reinterpret_cast<std::uintptr_t>(v)));
     else
@@ -1569,16 +1565,9 @@ inline auto printf_args(const std::tuple<Args...> &args, std::array<int, N> &cho
     return std::tuple<>();
   } else {
     using C = conversion<arg_t<P, Args...>, P::spec>;
-    if constexpr (C::shortest) {
-      auto p = C::scheme::prepare(std::get<P::index>(args));
-      choices[ShortestIdx] = p.choice;
-      return std::tuple_cat(
-          p.args, printf_args<Fmt, P::info.close + 1, P::next_auto, ShortestIdx + 1>(args, choices));
-    } else {
-      return std::tuple_cat(C::args(std::get<P::index>(args)),
-                            printf_args<Fmt, P::info.close + 1, P::next_auto, ShortestIdx>(
-                                args, choices));
-    }
+    return std::tuple_cat(
+        C::args(std::get<P::index>(args), choices.data() + ShortestIdx),
+        printf_args<Fmt, P::info.close + 1, P::next_auto, ShortestIdx + C::shortest>(args, choices));
   }
 }
 
@@ -1654,16 +1643,15 @@ template <fixed_string Fmt, typename P, auto Choices, int Choice, bool AtRunTime
           typename... Args, typename Tuple, size_t N>
 inline auto select_shortest(const std::array<int, N> &picked, const Tuple &converted) {
   constexpr auto choices = append_choice<Choices, Choice>();
-  constexpr int selected_index = Choices.size();
   if constexpr (Choice + 1 == std::size(conversion<arg_t<P, Args...>, P::spec>::scheme::formats))
     return dispatch<Fmt, P::info.close + 1, P::next_auto, choices, AtRunTime, Args...>(picked,
                                                                                       converted);
   else if constexpr (AtRunTime)
-    return picked[selected_index] == Choice
+    return picked[Choices.size()] == Choice
                ? dispatch<Fmt, P::info.close + 1, P::next_auto, choices, true, Args...>(
                      picked, converted)
                : select_shortest<Fmt, P, Choices, Choice + 1, true, Args...>(picked, converted);
-  else if (picked[selected_index] == Choice)
+  else if (picked[Choices.size()] == Choice)
     dispatch<Fmt, P::info.close + 1, P::next_auto, choices, false, Args...>(picked, converted);
   else
     select_shortest<Fmt, P, Choices, Choice + 1, false, Args...>(picked, converted);
