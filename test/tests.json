@@ -49,5 +49,6 @@
   "strings": 16,
   "sycl_types": 8,
   "sycl_usm_string": 1,
-  "to_underlying": 2
+  "to_underlying": 2,
+  "user_memory": 4
 }
