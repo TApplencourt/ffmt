@@ -557,7 +557,7 @@
     "id": "100",
     "notes": "icpx OpenMP offload to SPIR-V on PVC, -O0, no fast-math",
     "ci": "jlse:chiatta",
-    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
+    "previous_main_commit": "4edf9336067b5882cd9d732f41c2a705a6469cdc",
     "device": "OpenMP device 0",
     "failed_to_compile": [
       "alternate:1-18",
@@ -598,7 +598,7 @@
     "id": "101",
     "notes": "icpx OpenMP offload to SPIR-V on PVC, -O2, no fast-math",
     "ci": "jlse:chiatta",
-    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
+    "previous_main_commit": "4edf9336067b5882cd9d732f41c2a705a6469cdc",
     "device": "OpenMP device 0",
     "failed_to_compile": [
       "alternate:1-18",
@@ -635,7 +635,7 @@
     "id": "102",
     "notes": "icpx SYCL (DPC++) on PVC, -O0, no fast-math",
     "ci": "jlse:chiatta",
-    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
+    "previous_main_commit": "4edf9336067b5882cd9d732f41c2a705a6469cdc",
     "device": "Intel(R) Data Center GPU Max 1550",
     "failed_to_compile": [
       "alternate:1-18",
@@ -674,7 +674,7 @@
     "id": "103",
     "notes": "icpx SYCL (DPC++) on PVC, -O2, no fast-math",
     "ci": "jlse:chiatta",
-    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
+    "previous_main_commit": "4edf9336067b5882cd9d732f41c2a705a6469cdc",
     "device": "Intel(R) Data Center GPU Max 1550",
     "failed_to_compile": [
       "alternate:1-18",
@@ -709,7 +709,7 @@
     "id": "104",
     "notes": "icpx SYCL (DPC++) on PVC, -O0, fast-math",
     "ci": "jlse:chiatta",
-    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
+    "previous_main_commit": "4edf9336067b5882cd9d732f41c2a705a6469cdc",
     "device": "Intel(R) Data Center GPU Max 1550",
     "failed_to_compile": [
       "alternate:1-18",
@@ -748,7 +748,7 @@
     "id": "105",
     "notes": "icpx SYCL (DPC++) on PVC, -O2, fast-math",
     "ci": "jlse:chiatta",
-    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
+    "previous_main_commit": "4edf9336067b5882cd9d732f41c2a705a6469cdc",
     "device": "Intel(R) Data Center GPU Max 1550",
     "failed_to_compile": [
       "alternate:1-18",
@@ -783,7 +783,7 @@
     "id": "106",
     "notes": "icpx OpenMP offload to SPIR-V on PVC, -O0, fast-math",
     "ci": "jlse:chiatta",
-    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
+    "previous_main_commit": "4edf9336067b5882cd9d732f41c2a705a6469cdc",
     "device": "OpenMP device 0",
     "failed_to_compile": [
       "alternate:1-18",
@@ -824,7 +824,7 @@
     "id": "107",
     "notes": "icpx OpenMP offload to SPIR-V on PVC, -O2, fast-math",
     "ci": "jlse:chiatta",
-    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
+    "previous_main_commit": "4edf9336067b5882cd9d732f41c2a705a6469cdc",
     "device": "OpenMP device 0",
     "failed_to_compile": [
       "alternate:1-18",
@@ -913,7 +913,7 @@
     "id": "112",
     "notes": "Intel LLVM 7.2.0 clang++ SYCL on Chiatta Max 1550, -O0, no fast-math",
     "ci": "jlse:chiatta",
-    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
+    "previous_main_commit": "4edf9336067b5882cd9d732f41c2a705a6469cdc",
     "device": "Intel(R) Data Center GPU Max 1550",
     "failed_to_compile": [
       "alternate:1-18",
@@ -952,7 +952,7 @@
     "id": "113",
     "notes": "Intel LLVM 7.2.0 clang++ SYCL on Chiatta Max 1550, -O2, no fast-math",
     "ci": "jlse:chiatta",
-    "previous_main_commit": "5aee5a507992112a027c577339295e671550db29",
+    "previous_main_commit": "4edf9336067b5882cd9d732f41c2a705a6469cdc",
     "device": "Intel(R) Data Center GPU Max 1550",
     "failed_to_compile": [
       "alternate:1-18",
