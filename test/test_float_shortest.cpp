@@ -22,4 +22,10 @@ RUN(PRINT("prefix [{:+24}] suffix\n", 0.30000000000000004));
 RUN(PRINT("prefix [{:+24}] [{:<12}] suffix\n", 1e16, 1000000.0f));
 RUN(PRINT("[{:012}]\n", -2.5e-7f));
 
+// 17 digits at X = 16: {fmt} is scientific where %.17g stays fixed.
+RUN(PRINT("{} {}\n", 12345678901234568.0, -1.2345678901234567e16));
+// Subnormal doubles with up to 15 digits print as mantissa, then exponent:
+// the width goes on the mantissa, except with '<'.
+RUN(PRINT("[{:>26}] [{:<26}] [{:+026}]\n", 4.9406564584124654e-324, 1e-310, -2.5e-320));
+
 #endif

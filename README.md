@@ -48,6 +48,7 @@ Each has a small reproducer in `toolchain_bugs/`.
 | `icpx_sycl_O2_printf_spurious_struct_field.cpp` | icpx SYCL `-O2` on PVC: a `bool` field of a struct returned by value reads back `true` although nothing sets it, once the kernel contains a `printf` (or an `assert`), even one that never runs | GSD-14703; fixed upstream, not in the LTS driver |
 | `icpx_omp_pragma_in_dowhile.cpp` | icpx OpenMP: a target region inside a `do`/`while` fails to load its kernel | [AuroraBugTracking#144](https://github.com/argonne-lcf/AuroraBugTracking/issues/144) |
 | `icpx_omp_O0_printf_wrapper.cpp` | icpx OpenMP `-O0`: `__spirv_ocl_printf` called through a wrapper function (even `always_inline`) segfaults; called directly it prints | not yet |
+| `icpx_omp_printf_surplus_argument.cpp` | icpx OpenMP on PVC, `-O0` and `-O2`: a `printf` whose format is picked at run time (`c ? f : g`) and that gets more arguments than the format converts prints, then segfaults when the host waits for the target region (C allows excess arguments); icpx SYCL does the same; ffmt's formats for one print all convert every argument | not yet |
 | `acpp_stream_percent.cpp` | AdaptiveCpp generic target, NVIDIA and AMD GPUs: `sycl::stream` prints a string as a `printf` format (`%%` prints `%`); on the host backend it prints verbatim. ffmt's AdaptiveCpp device print goes through the same builtin, `__acpp_sscp_print`, so it doubles each `%` first (`escape_percent_inplace`, [ffmt#116](https://github.com/TApplencourt/ffmt/issues/116)) | [AdaptiveCpp#2362](https://github.com/AdaptiveCpp/AdaptiveCpp/issues/2362) |
 | `nvcc_constexpr_array_value_init.cpp` | nvcc: a `constexpr` array of aggregates value-initialized with `{}` is rejected when the aggregate has a member with a default initializer | not yet |
 | `nvcc_constexpr_local_in_nested_lambda.cpp` | nvcc: a `constexpr` local of a lambda, used in a constant expression inside a nested lambda that captures `[&]`, is rejected ("attempt to access run-time storage") | not yet ([ffmt#130](https://github.com/TApplencourt/ffmt/issues/130)) |
@@ -262,7 +263,7 @@ Features only available on the buffer path:
   specifiers path takes plain `{}` only and prints one layout,
   `({:g}{:+g}i)`: `(0+2.2i)` where {fmt} prints `2.2i`, `(1+nani)` where
   it prints `(1+nan i)`, 6 significant digits where it prints the shortest.
-  Shortest digits there would take 39 `printf` formats per part, 39⁴ for two
+  Shortest digits there would take 5 `printf` formats per part, 5⁴ for two
   complex values in one print.
 - Unicode-aware string width: the buffer path counts width and string
   precision in display columns like {fmt} (1 per code point, 2 for East
