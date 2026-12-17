@@ -1423,6 +1423,9 @@ struct shortest_double {
     return d.p == 16 || d.x == 15 ? g16 : g15;
   }
   FMT_HD static auto args(double value) {
+    // Only a subnormal needs the digits; a normal double skips Dragonbox here.
+    if ((__builtin_bit_cast(uint64_t, value) & dragonbox::exponent_mask<double>()) != 0)
+      return std::tuple(value, 0);
     auto d = shortest_digits<double>::of(value);
     if (!d.subnormal || d.p > 15) return std::tuple(value, 0);
     double m = static_cast<double>(d.significand) / pow10_double(d.p - 1); // exact operands
