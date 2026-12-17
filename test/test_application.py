@@ -7,6 +7,7 @@ from pathlib import Path
 APP = Path(__file__).resolve().parent / "application"
 sys.path.insert(0, str(APP))
 import performance
+import report
 import run as app
 from validate import validate_run
 
@@ -134,3 +135,21 @@ class Applications(unittest.TestCase):
             ):
                 path.write_text(json.dumps(data | invalid))
                 self.assertFalse(load())
+
+    def test_shared_sources(self):
+        meta = {"slm_controls_bytes": [0, 4096]}
+        row = {"shared_bytes": "4096", "dynamic_shared_bytes": "0", "zeinfo_slm_bytes": ""}
+        report.check_shared("103", meta, row)
+        report.check_shared("103", meta, row | {"zeinfo_slm_bytes": "4096"})
+        report.check_shared("305", {}, row | {"lds_runtime_bytes": "4096"})
+        report.check_shared("201", {}, row | {"shared_bytes": "0"})
+        for ident, change in [
+            ("103", {"zeinfo_slm_bytes": "0"}),
+            ("305", {"lds_runtime_bytes": "0"}),
+            ("201", {"shared_bytes": ""}),
+            ("103", {"dynamic_shared_bytes": "1"}),
+        ]:
+            with self.assertRaises(ValueError):
+                report.check_shared(ident, meta, row | change)
+        with self.assertRaises(ValueError):
+            report.check_shared("103", {"slm_controls_bytes": [0, 0]}, row)

@@ -93,8 +93,8 @@ Blank metrics mean unavailable, never inferred zero. A100 reports registers
 per thread, local and stack bytes per thread, ptxas spill load/store bytes,
 static shared bytes per block and resident blocks per SM. AMD reports VGPRs,
 secondary SGPRs and AGPRs, scratch bytes/lane, SGPR and VGPR spill counts and
-LDS bytes/block. Its fraction uses compiler waves_per_simd divided by eight
-and may omit LDS limits. Intel reports used GRFs per SIMD hardware thread
+LDS bytes/block. Its fraction uses active blocks per CU times 256
+divided by maximum threads per CU. Intel reports used GRFs per SIMD hardware thread
 from the assembly matching final program bytes. The GRF budget, SIMD width
 and EU thread count are separate. The fraction uses EU threads divided by
 eight. Optional ZeInfo private_size, spill_size and slm_size are bytes only
@@ -129,3 +129,38 @@ these standalone tests. They are separate from the public headers. No
 upstream application checkout or patch step is required. When changing
 a kernel, keep the reference computation, selected outputs, diagnostics
 and licenses in sync and run both modes on each target.
+
+### Shared memory and residency
+
+Full mode has a named native resource stage for each ID between compilation
+and timing. It reuses that allocation and the same images. The shell job
+`application-resources` verifies and combines all 120 builds into
+`results/application-resources.csv`. Replay it with
+`python3.12 test/application/report.py --resources` after downloading the
+three full GPU artifacts at their measured commit.
+
+`shared_bytes` is static memory per block or work-group. The launch contract
+makes `dynamic_shared_bytes` zero for these programs. CUDA and HIP request
+no dynamic bytes and SYCL binds no local accessor. Update this field and
+the occupancy calls together if that changes. Private memory, stack and
+spills are separate. Empty optional fields indicate missing measurements.
+
+* CUDA reads the cubin function's shared-size attribute. The driver occupancy
+  API uses the same function, 256 threads and zero dynamic bytes.
+* HIP compares compiler LDS remarks with the module function attribute
+  (`lds_runtime_bytes`) in the extracted gfx942 image. The module occupancy
+  API includes LDS limits. Keep compiler waves/SIMD as a separate quantity.
+* Intel requires the Level Zero development headers and loader on the GPU
+  node. The helper loads the final native JIT module and calls
+  `zeKernelGetProperties` before setting any arguments. It checks
+  `localMemSize` against `zeinfo_slm_bytes` when reported. Each full job
+  first executes a zero control and a 4096-byte group-local exchange with
+  a barrier and checked cross-lane results. The EU thread fraction is only
+  a ceiling. Leave it blank for nonzero SLM without a validated residency
+  model.
+
+The residency figure compares the three multi-field controls. Device pages
+show static bytes and differences from N, printf and the previous compatible
+main run. The comparison CSV covers every field and variant, including zero
+baselines where percentages would be undefined. Schema 2 separates the new
+occupancy definition from older measurements.

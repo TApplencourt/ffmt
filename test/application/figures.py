@@ -63,6 +63,10 @@ set multiplot layout 3,2 rowsfirst title "{title}" font ",15" margins 0.085,0.98
         ]
         upper = max(numbers + [1 if ratio else 0]) or 1
         lower = max(0, min([0.9, *numbers]) - 0.05) if ratio else 0
+        style += "unset label 1\n"
+        if not numbers or max(numbers) == 0:
+            text = "Not reported" if not numbers else "All reported values are zero"
+            style += f'set label 1 "{text}" at graph 0.5,0.52 center\n'
         style += f"set yrange [{lower}:{upper * 1.1}]\n"
         style += "plot " + ", ".join(plots) + "\n" + "\n".join(data) + "\n"
     style += "unset multiplot\n"
@@ -78,6 +82,7 @@ set multiplot layout 3,2 rowsfirst title "{title}" font ",15" margins 0.085,0.98
 def figures(folder, times, builds):
     performance = []
     resources = []
+    residency = []
     for i in TARGETS:
         for scope in ("wall", "device"):
             ratios = {}
@@ -88,12 +93,21 @@ def figures(folder, times, builds):
                     for k in KERNELS
                 ]
             performance.append((DEVICES[i] + "   /   " + scope, ratios, True))
-        for field, unit in (("registers", REG[i]), ("private_bytes", PRIVATE[i])):
+        for field, unit in (
+            ("registers", REG[i]),
+            ("private_bytes", PRIVATE[i]),
+            ("shared_bytes", "static shared B/group"),
+            (
+                "theoretical_occupancy_fraction",
+                "EU slot ceiling" if i == "103" else "residency fraction",
+            ),
+        ):
             series = {
                 label: [(builds[i, k, v][field],) for k in KERNELS]
                 for label, v in (("None", "N"), ("printf", "MP"), ("ffmt", "MF"))
             }
-            resources.append((DEVICES[i] + "   /   " + unit, series, False))
+            panel = resources if field in ("private_bytes", "registers") else residency
+            panel.append((DEVICES[i] + "   /   " + unit, series, False))
     render(
         folder,
         "performance",
@@ -101,3 +115,9 @@ def figures(folder, times, builds):
         performance,
     )
     render(folder, "resources", "Multi-field diagnostic   |   native allocation", resources)
+    render(
+        folder,
+        "residency",
+        "Multi-field diagnostic   |   static shared memory and theoretical residency",
+        residency,
+    )

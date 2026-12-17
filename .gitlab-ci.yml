@@ -250,6 +250,8 @@ application-103:
       - results/application-report/performance.pdf
       - results/application-report/resources.png
       - results/application-report/resources.pdf
+      - results/application-report/residency.png
+      - results/application-report/residency.pdf
 
 # Distinct names keep smoke runs out of the full measurement lookup.
 application-smoke-summary:
@@ -263,3 +265,16 @@ application-summary:
   rules:
     - if: '$FFMT_APPLICATION_FULL == "true"'
       when: always
+
+# Merge the GPU resource stages on a shell runner using only verified tables.
+application-resources:
+  extends: .shell-runner
+  stage: report
+  rules:
+    - if: '$FFMT_APPLICATION_FULL == "true"'
+  dependencies: [application-201, application-305, application-103]
+  script:
+    - $PYTHON test/application/report.py --resources
+  artifacts:
+    paths:
+      - results/application-resources.csv

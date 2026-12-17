@@ -1,5 +1,6 @@
 """Fail closed on missing or stale application artifacts from the three jobs."""
 
+import argparse
 import csv
 import json
 import math
@@ -18,6 +19,17 @@ def read(folder, name, ident, commit):
         all(x["id"] == ident and x["commit"] == commit for x in rows), "Wrong artifact provenance"
     )
     return rows
+
+
+def check_shared(ident, meta, row):
+    # A missing optional ZeInfo property is not a measured zero.
+    static = int(row["shared_bytes"])
+    require(static >= 0 and int(row["dynamic_shared_bytes"]) == 0, "Invalid shared allocation")
+    if ident == "103":
+        require(meta["slm_controls_bytes"] == [0, 4096], "Missing SLM controls")
+        require(row["zeinfo_slm_bytes"] in ("", str(static)), "Mismatched ZeInfo SLM")
+    elif ident == "305":
+        require(int(row["lds_runtime_bytes"]) == static, "Mismatched LDS")
 
 
 def verify(folder, ident, mode, commit):
@@ -58,6 +70,7 @@ def verify(folder, ident, mode, commit):
     if mode == "full":
         controls = {x["kernel"]: int(x["registers"]) for x in builds if x["variant"] == "N"}
         for x in builds:
+            check_shared(ident, meta, x)
             require(
                 all(
                     x[f] == "" or (math.isfinite(float(x[f])) and float(x[f]) >= 0)
@@ -114,5 +127,40 @@ def summarize_jobs(root, commit):
     return int(failed)
 
 
+def resource_job(root, commit):
+    """Consolidate the three GPU stages without allocating hardware again."""
+    rows = []
+    for ident in TARGETS:
+        _, builds, _ = verify(root / "application/full" / ident / "all", ident, "full", commit)
+        shared, residency = {
+            "201": (
+                "CU_FUNC_ATTRIBUTE_SHARED_SIZE_BYTES",
+                "cuOccupancyMaxActiveBlocksPerMultiprocessor",
+            ),
+            "305": (
+                "HIP_FUNC_ATTRIBUTE_SHARED_SIZE_BYTES + compiler LDS",
+                "hipModuleOccupancyMaxActiveBlocksPerMultiprocessor",
+            ),
+            "103": (
+                "zeKernelGetProperties.localMemSize",
+                "ZeInfo EU thread ceiling, zero SLM only",
+            ),
+        }[ident]
+        for row in builds:
+            rows.append(
+                row | {"shared_source": shared, "residency_source": residency, "group_size": BLOCK}
+            )
+        sizes = [int(row["shared_bytes"]) for row in builds]
+        print(f"{ident}: {len(sizes)} builds, static shared {min(sizes)} to {max(sizes)} B/group")
+    with (root / "application-resources.csv").open("w", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+
+
 if __name__ == "__main__":
-    raise SystemExit(summarize_jobs(Path("results"), output("git", "rev-parse", "HEAD")))
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--resources", action="store_true")
+    args = parser.parse_args()
+    job = resource_job if args.resources else summarize_jobs
+    raise SystemExit(job(Path("results"), output("git", "rev-parse", "HEAD")))

@@ -11,7 +11,7 @@ from native import FIELDS, require
 from run import KERNELS, TARGETS, summarize
 
 # Bump when the workload or units change incompatibly.
-SCHEMA = 1
+SCHEMA = 2
 METRICS = ["compile_seconds", *FIELDS[1:]]
 
 
@@ -109,9 +109,16 @@ def device_page(meta, runtime, note, times, builds, native, old):
         ),
         (
             f"Registers in {REG[i]}, private memory in {PRIVATE[i]}. Spill columns give CUDA store/load bytes, HIP SGPR/VGPR counts or Intel spill bytes. "
-            "Occupancy is theoretical (AMD waves/SIMD or Intel reported EU threads divided by eight). Dashes mean unavailable."
+            "Shared memory is static bytes per group. Dynamic allocation is zero. CUDA and HIP use module occupancy at 256 threads. Intel shows the EU thread ceiling only when SLM is zero. Dashes mean unavailable."
         ),
     ]
+    page.append(
+        {
+            "201": "Static shared from CUDA function attributes.",
+            "305": "LDS from compiler remarks checked against HIP function attributes.",
+            "103": "Static SLM from Level Zero localMemSize before argument binding. Zero and 4096 B controls passed. Missing ZeInfo values remain blank in the CSV.",
+        }[i]
+    )
     spills = {
         "201": ["spill_stores_bytes", "spill_loads_bytes"],
         "305": ["spill_sgpr_count", "spill_vgpr_count"],
@@ -122,8 +129,8 @@ def device_page(meta, runtime, note, times, builds, native, old):
         page.extend(
             [
                 f"\n## {LABELS[k]}\n",
-                "| Build | Compile s | Reg | Δ reg N | Δ reg printf | Δ reg main | Private | Spills | Shared B | Text B | Occupancy |\n|---|"
-                + "---:|" * 10,
+                "| Build | Compile s | Reg | Δ reg N | Δ reg printf | Δ reg main | Private | Spills | Shared B | Δ N | Δ printf | Δ main | Text B | Occupancy |\n|---|"
+                + "---:|" * 13,
             ]
         )
         for (device, kernel, v), row in builds.items():
@@ -138,11 +145,21 @@ def device_page(meta, runtime, note, times, builds, native, old):
                 old[key],
             ):
                 fields.append(f"{reg - base:+g}" if base is not None else "—")
+            shared = native[i, k, v, "shared_bytes"]
+            shared_deltas = [
+                f"{shared - base:+g}" if base is not None else "—"
+                for base in (
+                    native[i, k, "N", "shared_bytes"],
+                    native.get((i, k, control(v), "shared_bytes")),
+                    old[i, k, v, "shared_bytes"],
+                )
+            ]
             fields.extend(
                 [
                     row["private_bytes"],
                     "/".join(row[f] or "—" for f in spills[i]),
                     row["shared_bytes"],
+                    *shared_deltas,
                     row["device_text_bytes"],
                     row["theoretical_occupancy_fraction"],
                 ]
@@ -210,7 +227,7 @@ def generate(full, out):
         + "\n".join(
             f"| [{DEVICES[i]} ({i})]({i}.md) |" + " pass |" * len(KERNELS) for i in TARGETS
         ),
-        "![Paired times](performance.png)\n\n![Native allocation](resources.png)",
+        "![Paired times](performance.png)\n\n![Native allocation](resources.png)\n\n![Shared and residency](residency.png)",
         (
             "Ranges span five rounds. Ratios below one favor ffmt. Performance and resource changes are informational. "
             "See [timing changes](timing-comparison.csv) and [resource changes](resource-comparison.csv) for all controls and signed differences. Blank means unavailable."
