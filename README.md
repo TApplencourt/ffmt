@@ -464,3 +464,10 @@ request/correlation ID in the Action log and summary; raw response bodies and
 headers are not logged. If a recently merged GitHub `ref` still has old rules on
 GitLab, wait for or refresh the existing pull mirror before retrying. A
 `workflow:rules` rejection does not mean the trigger token needs rotation.
+
+### Application regression jobs
+
+The [JLSE application suite](test/application/README.md) runs five extracted
+GPU kernels separately on IDs 201, 305 and 103. Correctness is required.
+Set `FFMT_APPLICATION_FULL=true` for the informational timing and resource
+matrix.
