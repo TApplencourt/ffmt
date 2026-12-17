@@ -1,0 +1,25 @@
+DFT-FE extracted-kernel notice
+
+Copyright (c) 2017-2025 The Regents of the University of Michigan and DFT-FE authors.
+Original kernel author: Sambit Das.
+SPDX-License-Identifier: LGPL-2.1-or-later
+
+This source excerpt is part of the DFT-FE code and is distributed under the
+GNU Lesser General Public License, version 2.1 or, at your option, any later
+version. The full license is in DFT-FE-LICENSE.txt.
+
+Upstream repository: https://github.com/dftfeDevelopers/dftfe
+Upstream commit: 9139180765790eb5155a58fcced0211f3e38c065
+Upstream file: src/dft/densityCalculatorDeviceKernels.cc
+Function: computeRhoGradRhoFromInterpolatedValues, complex-double overload.
+
+Modified on 2026-12-14 for an extracted-kernel diagnostic benchmark:
+- Isolated the complete per-orbital/quadrature-point density and gradient contribution.
+- Specialized isEvaluateGradRho=true and retained all three derivative outputs.
+- Replaced device complex accessor calls with explicit real and imaginary inputs.
+- Replaced source indexing and grid-stride launch with the benchmark's component arrays and work-item mapping.
+- Supplied synthetic deterministic inputs and added a diagnostic with the item index, density, and x/y derivatives.
+- Preserved the order of the arithmetic expressions.
+
+The separate occupation-weighted BLAS reduction, orbital interpolation,
+spinor/noncollinear cases and the full density assembly are not included.
