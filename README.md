@@ -323,6 +323,13 @@ bytes instead (as printf does, and as {fmt}'s `FMT_UNICODE=0`):
 ASCII output is identical either way; fill characters such as `{:─^10}`
 stay UTF-8-aware.
 
+### Device memory
+
+A print takes registers and private memory (stack, scratch), and nothing
+else a kernel budgets: no shared local memory, and on CUDA and HIP no
+`__constant__` memory. A kernel that uses all of both still prints
+(`test/test_user_memory.cpp`).
+
 ## Build
 
 ```bash

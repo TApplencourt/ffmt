@@ -98,6 +98,18 @@
   #endif
 #endif
 
+// ── Memory space of the lookup tables ───────────────────────────────────
+// clang CUDA puts const device data in the __constant__ bank, 64 KiB per
+// module shared with the user's __constant__ variables: a kernel that uses
+// all of it no longer builds once it prints ("File uses too much global
+// constant data"). __device__ keeps the tables in global memory, as nvcc
+// does by itself; nvcc rejects a static __device__ local.
+#if defined(__clang__) && defined(__CUDA__)
+  #define FFMT_TABLE_AS __device__
+#else
+  #define FFMT_TABLE_AS
+#endif
+
 // ── Emit hooks ──────────────────────────────────────────────────────────
 // Either may be user-defined before include (custom streams, instrumented
 // emit, ...).
@@ -359,7 +371,7 @@ template <> struct cache_accessor<float> {
   static FMT_HD auto get_cached_power(int k) noexcept -> uint64_t {
     // Function-local, not at namespace scope: nvcc lets device code index a
     // namespace-scope constexpr array only in a constant expression (#64).
-    static constexpr uint64_t float_pow10_table[] = {
+    static FFMT_TABLE_AS constexpr uint64_t float_pow10_table[] = {
         0x81ceb32c4b43fcf5, 0xa2425ff75e14fc32, 0xcad2f7f5359a3b3f, 0xfd87b5f28300ca0e,
         0x9e74d1b791e07e49, 0xc612062576589ddb, 0xf79687aed3eec552, 0x9abe14cd44753b53,
         0xc16d9a0095928a28, 0xf1c90080baf72cb2, 0x971da05074da7bef, 0xbce5086492111aeb,
@@ -401,7 +413,7 @@ template <> struct cache_accessor<double> {
     constexpr int compression_ratio = 27;
     // Function-local, not at namespace scope: nvcc lets device code index a
     // namespace-scope constexpr array only in a constant expression (#64).
-    static constexpr uint128 double_pow10_significands[] = {
+    static FFMT_TABLE_AS constexpr uint128 double_pow10_significands[] = {
         {0xff77b1fcbebcdc4f, 0x25e8e89c13bb0f7b}, {0xce5d73ff402d98e3, 0xfb0a3d212dc81290},
         {0xa6b34ad8c9dfc06f, 0xf42faa48c0ea481f}, {0x86a8d39ef77164bc, 0xae5dff9c02033198},
         {0xd98ddaee19068c76, 0x3badd624dd9b0958}, {0xafbd2350644eeacf, 0xe5d1929ef90898fb},
@@ -415,7 +427,7 @@ template <> struct cache_accessor<double> {
         {0xe4d5e82392a40515, 0x0fabaf3feaa5334b}, {0xb8da1662e7b00a17, 0x3d6a751f3b936244},
         {0x95527a5202df0ccb, 0x0f37801e0c43ebc9}, {0xf13e34aabb430a15, 0x647726b9e7c68ff0},
     };
-    static constexpr uint64_t double_powers_of_5_64[] = {
+    static FFMT_TABLE_AS constexpr uint64_t double_powers_of_5_64[] = {
         0x0000000000000001, 0x0000000000000005, 0x0000000000000019, 0x000000000000007d,
         0x0000000000000271, 0x0000000000000c35, 0x0000000000003d09, 0x000000000001312d,
         0x000000000005f5e1, 0x00000000001dcd65, 0x00000000009502f9, 0x0000000002e90edd,
@@ -828,7 +840,7 @@ struct wide_cp_range { uint32_t first, last; };
 FMT_HD inline int display_width_of(uint32_t cp) {
   // Function-local, not at namespace scope: nvcc lets device code index a
   // namespace-scope constexpr array only in a constant expression (#64).
-  static constexpr wide_cp_range wide_cp_ranges[] = {
+  static FFMT_TABLE_AS constexpr wide_cp_range wide_cp_ranges[] = {
       {0x1100, 0x115f}, {0x231a, 0x231b}, {0x2329, 0x232a}, {0x23e9, 0x23ec}, {0x23f0, 0x23f0},
       {0x23f3, 0x23f3}, {0x25fd, 0x25fe}, {0x2614, 0x2615}, {0x2630, 0x2637}, {0x2648, 0x2653},
       {0x267f, 0x267f}, {0x268a, 0x268f}, {0x2693, 0x2693}, {0x26a1, 0x26a1}, {0x26aa, 0x26ab},
