@@ -584,7 +584,8 @@
       "extra:readme1_omp",
       "null_string:1",
       "nvptx_o2_ice:1",
-      "strings:1"
+      "strings:1",
+      "user_memory:4"
     ],
     "compiled_but_not_run": [
       "bools:2-6",
@@ -623,7 +624,8 @@
       "complex_layouts:1-9",
       "extra:readme1_omp",
       "nvptx_o2_ice:1",
-      "strings:1"
+      "strings:1",
+      "user_memory:4"
     ],
     "compiled_but_not_run": [
       "buffer_cap:2-23",
@@ -660,7 +662,8 @@
       "extra:readme1_sycl",
       "null_string:1",
       "nvptx_o2_ice:1",
-      "strings:1"
+      "strings:1",
+      "user_memory:4"
     ],
     "compiled_but_not_run": [
       "bools:2-6",
@@ -697,7 +700,8 @@
       "complex_layouts:1-9",
       "extra:readme1_sycl",
       "nvptx_o2_ice:1",
-      "strings:1"
+      "strings:1",
+      "user_memory:4"
     ],
     "compiled_but_not_run": [
       "buffer_cap:2-23",
@@ -734,7 +738,8 @@
       "extra:readme1_sycl",
       "null_string:1",
       "nvptx_o2_ice:1",
-      "strings:1"
+      "strings:1",
+      "user_memory:4"
     ],
     "compiled_but_not_run": [
       "bools:2-6",
@@ -771,7 +776,8 @@
       "complex_layouts:1-9",
       "extra:readme1_sycl",
       "nvptx_o2_ice:1",
-      "strings:1"
+      "strings:1",
+      "user_memory:4"
     ],
     "compiled_but_not_run": [
       "buffer_cap:2-23",
@@ -810,7 +816,8 @@
       "extra:readme1_omp",
       "null_string:1",
       "nvptx_o2_ice:1",
-      "strings:1"
+      "strings:1",
+      "user_memory:4"
     ],
     "compiled_but_not_run": [
       "bools:2-6",
@@ -849,7 +856,8 @@
       "complex_layouts:1-9",
       "extra:readme1_omp",
       "nvptx_o2_ice:1",
-      "strings:1"
+      "strings:1",
+      "user_memory:4"
     ],
     "compiled_but_not_run": [
       "buffer_cap:2-23",
@@ -938,7 +946,8 @@
       "extra:readme1_sycl",
       "null_string:1",
       "nvptx_o2_ice:1",
-      "strings:1"
+      "strings:1",
+      "user_memory:4"
     ],
     "compiled_but_not_run": [
       "bools:2-6",
@@ -975,7 +984,8 @@
       "complex_layouts:1-9",
       "extra:readme1_sycl",
       "nvptx_o2_ice:1",
-      "strings:1"
+      "strings:1",
+      "user_memory:4"
     ],
     "compiled_but_not_run": [
       "buffer_cap:2-23",
@@ -1041,7 +1051,8 @@
       "extra:readme1_sycl",
       "null_string:1",
       "nvptx_o2_ice:1",
-      "strings:1"
+      "strings:1",
+      "user_memory:4"
     ],
     "compiled_but_not_run": [
       "bools:2-6",
@@ -1079,7 +1090,8 @@
       "complex_layouts:1-9",
       "extra:readme1_sycl",
       "nvptx_o2_ice:1",
-      "strings:1"
+      "strings:1",
+      "user_memory:4"
     ],
     "compiled_but_not_run": [
       "buffer_cap:2-23",
