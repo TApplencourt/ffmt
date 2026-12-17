@@ -130,7 +130,7 @@ def invoke(cmd, folder):
     return elapsed
 
 
-def build(meta, work, k, v, collector):
+def build(meta, work, k, v):
     ident = meta["id"]
     _, _, backend, extra = TARGETS[ident]
     folder = work / f"{k}-{v}"
@@ -154,16 +154,28 @@ def build(meta, work, k, v, collector):
     print("Building", k, v, flush=True)
     seconds = invoke(cmd + [str(HERE / "driver.cpp")] + meta["link"] + ["-o", str(binary)], folder)
     row = {"kernel": k, "variant": v, "binary_sha256": sha(binary), "compile_seconds": seconds}
-    if collector:
+    return row
+
+
+def collect_resources(meta, work, builds):
+    """One resource stage per allocation. Reuse the binaries before timing."""
+    ident = meta["id"]
+    collector = native.Collector(ident, HERE, work)
+    if ident == "103":
+        meta["slm_controls_bytes"] = collector.controls
+    for (k, v), row in builds.items():
+        folder = work / f"{k}-{v}"
+        binary = folder / "app"
         if ident == "201":
             stats = collector.cuda(binary, folder, folder / "stderr")
         elif ident == "305":
             stats = collector.hip(binary, folder, folder / "stdout")
         else:
             stats = collector.intel(binary, folder, int(v != "N"))
+        # Both <<<>>> launches omit the dynamic size. SYCL binds no local accessor.
+        stats["dynamic_shared_bytes"] = 0
         row.update({key: stats.get(key) for key in native.FIELDS})
         require(row.get("registers"), "Missing native registers")
-    return row
 
 
 def check_process(meta, cell, folder):
@@ -293,11 +305,17 @@ def main():
     dump(work / "meta.json", meta)
     plan = schedule(ident, mode, kernels)
     dump(work / "plan.json", plan)
-    collector = native.Collector(ident, HERE, work) if mode == "full" else None
     builds = {
-        (k, v): build(meta, work, k, v, collector)
+        (k, v): build(meta, work, k, v)
         for k, v in sorted({(x["kernel"], x["variant"]) for x in plan})
     }
+    if mode == "full":
+        print(
+            f"section_start:{int(time.time())}:resources_{ident}\r\033[0KNative resources {ident}",
+            flush=True,
+        )
+        collect_resources(meta, work, builds)
+        print(f"section_end:{int(time.time())}:resources_{ident}\r\033[0K", flush=True)
     rows = []
     for cell in plan:
         folder = work / str(cell["seq"])

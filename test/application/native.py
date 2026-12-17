@@ -25,6 +25,9 @@ FIELDS = [
     "spill_sgpr_count",
     "spill_vgpr_count",
     "shared_bytes",
+    "dynamic_shared_bytes",
+    "zeinfo_slm_bytes",
+    "lds_runtime_bytes",
     "kernel_instruction_bytes",
     "kernel_text_section_bytes",
     "device_text_bytes",
@@ -124,7 +127,7 @@ def zeinfo_entry(path):
         "compiler_eu_thread_count": integer("eu_thread_count"),
         "spill_bytes": integer("spill_size", False),
         "private_bytes": integer("private_size", False),
-        "shared_bytes": integer("slm_size", False),
+        "zeinfo_slm_bytes": integer("slm_size", False),
     }
 
 
@@ -150,6 +153,18 @@ class Collector:
             ]
             run(command, self.out, self.out / "cuda-occupancy-build.log")
             self.occupancy = helper
+        else:
+            name = "hip_occupancy" if ident == "305" else "level_zero"
+            self.query = self.out / name
+            cmd = shlex.split(os.environ["CXX"]) + shlex.split(os.environ["FFMT_FLAGS"])
+            cmd.append(str(self.repo / (name + ".cpp")))
+            if ident == "103":
+                cmd.append("-lze_loader")
+            run(cmd + ["-o", str(self.query)], self.out, self.out / (name + ".log"))
+            if ident == "103":
+                controls = run([str(self.query)], self.out, self.out / "controls.log")
+                self.controls = list(map(int, controls.stdout.split()))
+                require(self.controls == [0, 4096], "Level Zero SLM calibration failed")
 
     def cuda(self, binary, folder, log):
         run(
@@ -165,6 +180,7 @@ class Collector:
         require(len(symbol) == 1, f"Missing CUDA kernel symbol in {cubin}")
         static = ptxas_entry(Path(log).read_text(errors="replace"), CUDA_ENTRY)
         occupancy = json.loads(run([str(self.occupancy), str(cubin), CUDA_ENTRY], folder).stdout)
+        require(static["registers"] == occupancy["registers"], "CUDA register sources disagree")
         return (
             static
             | occupancy
@@ -191,7 +207,10 @@ class Collector:
         symbol = image.named_symbol(CUDA_ENTRY)
         require(len(symbol) == 1, f"Missing HIP kernel symbol in {native_path}")
         static = amd_entry(Path(log).read_text(errors="replace"), CUDA_ENTRY)
-        waves = static.pop("waves_per_simd")
+        query = run([str(self.query), CUDA_ENTRY, str(native_path)], folder, folder / "hip.log")
+        lds, blocks, threads = map(int, query.stdout.split())
+        require(lds == static["shared_bytes"], "Compiler and runtime LDS disagree")
+        require(0 < blocks * 256 <= threads, "Invalid HIP occupancy")
         return static | {
             "kernel_symbol": CUDA_ENTRY,
             "simd_or_wave_size": 64,
@@ -199,8 +218,9 @@ class Collector:
             "kernel_text_section_bytes": len(image.sections[".text"]),
             "device_text_bytes": image.executable_text_bytes(),
             "device_image_file_bytes": len(data),
-            "theoretical_occupancy_fraction": waves / 8,
-            "waves_per_simd": waves,
+            "lds_runtime_bytes": lds,
+            "resident_blocks_per_unit": blocks,
+            "theoretical_occupancy_fraction": blocks * 256 / threads,
         }
 
     def intel(self, binary, folder, expected_records):
@@ -255,7 +275,7 @@ class Collector:
         )
         require(proc.returncode == 0, f"Intel metadata launch failed for {binary}")
         validate_run(folder / "run.stdout", folder / "run.stderr", 1, expected_records)
-        progbin = next(dumps.glob("*.progbin"))
+        (progbin,) = dumps.glob("*.progbin")
         zeinfo = progbin.with_suffix(".zeinfo")
         text = elf_images.read(progbin).sections[".text." + INTEL_ENTRY]
         hits = []
@@ -283,17 +303,24 @@ class Collector:
         )
         chosen = selected[0]
         envinfo = zeinfo_entry(zeinfo)
+        query = run([str(self.query), INTEL_ENTRY, str(progbin)], folder, folder / "slm.log")
+        slm = int(query.stdout)
+        require(slm >= 0 and envinfo["zeinfo_slm_bytes"] in (None, slm), "SLM sources disagree")
         require(
             chosen["grf"] and chosen["spill"] == envinfo["spill_bytes"], "Intel GRF/spill mismatch"
         )
         return {
             "registers": chosen["grf"],
+            "shared_bytes": slm,
             "kernel_symbol": INTEL_ENTRY,
             "kernel_instruction_bytes": len(chosen["dat"]),
             "kernel_text_section_bytes": len(text),
             "device_text_bytes": elf_images.read(progbin).executable_text_bytes(),
             "device_image_file_bytes": progbin.stat().st_size,
-            "theoretical_occupancy_fraction": envinfo["compiler_eu_thread_count"] / 8,
+            # EU thread mode is a ceiling, not an SLM-aware residency calculation.
+            "theoretical_occupancy_fraction": None
+            if slm
+            else envinfo["compiler_eu_thread_count"] / 8,
             "spill_stores_bytes": None,
             "spill_loads_bytes": None,
         } | envinfo
