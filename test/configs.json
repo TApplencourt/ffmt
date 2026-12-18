@@ -1231,7 +1231,7 @@
   },
   {
     "id": "209",
-    "notes": "GitHub clang-23 OpenMP offload to NVPTX (sm_80), CUDA 13.2 + GCC 16 libstdc++, -O2, no fast-math, compile only",
+    "notes": "GitHub LLVM 23.1.8 release clang OpenMP offload to NVPTX (sm_80), with its offload runtimes built from source, CUDA 13.2 + GCC 16 libstdc++, -O2, no fast-math, build only (no GPU)",
     "ci": "github:ubuntu-24.04",
     "goal": "build",
     "previous_main_commit": "cb8a6a7599aed0aeec55d45a44585346dec18854",

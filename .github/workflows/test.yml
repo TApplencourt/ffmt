@@ -119,6 +119,14 @@ jobs:
         with:
           path: ~/rocm-10.1.0
           key: rocm-10.1.0-wheels
+      # Id 209's LLVM 23.1.8 release clang and the OpenMP offload runtimes
+      # built from its tag (about 1 GB), which setup_209.sh installs only
+      # when missing. Bump the version when the setup changes them.
+      - if: matrix.id == '209'
+        uses: actions/cache@v4
+        with:
+          path: ~/llvm-23.1.8
+          key: llvm-23.1.8-openmp-offload-v1
       - if: matrix.side == 'head'
         run: test/run_id.sh ${{ matrix.id }} ${{ matrix.goal }}
       # The base is built the same way, by its own test/run_id.sh, when it
