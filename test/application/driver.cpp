@@ -10,8 +10,15 @@
 #include <string>
 #include <vector>
 
-#ifndef APP_BACKEND
-#error "Set APP_BACKEND explicitly: 1 CUDA, 2 HIP, 3 SYCL"
+// The programming model, from the compiler, as in test/capture.hpp.
+#if defined(SYCL_LANGUAGE_VERSION)
+#define APP_BACKEND 3
+#elif defined(__HIPCC__)
+#define APP_BACKEND 2
+#elif defined(__CUDACC__)
+#define APP_BACKEND 1
+#else
+#error "Compile for CUDA, HIP or SYCL"
 #endif
 #ifndef APP_METHOD
 #error "Set APP_METHOD explicitly: 0 no diagnostic, 1 printf, 2 ffmt"

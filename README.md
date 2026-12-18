@@ -475,7 +475,8 @@ GitLab, wait for or refresh the existing pull mirror before retrying. A
 
 ### Application regression jobs
 
-The [JLSE application suite](test/application/README.md) runs five extracted
-GPU kernels separately on IDs 201, 305 and 103. Correctness is required.
-Set `FFMT_APPLICATION_FULL=true` for the informational timing and resource
-matrix.
+The [application programs](test/application/README.md), five extracted GPU
+kernels, are part of the test goal of IDs 201, 305 and 103 (`FFMT_APPLICATION`
+in their setups), so the a100, mi300x and chiatta jobs build, run and check
+them. Set `FFMT_APPLICATION_FULL=true` for the informational timing and
+resource matrix.

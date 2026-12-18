@@ -8,10 +8,10 @@ import re
 
 from figures import DEVICES, LABELS, PRIVATE, REG, figures
 from native import FIELDS, require
-from run import KERNELS, TARGETS, summarize
+from run import IDS, KERNELS, summarize
 
 # Bump when the workload or units change incompatibly.
-SCHEMA = 2
+SCHEMA = 3
 METRICS = ["compile_seconds", *FIELDS[1:]]
 
 
@@ -218,15 +218,13 @@ def generate(full, out):
     report = [
         "# GPU application regressions",
         f"Commit `{commit}`. {note}",
-        "All smoke and full checks passed. Each cell covers 3 smoke and 8 full builds, 7 smoke and 110 full processes. Select a device for absolute timings and native resources.",
+        "All full checks passed. Each cell covers 8 builds and 110 processes. Select a device for absolute timings and native resources.",
         "| Device | "
         + " | ".join(LABELS.values())
         + " |\n|---|"
         + "---|" * len(KERNELS)
         + "\n"
-        + "\n".join(
-            f"| [{DEVICES[i]} ({i})]({i}.md) |" + " pass |" * len(KERNELS) for i in TARGETS
-        ),
+        + "\n".join(f"| [{DEVICES[i]} ({i})]({i}.md) |" + " pass |" * len(KERNELS) for i in IDS),
         "![Paired times](performance.png)\n\n![Native allocation](resources.png)\n\n![Shared and residency](residency.png)",
         (
             "Ranges span five rounds. Ratios below one favor ffmt. Performance and resource changes are informational. "

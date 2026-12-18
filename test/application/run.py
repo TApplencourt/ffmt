@@ -1,6 +1,15 @@
-"""Build and validate GPU application kernels. Full mode also collects timings and native resources."""
+"""Time the application programs of one id and collect their native resources.
 
-import argparse
+    test/run_id.sh 201 application-full
+
+Makefile.id builds every kernel and variant with the id's setup, writes
+results/id-<id>/config.txt, then runs this script in the same environment.
+It reads those binaries, runs them in five shuffled rounds and writes
+results/id-<id>/application-full/. Raw per-process output stays in
+build/id-<id>/application/full/, outside the artifact. Correctness alone is the
+smoke runs of the test goal, judged by test/check_id.py.
+"""
+
 import csv
 import itertools
 import json
@@ -9,10 +18,10 @@ import os
 import platform
 import random
 import re
-import shlex
+import shutil
 import statistics
 import subprocess
-import tempfile
+import sys
 import time
 from pathlib import Path
 
@@ -22,45 +31,36 @@ from validate import validate_run
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
+# The ids whose setup sets FFMT_APPLICATION (test/test_application.py checks).
+IDS = ("201", "305", "103")
 KERNELS = ("warpx_boris", "mfem_jacobi", "quda_gauge", "dftfe_density", "lammps_snap")
-TARGETS = {
-    "201": ("a100", "cuda", 1, ["-Xcuda-ptxas", "-v"]),
-    "305": ("mi300x", "hip", 2, ["-Rpass-analysis=kernel-resource-usage"]),
-    "103": ("chiatta", "sycl", 3, []),
-}
 METHODS = "NPF"
 CASES = "IDEM"
 COUNTS = (0, 1, 32)
 SEED = 42
 N = 262144
 BLOCK = 256
+WARMUPS, TIMED, ROUNDS = 5, 30, 5
 
 
 def device(ident):
+    """What the id's tests run on: its row of test/configs.json."""
     configs = json.loads((ROOT / "test/configs.json").read_text())
-    row = next(c for c in configs if c["id"] == ident)
-    require(
-        row["ci"] == "jlse:" + TARGETS[ident][0] and row.get("goal", "test") == "test",
-        "ID mapping changed",
-    )
-    return row["device"]
+    return next(c for c in configs if c["id"] == ident)["device"]
 
 
-def schedule(ident, mode, kernels):
+def schedule(ident, kernels):
     rng = random.Random(f"{SEED}/{ident}/format/all-kernels-v1")
-    pairs = "IEM" if mode == "full" else "M"
     orders = {}
-    for key in itertools.product(kernels, pairs, COUNTS):
+    for key in itertools.product(kernels, "IEM", COUNTS):
         bits = [0, 0, 1, 1]
         rng.shuffle(bits)
         orders[key] = bits + [rng.randrange(2)]
     plan = []
-    for r in range(5 if mode == "full" else 1):
+    for r in range(ROUNDS):
         for k in rng.sample(list(kernels), len(kernels)):
-            blocks = [[("N", 0)]]
-            if mode == "full":
-                blocks.append([("DF", m) for m in COUNTS])
-            for case, m in itertools.product(pairs, COUNTS):
+            blocks = [[("N", 0)], [("DF", m) for m in COUNTS]]
+            for case, m in itertools.product("IEM", COUNTS):
                 pair = [(case + "P", m), (case + "F", m)]
                 if orders[k, case, m][r]:
                     pair.reverse()
@@ -77,17 +77,13 @@ def output(*cmd):
     return subprocess.check_output(cmd, text=True).strip()
 
 
-def environment(ident, mode, kernels):
-    compiler = shlex.split(os.environ["CXX"])
-    flags = shlex.split(os.environ["FFMT_FLAGS"])
-    require(all(f in flags for f in ("-O2", "-std=c++20", "-fno-fast-math")), "Setup flags changed")
-    fmt = Path(os.environ["FMT_DIR"]).resolve()
-    pin = re.search(r"(?m)^FMT_REF\s*\?=\s*(\w+)", (ROOT / "Makefile.id").read_text())[1]
-    if mode == "full":
-        require(
-            output("git", "-c", f"safe.directory={fmt}", "-C", fmt, "rev-parse", "HEAD") == pin,
-            "Wrong fmt pin",
-        )
+def environment(ident, logs):
+    """The build's own record (Makefile.id's config.txt), plus the run's."""
+    config = (logs / "config.txt").read_text()
+    fields = dict(re.findall(r"(?m)^(commit|fmt)=(.*)$", config))
+    fmt, _, pinned = fields["fmt"].partition(" pinned=")
+    require(fmt == pinned, f"The reference is {{fmt}} {fmt}, not the pin {pinned}")
+    require(not fields["commit"].endswith("-dirty"), "Uncommitted changes")
     for key in (
         "IGC_ShaderDumpEnable",
         "IGC_VISAOptions",
@@ -101,63 +97,50 @@ def environment(ident, mode, kernels):
         require(not os.getenv(key), "Timing override: " + key)
     return {
         "id": ident,
-        "mode": mode,
-        "kernels": list(kernels),
-        "commit": output("git", "rev-parse", "HEAD"),
+        "mode": "full",
+        "kernels": list(KERNELS),
+        "commit": fields["commit"],
         "header_sha256": sha(ROOT / "include/ffmt/base.hpp"),
-        "fmt": pin if mode == "full" else None,
-        "compiler": compiler,
-        "version": output(*compiler, "--version").splitlines()[0],
-        "flags": flags,
-        "link": shlex.split(os.getenv("FFMT_LDFLAGS", "")),
+        "fmt": pinned,
+        "version": config.splitlines()[1],
+        "flags": os.environ["FFMT_FLAGS"].split(),
         "device": device(ident),
         "node": platform.node(),
         "job": os.getenv("COBALT_JOBID"),
         "seed": SEED,
         "n": N,
         "block": BLOCK,
-        "warmups": 5 if mode == "full" else 0,
-        "timed": 30 if mode == "full" else 1,
+        "warmups": WARMUPS,
+        "timed": TIMED,
     }
 
 
 def invoke(cmd, folder):
     dump(folder / "command.json", cmd)
     with (folder / "stdout").open("wb") as stdout, (folder / "stderr").open("wb") as stderr:
-        start = time.perf_counter()
         subprocess.run(cmd, stdout=stdout, stderr=stderr, cwd=folder, check=True, timeout=600)
-        elapsed = time.perf_counter() - start
-    return elapsed
 
 
-def build(meta, work, k, v):
-    ident = meta["id"]
-    _, _, backend, extra = TARGETS[ident]
-    folder = work / f"{k}-{v}"
-    folder.mkdir()
-    binary = folder / "app"
-    cmd = (
-        meta["compiler"]
-        + meta["flags"]
-        + extra
-        + [
-            "-I" + str(ROOT / "include"),
-            f"-DAPP_BACKEND={backend}",
-            f"-DAPP_METHOD={METHODS.index(v[-1])}",
-            f"-DAPP_KERNEL={KERNELS.index(k)}",
-            "-DFFMT_BUFFER_SIZE=128",
-            f"-DAPP_FORMAT_CASE={CASES.index(v[0]) if v != 'N' else 3}",
-        ]
-    )
-    if v == "DF":
-        cmd += ["-isystem" + str(Path(os.environ["FMT_DIR"]).resolve() / "include")]
-    print("Building", k, v, flush=True)
-    seconds = invoke(cmd + [str(HERE / "driver.cpp")] + meta["link"] + ["-o", str(binary)], folder)
-    row = {"kernel": k, "variant": v, "binary_sha256": sha(binary), "compile_seconds": seconds}
-    return row
+def builds_of(bins, logs):
+    """Makefile.id's builds: every one must have succeeded."""
+    status = {}
+    for line in (logs / "application.log").read_text().splitlines():
+        code, step, name = line.split()
+        status[step, name] = int(code)
+    builds = {}
+    for k, v in itertools.product(KERNELS, ("N", "MP", "MF", "IP", "IF", "EP", "EF", "DF")):
+        name = f"{k}-{v}"
+        require(status.get(("build", name)) == 0, f"{name} did not build ({name}.build.log)")
+        builds[k, v] = {
+            "kernel": k,
+            "variant": v,
+            "binary_sha256": sha(bins / name),
+            "compile_seconds": float((bins / f"{name}.seconds").read_text()),
+        }
+    return builds
 
 
-def collect_resources(meta, work, builds):
+def collect_resources(meta, bins, work, builds):
     """One resource stage per allocation. Reuse the binaries before timing."""
     ident = meta["id"]
     collector = native.Collector(ident, HERE, work)
@@ -165,11 +148,12 @@ def collect_resources(meta, work, builds):
         meta["slm_controls_bytes"] = collector.controls
     for (k, v), row in builds.items():
         folder = work / f"{k}-{v}"
-        binary = folder / "app"
+        folder.mkdir()
+        binary, log = bins / f"{k}-{v}", bins / f"{k}-{v}.build.log"
         if ident == "201":
-            stats = collector.cuda(binary, folder, folder / "stderr")
+            stats = collector.cuda(binary, folder, log)
         elif ident == "305":
-            stats = collector.hip(binary, folder, folder / "stdout")
+            stats = collector.hip(binary, folder, log)
         else:
             stats = collector.intel(binary, folder, int(v != "N"))
         # Both <<<>>> launches omit the dynamic size. SYCL binds no local accessor.
@@ -184,7 +168,6 @@ def check_process(meta, cell, folder):
     dev, rows = validate_run(folder / "stdout", folder / "stderr", warm + meta["timed"], m)
     expected = {
         "device": meta["device"],
-        "backend": TARGETS[meta["id"]][1],
         "kernel": k,
         "method": METHODS.index(v[-1]),
         "format_case": CASES.index(v[0]) if v != "N" else 3,
@@ -217,13 +200,12 @@ def check_process(meta, cell, folder):
     )
 
 
-def coverage(rows, kernels, mode):
-    full = mode == "full"
+def coverage(rows, kernels):
     want = {
         (r, k, v, m)
-        for r in range(1, 6 if full else 2)
+        for r in range(1, ROUNDS + 1)
         for k in kernels
-        for v in ("N", "MP", "MF") + (("IP", "IF", "EP", "EF", "DF") if full else ())
+        for v in ("N", "MP", "MF", "IP", "IF", "EP", "EF", "DF")
         for m in ((0,) if v == "N" else COUNTS)
     }
     got = {(x["round"], x["kernel"], x["variant"], x["m"]): x for x in rows}
@@ -242,7 +224,7 @@ def coverage(rows, kernels, mode):
 def summarize(got):
     for k, v, m in sorted({key[1:] for key in got}):
         for metric in ("wall_ms", "device_ms"):
-            values = [got[r, k, v, m][metric] for r in range(1, 6)]
+            values = [got[r, k, v, m][metric] for r in range(1, ROUNDS + 1)]
             comparisons = {"absolute": values}
             bases = ["N"] if v != "N" else []
             if v.endswith("F"):
@@ -274,65 +256,50 @@ def write(out, name, rows, meta):
 
 
 def save_results(meta, builds, rows, out):
-    mode, kernels = meta["mode"], meta["kernels"]
-    got = coverage(rows, kernels, mode)
+    got = coverage(rows, meta["kernels"])
     out.mkdir(parents=True)
-    if mode == "full":
-        for (k, v), row in builds.items():
-            row["register_delta_N"] = row["registers"] - builds[k, "N"]["registers"]
-        write(out, "timings.csv", summarize(got), meta)
+    for (k, v), row in builds.items():
+        row["register_delta_N"] = row["registers"] - builds[k, "N"]["registers"]
+    write(out, "timings.csv", summarize(got), meta)
     write(out, "builds.csv", builds.values(), meta)
     write(out, "validation.csv", rows, meta)
     dump(out / "verified.json", dict(**meta, builds=len(builds), processes=len(rows)))
-    for k in kernels:
-        print(f"PASS application/{meta['id']}/{k} {mode}")
+    for k in meta["kernels"]:
+        print(f"PASS application/{meta['id']}/{k} full")
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("id", choices=TARGETS)
-    parser.add_argument("mode", choices=["smoke", "full"])
-    parser.add_argument("kernel", nargs="?", choices=KERNELS)
-    args = parser.parse_args()
-    ident, mode = args.id, args.mode
-    kernels = [args.kernel] if args.kernel else list(KERNELS)
-    out = ROOT / "results/application" / mode / ident / (args.kernel or "all")
-    require(not out.exists(), "Use a fresh results directory: " + str(out))
-    work = Path(tempfile.mkdtemp(prefix=f"{ident}-{mode}-", dir=os.environ["APP_WORK"])).resolve()
-    require(not work.is_relative_to(ROOT), "Keep raw data outside checkout")
-    print("Private work directory", work, flush=True)
-    meta = environment(ident, mode, kernels)
+def main(ident):
+    require(ident in IDS, f"usage: test/run_id.sh <{'|'.join(IDS)}> application-full")
+    logs, bins = ROOT / f"results/id-{ident}", ROOT / f"build/id-{ident}/application"
+    out = logs / "application-full"
+    shutil.rmtree(out, ignore_errors=True)
+    work = bins / "full"
+    shutil.rmtree(work, ignore_errors=True)
+    work.mkdir()
+    meta = environment(ident, logs)
     dump(work / "meta.json", meta)
-    plan = schedule(ident, mode, kernels)
+    plan = schedule(ident, KERNELS)
     dump(work / "plan.json", plan)
-    builds = {
-        (k, v): build(meta, work, k, v)
-        for k, v in sorted({(x["kernel"], x["variant"]) for x in plan})
-    }
-    if mode == "full":
-        print(
-            f"section_start:{int(time.time())}:resources_{ident}\r\033[0KNative resources {ident}",
-            flush=True,
-        )
-        collect_resources(meta, work, builds)
-        print(f"section_end:{int(time.time())}:resources_{ident}\r\033[0K", flush=True)
+    builds = builds_of(bins, logs)
+    print(f"section_start:{int(time.time())}:resources_{ident}\r\033[0KNative resources {ident}")
+    collect_resources(meta, bins, work, builds)
+    print(f"section_end:{int(time.time())}:resources_{ident}\r\033[0K", flush=True)
     rows = []
     for cell in plan:
         folder = work / str(cell["seq"])
         folder.mkdir()
-        binary = work / f"{cell['kernel']}-{cell['variant']}" / "app"
         print("Run", cell, flush=True)
         invoke(
             [
-                str(binary),
+                str(bins / f"{cell['kernel']}-{cell['variant']}"),
                 "--n",
                 str(N),
                 "--emit",
                 str(cell["m"]),
                 "--warmups",
-                str(meta["warmups"]),
+                str(WARMUPS),
                 "--repetitions",
-                str(meta["timed"]),
+                str(TIMED),
                 "--block",
                 str(BLOCK),
                 "--expected-device",
@@ -345,4 +312,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1] if len(sys.argv) == 2 else "")

@@ -176,105 +176,63 @@ jlse-wiki:
   script:
     - $PYTHON test/publish_jlse_wiki.py results/jlse-summary.md
 
-# Application programs use the existing toolchains, outside test_*.cpp discovery.
-# No build tree, device dump, cache, executable or raw stdout in these artifacts.
-.application:
-  extends: .batch-runner
-  stage: test
-  timeout: 24h
-  cache: []
+# The application programs of test/application: their smoke runs are part of
+# the test goal of the ids whose setup sets FFMT_APPLICATION, so the jobs above
+# run and judge them (test/check_id.py). FFMT_APPLICATION_FULL=true, in a web
+# or scheduled pipeline, adds one more allocation per queue that times them
+# (test/run_id.sh <id> application-full) and a report. Informational.
+.application-full:
+  rules:
+    - if: '$FFMT_APPLICATION_FULL == "true" && ($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "schedule")'
   script:
-    - test/application/run.sh "$APP_ID" smoke
     - |
-      if [ "${FFMT_APPLICATION_FULL:-}" = true ]; then
-        test/application/run.sh "$APP_ID" full
-      fi
+      for id in $($PYTHON test/check_id.py --list "jlse:${CI_JOB_NAME%-application-full}"); do
+        grep -q '^export FFMT_APPLICATION=' "test/setup/setup_$id.sh" || continue
+        test/run_id.sh "$id" application-full || exit 1
+      done
+  # Only the timings: the job's other logs would overwrite the test job's.
   artifacts:
     when: always
     expire_in: 1 month
     paths:
-      - results/application/*/$APP_ID/all/verified.json
-      - results/application/*/$APP_ID/all/builds.csv
-      - results/application/*/$APP_ID/all/validation.csv
-      - results/application/full/$APP_ID/all/timings.csv
+      - results/id-*/application-full/
 
-application-201:
-  extends: .application
-  resource_group: a100
+a100-application-full:
+  extends: [a100, .application-full]
   variables:
-    APP_ID: "201"
-    JLSE_SCHEDULER_PARAMETERS: "-n 1 -t 2:00:00 -q gpu_a100"
+    JLSE_SCHEDULER_PARAMETERS: "-n 1 -t 2:00:0 -q gpu_a100"
 
-application-305:
-  extends: .application
-  resource_group: mi300x
-  variables:
-    APP_ID: "305"
-    JLSE_SCHEDULER_PARAMETERS: "-n 1 -t 2:00:00 -q gpu_amd_mi300x"
+mi300x-application-full:
+  extends: [mi300x, .application-full]
 
-application-103:
-  extends: .application
-  resource_group: chiatta
-  variables:
-    APP_ID: "103"
-    JLSE_SCHEDULER_PARAMETERS: "-n 1 -t 2:00:00 -q chiatta"
+chiatta-application-full:
+  extends: [chiatta, .application-full]
 
-.application-report:
+# The report of the full jobs, and the comparison with the last full main run
+# (its metrics.json); a missing one leaves the comparison blank.
+application-summary:
   extends: .shell-runner
   stage: report
-  dependencies: [application-201, application-305, application-103]
+  needs:
+    - {job: a100-application-full, artifacts: true}
+    - {job: mi300x-application-full, artifacts: true}
+    - {job: chiatta-application-full, artifacts: true}
+  rules:
+    - if: '$FFMT_APPLICATION_FULL == "true" && ($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "schedule")'
+      when: always
   script:
     - mkdir -p results
     - set -o pipefail
-    # Read only a previous successful full main run. A missing baseline is fine.
     - |
-      if [ "${FFMT_APPLICATION_FULL:-}" = true ]; then
-        url="$CI_API_V4_URL/projects/$CI_PROJECT_ID/jobs/artifacts/main/raw/results/application-report/metrics.json"
-        curl --silent --fail --max-time 30 --header "JOB-TOKEN: $CI_JOB_TOKEN" \
-          "$url?job=application-summary&search_recent_successful_pipelines=true" \
-          -o results/previous.json || rm -f results/previous.json
-      fi
+      url="$CI_API_V4_URL/projects/$CI_PROJECT_ID/jobs/artifacts/main/raw/results/application-report/metrics.json"
+      curl --silent --fail --max-time 30 --header "JOB-TOKEN: $CI_JOB_TOKEN" \
+        "$url?job=application-summary&search_recent_successful_pipelines=true" \
+        -o results/previous.json || rm -f results/previous.json
     - $PYTHON test/application/report.py | tee results/application-summary.md
   artifacts:
     when: always
+    expire_in: 1 month
     paths:
       - results/application-summary.md
-      - results/application-report/metrics.json
-      - results/application-report/REPORT.md
-      - results/application-report/201.md
-      - results/application-report/305.md
-      - results/application-report/103.md
-      - results/application-report/timing-comparison.csv
-      - results/application-report/resource-comparison.csv
-      - results/application-report/performance.png
-      - results/application-report/performance.pdf
-      - results/application-report/resources.png
-      - results/application-report/resources.pdf
-      - results/application-report/residency.png
-      - results/application-report/residency.pdf
-
-# Distinct names keep smoke runs out of the full measurement lookup.
-application-smoke-summary:
-  extends: .application-report
-  rules:
-    - if: '$FFMT_APPLICATION_FULL != "true"'
-      when: always
-
-application-summary:
-  extends: .application-report
-  rules:
-    - if: '$FFMT_APPLICATION_FULL == "true"'
-      when: always
-
-# Merge the GPU resource stages on a shell runner using only verified tables.
-application-resources:
-  extends: .shell-runner
-  stage: report
-  rules:
-    - if: '$FFMT_APPLICATION_FULL == "true"'
-  dependencies: [application-201, application-305, application-103]
-  script:
-    - $PYTHON test/application/report.py --resources
-  artifacts:
-    paths:
       - results/application-resources.csv
+      - results/application-report/

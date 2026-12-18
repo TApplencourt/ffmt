@@ -360,16 +360,21 @@ def igc_dumps(directory):
     return dumps
 
 
+def asm_registers(text):
+    """The GRFs the instructions of one IGC .asm dump use: the registers its
+    kernel really uses (.ze_info only has the GRF mode, 128 or 256)."""
+    code = "\n".join(line for line in text.splitlines() if not line.startswith("//"))
+    return len(set(re.findall(r"\br(\d+)", code)))
+
+
 def igc_registers(stem):
-    """Per kernel of a dumped module, the GRFs its instructions use: the
-    registers it really uses (.ze_info only has the GRF mode, 128 or 256)."""
+    """Per kernel of a dumped module, asm_registers of its .asm."""
     regs = {}
     for asm in glob.glob(stem + "_simd*_entry_*.asm"):
         with open(asm, errors="replace") as f:
             text = f.read()
         if name := re.search(r"^//\.kernel (\S+)", text, re.MULTILINE):
-            code = "\n".join(line for line in text.splitlines() if not line.startswith("//"))
-            regs[name.group(1)] = len(set(re.findall(r"\br(\d+)", code)))
+            regs[name.group(1)] = asm_registers(text)
     return regs
 
 

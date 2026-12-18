@@ -1,15 +1,27 @@
-"""Fail closed on missing or stale application artifacts from the three jobs."""
+"""Fail closed on missing or stale application-full artifacts: the report of
+the full jobs (results/id-<id>/application-full/, test/application/run.py)."""
 
-import argparse
 import csv
 import json
 import math
-import os
 import re
 from pathlib import Path
 
 from native import FIELDS
-from run import BLOCK, KERNELS, SEED, TARGETS, N, coverage, device, output, require, summarize
+from run import (
+    BLOCK,
+    IDS,
+    KERNELS,
+    SEED,
+    TIMED,
+    WARMUPS,
+    N,
+    coverage,
+    device,
+    output,
+    require,
+    summarize,
+)
 
 
 def read(folder, name, ident, commit):
@@ -32,14 +44,14 @@ def check_shared(ident, meta, row):
         require(int(row["lds_runtime_bytes"]) == static, "Mismatched LDS")
 
 
-def verify(folder, ident, mode, commit):
+def verify(folder, ident, commit):
     meta = json.loads((folder / "verified.json").read_text())
     require(
         (meta["commit"], meta["id"], meta["device"], meta["mode"], meta["kernels"])
-        == (commit, ident, device(ident), mode, list(KERNELS)),
+        == (commit, ident, device(ident), "full", list(KERNELS)),
         "Wrong application manifest",
     )
-    warmups, timed = (5, 30) if mode == "full" else (0, 1)
+    warmups, timed = WARMUPS, TIMED
     require(
         (meta["n"], meta["block"], meta["warmups"], meta["timed"], meta["seed"])
         == (N, BLOCK, warmups, timed, SEED),
@@ -58,7 +70,7 @@ def verify(folder, ident, mode, commit):
             row[metric] = float(row[metric])
             require(math.isfinite(row[metric]) and row[metric] > 0, "Invalid time")
     require(len({row["runtime"] for row in rows}) == 1, "Mixed runtimes")
-    got = coverage(rows, KERNELS, mode)
+    got = coverage(rows, KERNELS)
     builds = read(folder, "builds.csv", ident, commit)
     keys = {(row["kernel"], row["variant"]) for row in builds}
     require(
@@ -67,31 +79,29 @@ def verify(folder, ident, mode, commit):
         and keys == {(k, v) for _, k, v, _ in got},
         "Missing or duplicate builds",
     )
-    if mode == "full":
-        controls = {x["kernel"]: int(x["registers"]) for x in builds if x["variant"] == "N"}
-        for x in builds:
-            check_shared(ident, meta, x)
-            require(
-                all(
-                    x[f] == "" or (math.isfinite(float(x[f])) and float(x[f]) >= 0)
-                    for f in FIELDS[1:]
-                ),
-                "Malformed native metric",
-            )
-            require(
-                int(x["registers"]) > 0
-                and int(x["registers"]) - controls[x["kernel"]] == int(x["register_delta_N"])
-                and math.isfinite(float(x["compile_seconds"]))
-                and float(x["compile_seconds"]) > 0
-                and int(x["device_text_bytes"]) > 0,
-                "Invalid build measurement",
-            )
-        timings = read(folder, "timings.csv", ident, commit)
-        for actual, expected in zip(timings, summarize(got), strict=True):
-            require(
-                all(actual[key] == str(value) for key, value in expected.items()),
-                "Timing replay differs",
-            )
+    controls = {x["kernel"]: int(x["registers"]) for x in builds if x["variant"] == "N"}
+    for x in builds:
+        check_shared(ident, meta, x)
+        require(
+            all(
+                x[f] == "" or (math.isfinite(float(x[f])) and float(x[f]) >= 0) for f in FIELDS[1:]
+            ),
+            "Malformed native metric",
+        )
+        require(
+            int(x["registers"]) > 0
+            and int(x["registers"]) - controls[x["kernel"]] == int(x["register_delta_N"])
+            and math.isfinite(float(x["compile_seconds"]))
+            and float(x["compile_seconds"]) > 0
+            and int(x["device_text_bytes"]) > 0,
+            "Invalid build measurement",
+        )
+    timings = read(folder, "timings.csv", ident, commit)
+    for actual, expected in zip(timings, summarize(got), strict=True):
+        require(
+            all(actual[key] == str(value) for key, value in expected.items()),
+            "Timing replay differs",
+        )
 
     return meta, builds, got
 
@@ -99,21 +109,17 @@ def verify(folder, ident, mode, commit):
 def summarize_jobs(root, commit):
     full = {}
     failed = False
-    modes = ["smoke", "full"] if os.getenv("FFMT_APPLICATION_FULL") == "true" else ["smoke"]
-    for mode in modes:
-        print(f"## Application {mode}\n\n| ID | " + " | ".join(KERNELS) + " |")
-        print("|---" * (1 + len(KERNELS)) + "|")
-        for ident in TARGETS:
-            try:
-                verified = verify(root / "application" / mode / ident / "all", ident, mode, commit)
-                if mode == "full":
-                    full[ident] = verified
-            except (OSError, ValueError, KeyError, TypeError) as exc:
-                failed = True
-                print(f"| {ident} | " + "unverified | " * len(KERNELS))
-                print(f"\n{ident} artifact check failed ({type(exc).__name__})\n")
-            else:
-                print(f"| {ident} | " + "pass | " * len(KERNELS))
+    print("## Application full\n\n| ID | " + " | ".join(KERNELS) + " |")
+    print("|---" * (1 + len(KERNELS)) + "|")
+    for ident in IDS:
+        try:
+            full[ident] = verify(root / f"id-{ident}/application-full", ident, commit)
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            failed = True
+            print(f"| {ident} | " + "unverified | " * len(KERNELS))
+            print(f"\n{ident} artifact check failed ({type(exc).__name__}: {exc})\n")
+        else:
+            print(f"| {ident} | " + "pass | " * len(KERNELS))
     if full and not failed:
         from performance import generate
 
@@ -124,14 +130,14 @@ def summarize_jobs(root, commit):
         require(all(meta["fmt"] for meta, _, _ in full.values()), "Missing fmt pin")
         generate(full, root / "application-report")
         print("\n[Full performance and resource report](application-report/REPORT.md)")
+        resource_job(root, full)
     return int(failed)
 
 
-def resource_job(root, commit):
+def resource_job(root, full):
     """Consolidate the three GPU stages without allocating hardware again."""
     rows = []
-    for ident in TARGETS:
-        _, builds, _ = verify(root / "application/full" / ident / "all", ident, "full", commit)
+    for ident, (_, builds, _) in full.items():
         shared, residency = {
             "201": (
                 "CU_FUNC_ATTRIBUTE_SHARED_SIZE_BYTES",
@@ -159,8 +165,4 @@ def resource_job(root, commit):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--resources", action="store_true")
-    args = parser.parse_args()
-    job = resource_job if args.resources else summarize_jobs
-    raise SystemExit(job(Path("results"), output("git", "rev-parse", "HEAD")))
+    raise SystemExit(summarize_jobs(Path("results"), output("git", "rev-parse", "HEAD")))

@@ -2,7 +2,7 @@
 
 import subprocess
 
-from run import KERNELS, TARGETS
+from run import IDS, KERNELS
 
 LABELS = {
     "warpx_boris": "Boris",
@@ -12,7 +12,7 @@ LABELS = {
     "lammps_snap": "SNAP",
 }
 DEVICES = {"201": "A100", "305": "MI300X", "103": "Max 1550"}
-REG = {"201": "registers/thread", "305": "VGPRs/lane", "103": "GRFs/SIMD thread"}
+REG = {"201": "registers/thread", "305": "VGPRs + AGPRs/lane", "103": "GRFs/SIMD thread"}
 PRIVATE = {"201": "local B/thread", "305": "scratch B/lane", "103": "ZeInfo private B"}
 
 
@@ -83,7 +83,7 @@ def figures(folder, times, builds):
     performance = []
     resources = []
     residency = []
-    for i in TARGETS:
+    for i in IDS:
         for scope in ("wall", "device"):
             ratios = {}
             for case in "IEM":

@@ -129,7 +129,9 @@ Reuse the existing framework; do not add a new test harness.
   output differs, or it crashes), `compiled_but_not_run` (an earlier test
   of its file crashed the binary). A list holds one item per file, its
   tests as ranges (`floats:1-3,7`). The same lists hold `extra:<name>`, a
-  program of the id's `FFMT_EXTRA_FILES` that does not build or run, and
+  program of the id's `FFMT_EXTRA_FILES` that does not build or run,
+  `application:<kernel>-<variant>`, a program of `test/application` on an
+  id whose setup sets `FFMT_APPLICATION` (its README), and
   `negative:accept_valid` where nothing builds through ffmt. A negative
   test passes when ffmt rejects it; no id may expect otherwise. Never change expected output to hide a
   bug. For a new compiler bug, add a reproducer to

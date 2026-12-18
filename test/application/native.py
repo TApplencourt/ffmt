@@ -3,10 +3,16 @@ import os
 import re
 import shlex
 import subprocess
+import sys
 from pathlib import Path
 
 import elf_images
 from validate import validate_run
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import resource_usage  # test/resource_usage.py: one parser per compiler report
+
+sys.path.pop(0)
 
 CUDA_ENTRY = "_Z10app_kernelPKdPdii"
 INTEL_ENTRY = "_ZTSZ4mainE13AppSyclKernel"
@@ -66,37 +72,37 @@ def run(command, cwd, log=None):
 
 
 def ptxas_entry(text, entry):
-    marker = f"Compiling entry function '{entry}'"
-    start = text.find(marker)
-    require(start >= 0, f"Missing ptxas entry {entry}")
-    block = text[start:]
-    regs = re.search(r"Used (\d+) registers", block)
-    frame = re.search(
-        r"(\d+) bytes stack frame, (\d+) bytes spill stores, (\d+) bytes spill loads", block
-    )
-    require(regs and frame, f"Incomplete ptxas entry {entry}")
+    """test/resource_usage.py's numbers of the kernel (registers, stack,
+    spill stores), plus the spill loads it does not keep."""
+    kernel = resource_usage.parse_ptxas(text).get(entry)
+    require(kernel and kernel["regs"], f"Missing ptxas entry {entry}")
+    block = text[text.find(f"Compiling entry function '{entry}'") :]
+    loads = re.search(r"(\d+) bytes spill loads", block)
+    require(loads, f"Incomplete ptxas entry {entry}")
     return {
-        "registers": int(regs[1]),
-        "stack_bytes": int(frame[1]),
-        "spill_stores_bytes": int(frame[2]),
-        "spill_loads_bytes": int(frame[3]),
+        "registers": kernel["regs"],
+        "stack_bytes": kernel["private"],
+        "spill_stores_bytes": kernel["spill"],
+        "spill_loads_bytes": int(loads[1]),
     }
 
 
 def amd_entry(text, entry):
-    marker = "Function Name: " + entry
-    start = text.find(marker)
-    require(start >= 0, f"Missing AMD resource entry {entry}")
-    block = text[start:]
-    fields = {}
+    """test/resource_usage.py's numbers of the kernel (VGPRs + AGPRs,
+    scratch, LDS), plus the breakdown it sums."""
+    kernel = resource_usage.parse_amd_remarks(text).get(entry)
+    require(kernel, f"Missing AMD resource entry {entry}")
+    block = text[text.find("Function Name: " + entry) :]
+    fields = {
+        "registers": kernel["regs"],
+        "private_bytes": kernel["private"],
+        "shared_bytes": kernel["local"],
+    }
     for key, pattern in {
         "secondary_registers": r"TotalSGPRs: (\d+)",
-        "registers": r"VGPRs: (\d+)",
         "agprs": r"AGPRs: (\d+)",
-        "private_bytes": r"ScratchSize \[bytes/lane\]: (\d+)",
         "spill_sgpr_count": r"SGPRs Spill: (\d+)",
         "spill_vgpr_count": r"VGPRs Spill: (\d+)",
-        "shared_bytes": r"LDS Size \[bytes/block\]: (\d+)",
         "waves_per_simd": r"Occupancy \[waves/SIMD\]: (\d+)",
     }.items():
         found = re.search(pattern, block)
@@ -108,26 +114,25 @@ def amd_entry(text, entry):
 
 
 def zeinfo_entry(path):
+    """test/resource_usage.py's numbers of the kernel (private, spill, SLM),
+    plus the execution_env fields it does not keep."""
     text = Path(path).read_text()
-    match = re.search(
-        rf"(?ms)^  - name:\s+{re.escape(INTEL_ENTRY)}\s*$\n(?P<body>.*?)(?=^  - name:|\Z)", text
-    )
-    require(match, f"Missing Intel entry in {path}")
-    body = match.group("body")
+    kernel = resource_usage.parse_zeinfo(text).get(INTEL_ENTRY)
+    require(kernel, f"Missing Intel entry in {path}")
+    body = text[text.find(INTEL_ENTRY) :]
 
-    def integer(name, required=True):
+    def integer(name):
         found = re.search(rf"(?m)^\s+{re.escape(name)}:\s+(\d+)\s*$", body)
-        if required and not found:
-            raise ValueError(f"Missing ZeInfo {name} in {path}")
-        return int(found[1]) if found else None
+        require(found, f"Missing ZeInfo {name} in {path}")
+        return int(found[1])
 
     return {
         "register_budget": integer("grf_count"),
         "simd_or_wave_size": integer("simd_size"),
         "compiler_eu_thread_count": integer("eu_thread_count"),
-        "spill_bytes": integer("spill_size", False),
-        "private_bytes": integer("private_size", False),
-        "zeinfo_slm_bytes": integer("slm_size", False),
+        "spill_bytes": kernel["spill"],
+        "private_bytes": kernel["private"],
+        "zeinfo_slm_bytes": kernel["local"],
     }
 
 
@@ -231,7 +236,6 @@ class Collector:
             "SYCL_CACHE_PERSISTENT": "0",
             "IGC_ShaderDumpEnable": "1",
             "IGC_DumpToCustomDir": str(dumps),
-            "IGC_VISAOptions": (os.environ.get("IGC_VISAOptions", "") + " -printregusage").strip(),
         }
         cmd = [
             str(binary),
@@ -266,7 +270,6 @@ class Collector:
                         "SYCL_CACHE_PERSISTENT",
                         "IGC_ShaderDumpEnable",
                         "IGC_DumpToCustomDir",
-                        "IGC_VISAOptions",
                     )
                 },
                 "returncode": proc.returncode,
@@ -284,16 +287,11 @@ class Collector:
             if not re.search(r"(?m)^//\.kernel " + re.escape(INTEL_ENTRY) + r"$", content):
                 continue
 
-            def field(label, content=content):
-                found = re.search(rf"(?m)^//\.{re.escape(label)}\s+(\d+)", content)
-                return int(found[1]) if found else None
-
             dat = asm.with_suffix(".dat").read_bytes()
             hits.append(
                 {
                     "dat": dat,
-                    "grf": field("GRF count"),
-                    "spill": field("spill size"),
+                    "grf": resource_usage.asm_registers(content),
                     "final": text.startswith(dat) and not any(text[len(dat) :]),
                 }
             )
@@ -306,9 +304,7 @@ class Collector:
         query = run([str(self.query), INTEL_ENTRY, str(progbin)], folder, folder / "slm.log")
         slm = int(query.stdout)
         require(slm >= 0 and envinfo["zeinfo_slm_bytes"] in (None, slm), "SLM sources disagree")
-        require(
-            chosen["grf"] and chosen["spill"] == envinfo["spill_bytes"], "Intel GRF/spill mismatch"
-        )
+        require(chosen["grf"], "No Intel GRFs in the final assembly")
         return {
             "registers": chosen["grf"],
             "shared_bytes": slm,

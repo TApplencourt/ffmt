@@ -19,10 +19,12 @@ artifact) and gives every test one state:
 
 A test is <file>:<number> (floats:104 is the 104th RUN of
 test/test_floats.cpp); test/configs.json writes the tests of a file as one
-item, their numbers as ranges (floats:1-3,7). Two more things have a state,
+item, their numbers as ranges (floats:1-3,7). Three more things have a state,
 as they fail on some ids: extra:<name>, a program of the id's
-FFMT_EXTRA_FILES (it passes when it builds and exits 0), and
-negative:accept_valid, the control of the negative tests (when it does not
+FFMT_EXTRA_FILES (it passes when it builds and exits 0);
+application:<kernel>-<variant>, a program of test/application on an id
+with FFMT_APPLICATION (it passes when it builds and each smoke run checks
+out); and negative:accept_valid, the control of the negative tests (when it does not
 build through ffmt, nothing does, and the negative tests are not judged).
 
 test/configs.json is the one description of every id. Per id: every test
@@ -59,6 +61,7 @@ import os
 import re
 import subprocess
 import sys
+from pathlib import Path
 
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 CONFIGS, TESTS = "test/configs.json", "test/tests.json"
@@ -66,11 +69,13 @@ STATES = ("failed_to_compile", "failed_to_run_correctly", "compiled_but_not_run"
 FIELDS = ("id", "notes", "ci", "goal", "previous_main_commit", "device")  # of a row, before STATES
 STATE_OF_STEP = {"build": "failed_to_compile", "run": "failed_to_run_correctly"}
 TEST_FAILED = 88  # test/capture.hpp: ran to the end, some test failed
+NAMED = ("extra", "negative", "application")  # <name>:<program>, not <file>:<number>
 
 
 def key(test):
-    """Sort key of a test: floats:9 before floats:10. extra:<name> and
-    negative:accept_valid have a name where the others have a number."""
+    """Sort key of a test: floats:9 before floats:10. extra:<name>,
+    application:<name> and negative:accept_valid have a name where the
+    others have a number."""
     name, n = test.split(":", 1)
     return name, int(n) if n.isdigit() else n
 
@@ -81,13 +86,13 @@ def tests_of(name, numbers):
 
 def ranges(tests):
     """floats:1 floats:2 floats:3 floats:7 -> ['floats:1-3,7'], one item per
-    file (but one per extra:<name> and negative:<name>), sorted by file."""
+    file (but one per extra:, application: and negative:<name>), sorted by file."""
     by_file = collections.defaultdict(list)
     for name, n in sorted(map(key, tests)):
         by_file[name].append(n)
     out = []
     for name, ns in by_file.items():
-        if name in ("extra", "negative"):
+        if name in NAMED:
             out += tests_of(name, ns)
             continue
         spans, start = [], ns[0]
@@ -104,7 +109,7 @@ def expand(items):
     out = []
     for item in items:
         name, spans = item.split(":", 1)
-        if name in ("extra", "negative"):
+        if name in NAMED:
             out.append(item)
             continue
         for span in spans.split(","):
@@ -147,7 +152,7 @@ class Results:
 
     def __init__(self, id_, counts):
         self.logs = f"results/id-{id_}/"
-        self.problems, self.states, self.counts = [], {}, {}
+        self.problems, self.states, self.counts, self.notes = [], {}, {}, []
         self.devices = set()
         self.missing = not os.path.exists(self.logs + "config.txt")
         if self.missing:
@@ -155,7 +160,9 @@ class Results:
             self.problems.append(f"no {self.logs}config.txt: test/run_id.sh did not run")
             return
         config = dict(
-            re.findall(r"^(goal|commit|fmt)=(.*)$", self.read("config.txt"), re.MULTILINE)
+            re.findall(
+                r"^(goal|commit|fmt|application)=(.*)$", self.read("config.txt"), re.MULTILINE
+            )
         )
         self.commit = config.get("commit", "")
         self.ran = config.get("goal") == "test"
@@ -190,6 +197,50 @@ class Results:
         for code, step, name in self.lines("extra.log"):
             if code != "0":
                 self.states[f"extra:{name}"] = STATE_OF_STEP[step]
+        if "application" in config:
+            self.application(config["application"])
+
+    def application(self, line):
+        """FFMT_APPLICATION (Makefile.id): each program of test/application,
+        application:<kernel>-<variant>, passes when it builds and, in a test
+        run, each of its smoke runs exits 0 (its numbers match the host's)
+        and prints the records it expects, in any order (see application/)."""
+        names, _, emits = line.partition(" emits=")
+        emits = [int(m) for m in emits.split()]
+        status = {(step, name): int(code) for code, step, name in self.lines("application.log")}
+        sys.path.insert(0, "test/application")
+        from validate import validate_run
+
+        sys.path.pop(0)
+        for name in names.split():
+            program = f"application:{name}"
+            if ("build", name) not in status:
+                self.problems.append(f"{program} was not built: the run was interrupted")
+            elif status["build", name]:
+                self.states[program] = "failed_to_compile"
+            elif self.ran:
+                kernel = name.split("-")[0]
+                for m in emits[:1] if name.endswith("-N") else emits:
+                    run = f"{name}-m{m}"
+                    if ("run", run) not in status:
+                        self.problems.append(f"{program} did not finish: the run was interrupted")
+                        break
+                    logs = f"{self.logs}application/{run}"
+                    try:
+                        device, _ = validate_run(
+                            Path(logs + ".stdout"), Path(logs + ".stderr"), 1, m
+                        )
+                        good = status["run", run] == 0 and (device["kernel"], device["emit"]) == (
+                            kernel,
+                            m,
+                        )
+                        self.devices.add(device["device"])
+                    except (OSError, ValueError, KeyError) as e:
+                        good = False
+                        self.notes.append(f"{run}: {e}")
+                    if not good:
+                        self.states[program] = "failed_to_run_correctly"
+                        break
 
     def read(self, log):
         if os.path.exists(self.logs + log):
@@ -359,7 +410,7 @@ def check(row, counts, accept):
         f"unexpected state differences: {differences}",
     ]
     print(f"id {row['id']} ({row['notes']}): {result}")
-    for line in detail + (problems or [f"accepted: {c}" for c in changes]):
+    for line in detail + res.notes + (problems or [f"accepted: {c}" for c in changes]):
         print("  " + line)
 
     # The id's row of --table, so a failing id can be read without its log.

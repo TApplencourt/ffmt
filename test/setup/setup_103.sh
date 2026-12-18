@@ -17,3 +17,5 @@ export FFMT_FLAGS="-std=c++20 -Wall -Werror --gcc-install-dir=$FFMT_CLANG_GCC_IN
 export FFMT_EXTRA_FILES="examples/readme1_sycl.cpp examples/readme2_sycl.cpp"
 # The {fmt} reference (Makefile.id): GCC 16 builds it on every id.
 export FFMT_ORACLE_CXX=$GCC_HOME/bin/g++
+# The application programs of test/application (Makefile.id).
+export FFMT_APPLICATION=1
