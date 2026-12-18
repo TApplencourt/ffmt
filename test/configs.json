@@ -3,7 +3,7 @@
     "id": "000",
     "notes": "host g++ 16 (ubuntu-26.04), specifiers path, -O2, no fast-math",
     "ci": "github:ubuntu-26.04",
-    "previous_main_commit": "cb8a6a7599aed0aeec55d45a44585346dec18854",
+    "previous_main_commit": "aaedcca9857e2b92dbd28326a221debf8e76bed2",
     "device": "host",
     "failed_to_compile": [
       "alternate:1-18",
@@ -24,7 +24,7 @@
       "to_underlying:1-2"
     ],
     "failed_to_run_correctly": [
-      "buffer_cap:1-23",
+      "buffer_cap:1-24,26,28-31",
       "complex_layouts:1-9",
       "strings:11"
     ],
@@ -48,7 +48,7 @@
     "id": "002",
     "notes": "host g++ 16 (ubuntu-26.04), specifiers path, -O2, fast-math",
     "ci": "github:ubuntu-26.04",
-    "previous_main_commit": "cb8a6a7599aed0aeec55d45a44585346dec18854",
+    "previous_main_commit": "aaedcca9857e2b92dbd28326a221debf8e76bed2",
     "device": "host",
     "failed_to_compile": [
       "alternate:1-18",
@@ -69,7 +69,7 @@
       "to_underlying:1-2"
     ],
     "failed_to_run_correctly": [
-      "buffer_cap:1-23",
+      "buffer_cap:1-24,26,28-31",
       "complex_layouts:1-9",
       "strings:11"
     ],
@@ -93,7 +93,7 @@
     "id": "004",
     "notes": "host g++ 16 (ubuntu-26.04), specifiers path, ASan+UBSan, -O0, no fast-math",
     "ci": "github:ubuntu-26.04",
-    "previous_main_commit": "cb8a6a7599aed0aeec55d45a44585346dec18854",
+    "previous_main_commit": "aaedcca9857e2b92dbd28326a221debf8e76bed2",
     "device": "host",
     "failed_to_compile": [
       "alternate:1-18",
@@ -114,7 +114,7 @@
       "to_underlying:1-2"
     ],
     "failed_to_run_correctly": [
-      "buffer_cap:1-23",
+      "buffer_cap:1-24,26,28-31",
       "complex_layouts:1-9",
       "strings:11"
     ],
@@ -124,7 +124,7 @@
     "id": "005",
     "notes": "host g++ 16 (ubuntu-26.04), specifiers path, ASan+UBSan, -O2, no fast-math",
     "ci": "github:ubuntu-26.04",
-    "previous_main_commit": "cb8a6a7599aed0aeec55d45a44585346dec18854",
+    "previous_main_commit": "aaedcca9857e2b92dbd28326a221debf8e76bed2",
     "device": "host",
     "failed_to_compile": [
       "alternate:1-18",
@@ -145,7 +145,7 @@
       "to_underlying:1-2"
     ],
     "failed_to_run_correctly": [
-      "buffer_cap:1-23",
+      "buffer_cap:1-24,26,28-31",
       "complex_layouts:1-9",
       "strings:11"
     ],
@@ -183,7 +183,7 @@
     "id": "008",
     "notes": "host clang++ 23 (ubuntu-26.04), specifiers path, ASan+UBSan, -O0, no fast-math",
     "ci": "github:ubuntu-26.04",
-    "previous_main_commit": "cb8a6a7599aed0aeec55d45a44585346dec18854",
+    "previous_main_commit": "aaedcca9857e2b92dbd28326a221debf8e76bed2",
     "device": "host",
     "failed_to_compile": [
       "alternate:1-18",
@@ -204,7 +204,7 @@
       "to_underlying:1-2"
     ],
     "failed_to_run_correctly": [
-      "buffer_cap:1-23",
+      "buffer_cap:1-24,26,28-31",
       "complex_layouts:1-9",
       "strings:11"
     ],
@@ -214,7 +214,7 @@
     "id": "009",
     "notes": "host clang++ 23 (ubuntu-26.04), specifiers path, ASan+UBSan, -O2, no fast-math",
     "ci": "github:ubuntu-26.04",
-    "previous_main_commit": "cb8a6a7599aed0aeec55d45a44585346dec18854",
+    "previous_main_commit": "aaedcca9857e2b92dbd28326a221debf8e76bed2",
     "device": "host",
     "failed_to_compile": [
       "alternate:1-18",
@@ -235,7 +235,7 @@
       "to_underlying:1-2"
     ],
     "failed_to_run_correctly": [
-      "buffer_cap:1-23",
+      "buffer_cap:1-24,26,28-31",
       "complex_layouts:1-9",
       "strings:11"
     ],
