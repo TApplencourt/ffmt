@@ -38,6 +38,7 @@
   "hexfloat_sweep_float": 1,
   "hexfloat_sweep_rounding": 4,
   "integers": 28,
+  "interleave": 1,
   "layout": 30,
   "many_placeholders": 1,
   "misc": 22,
