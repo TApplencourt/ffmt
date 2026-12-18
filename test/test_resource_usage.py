@@ -4,6 +4,7 @@ copied from real builds, and compare, on measurements written by hand."""
 import contextlib
 import io
 import json
+import struct
 import sys
 import tempfile
 import unittest
@@ -22,27 +23,55 @@ ptxas info    : Function properties for helper
     16 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
 """
 
-AMD = """\
-x.hpp:1:1: remark: Function Name: k1 [-Rpass-analysis=kernel-resource-usage]
-x.hpp:1:1: remark:     TotalSGPRs: 48 [-Rpass-analysis=kernel-resource-usage]
-x.hpp:1:1: remark:     VGPRs: 56 [-Rpass-analysis=kernel-resource-usage]
-x.hpp:1:1: remark:     AGPRs: 32 [-Rpass-analysis=kernel-resource-usage]
-x.hpp:1:1: remark:     ScratchSize [bytes/lane]: 2608 [-Rpass-analysis=kernel-resource-usage]
-x.hpp:1:1: remark:     Occupancy [waves/SIMD]: 5 [-Rpass-analysis=kernel-resource-usage]
-x.hpp:1:1: remark:     SGPRs Spill: 2 [-Rpass-analysis=kernel-resource-usage]
-x.hpp:1:1: remark:     VGPRs Spill: 0 [-Rpass-analysis=kernel-resource-usage]
-x.hpp:1:1: remark:     LDS Size [bytes/block]: 64 [-Rpass-analysis=kernel-resource-usage]
+# cuobjdump -res-usage of an OpenMP image (CUDA 13.2): the kernel's stack
+# is its call chain's, callees included.
+RES_USAGE = """\
+Resource usage:
+ Common:
+  GLOBAL:971 CONSTANT[3]:48
+ Function _ZZZ4mainENK3$_0clEvENKUlDpOT_E_clIJfEEEDaS2_:
+  REG:142 STACK:0 SHARED:0 LOCAL:0 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function __omp_offloading_10302_2600ff3_main_l9:
+  REG:142 STACK:256 SHARED:1596 LOCAL:0 CONSTANT[0]:360 TEXTURE:0 SURFACE:0 SAMPLER:0
 """
 
-AMD_LINK = """\
-test/capture.hpp:133:0: Function Name: k2
-test/capture.hpp:133:0:     TotalSGPRs: 44
-test/capture.hpp:133:0:     VGPRs: 36
-test/capture.hpp:133:0:     AGPRs: 0
-test/capture.hpp:133:0:     ScratchSize [bytes/lane]: 788
-test/capture.hpp:133:0:     VGPRs Spill: 0
-test/capture.hpp:133:0:     LDS Size [bytes/block]: 0
-"""
+
+def pack(value):
+    """MessagePack, the subset an AMDGPU metadata note uses."""
+    if isinstance(value, dict):
+        out = bytes([0xDE]) + struct.pack(">H", len(value))
+        return out + b"".join(pack(k) + pack(v) for k, v in value.items())
+    if isinstance(value, list):
+        return bytes([0xDC]) + struct.pack(">H", len(value)) + b"".join(map(pack, value))
+    if isinstance(value, str):
+        return bytes([0xD9, len(value)]) + value.encode()
+    return bytes([0xCD]) + struct.pack(">H", value)
+
+
+def elf(machine, sections):
+    """A minimal ELF64 image: sections given as {name: (type, bytes)}."""
+    names = b"\0" + b"".join(n.encode() + b"\0" for n in sections) + b".shstrtab\0"
+    entries, body = [(0, 0, 0, 0)], b""  # section 0 is the null one
+    for name, (type_, data) in [*sections.items(), (".shstrtab", (3, names))]:
+        entries.append((names.index(name.encode() + b"\0"), type_, 64 + len(body), len(data)))
+        body += data
+    shnum, shoff = len(entries), 64 + len(body)
+    header = b"\x7fELF\x02\x01\x01" + bytes(9)
+    header += struct.pack(
+        "<HHIQQQIHHHHHH", 1, machine, 1, 0, 0, shoff, 0, 64, 0, 0, 64, shnum, shnum - 1
+    )
+    table = b"".join(
+        struct.pack("<IIQQQQIIQQ", name, type_, 0, 0, offset, size, 0, 0, 1, 0)
+        for name, type_, offset, size in entries
+    )
+    return header + body + table
+
+
+def amdgpu_note(kernels):
+    desc = pack({"amdhsa.version": [1, 2], "amdhsa.kernels": kernels})
+    desc += bytes(-len(desc) % 4)
+    return struct.pack("<III", 7, len(desc), 32) + b"AMDGPU\0\0" + desc
+
 
 ZEINFO = """\
 version: '1.73'
@@ -176,17 +205,59 @@ class Parsers(unittest.TestCase):
         k = resource_usage.parse_ptxas(log)["__omp_offloading_1_2_main_l8"]
         self.assertEqual((k["private"], k["spill"]), (48 + 88, 44))
 
-    def test_amd_adds_vgprs_and_agprs_and_both_spills(self):
+    def test_res_usage_of_every_function(self):
         self.assertEqual(
-            resource_usage.parse_amd_remarks(AMD),
+            resource_usage.parse_res_usage(RES_USAGE)["__omp_offloading_10302_2600ff3_main_l9"],
+            {"regs": 142, "private": 256, "local": 1596},
+        )
+
+
+class Images(unittest.TestCase):
+    """The GPU code a test executable embeds, as bytes among the host's."""
+
+    def test_finds_each_image_whole(self):
+        cubin = elf(resource_usage.EM_CUDA, {".text.k": (1, b"\x01" * 40)})
+        images = resource_usage.embedded_images(b"host code \x7fELF junk" + cubin + b"more host")
+        self.assertEqual([(m, image) for m, image, _ in images], [(resource_usage.EM_CUDA, cubin)])
+
+    def test_zeinfo_section(self):
+        image = elf(181, {".ze_info": (1, ZEINFO.encode())})
+        self.assertEqual(
+            resource_usage.embedded_sections(
+                resource_usage.embedded_images(b"x" + image), ".ze_info"
+            ),
+            [ZEINFO],
+        )
+
+    def test_amd_metadata_adds_vgprs_and_agprs_and_both_spills(self):
+        kernel = {".name": "k1", ".symbol": "k1.kd", ".vgpr_count": 56, ".agpr_count": 32}
+        kernel.update({".sgpr_count": 48, ".private_segment_fixed_size": 2608})
+        kernel.update(
+            {".vgpr_spill_count": 0, ".sgpr_spill_count": 2, ".group_segment_fixed_size": 64}
+        )
+        image = elf(resource_usage.EM_AMDGPU, {".note": (7, amdgpu_note([kernel]))})
+        self.assertEqual(
+            resource_usage.amd_kernels(resource_usage.embedded_images(b"x" + image)),
             {"k1": {"regs": 88, "private": 2608, "spill": 2, "local": 64}},
         )
 
-    def test_amd_remarks_from_the_linker_wrapper(self):
-        self.assertEqual(
-            resource_usage.parse_amd_remarks(AMD_LINK),
-            {"k2": {"regs": 36, "private": 788, "spill": 0, "local": 0}},
-        )
+    def test_nvidia_kernels_and_spills_from_ptxas_the_rest_from_the_image(self):
+        with tempfile.TemporaryDirectory() as d:
+            binary = Path(d) / "floats"
+            binary.write_bytes(b"host")
+            numbers = {"_Z1kv": {"regs": 40, "private": 800, "local": 1024}}
+            with (
+                mock.patch.object(resource_usage, "cuobjdump", return_value="cuobjdump"),
+                mock.patch.object(resource_usage, "nvidia_image", return_value=numbers),
+            ):
+                self.assertEqual(
+                    resource_usage.file_kernels(PTXAS, str(binary), {}),
+                    ({"_Z1kv": {"regs": 40, "private": 800, "spill": 8, "local": 1024}}, "nvidia"),
+                )
+
+    def test_no_executable_no_numbers(self):
+        # A compile-only build: ptxas spoke, but nothing ran its code.
+        self.assertEqual(resource_usage.file_kernels(PTXAS, "/nonexistent/floats", {}), ({}, None))
 
     def test_zeinfo_skips_payload_sizes(self):
         self.assertEqual(
@@ -278,7 +349,7 @@ class IGC(unittest.TestCase):
 class Measure(unittest.TestCase):
     """measure reads what test/run_id.sh <id> build left in results/id-<id>/."""
 
-    def run_measure(self, tests_log, logs):
+    def run_measure(self, tests_log, logs, executables=None):
         with tempfile.TemporaryDirectory() as tree:
             results = Path(tree) / "results/id-208"
             results.mkdir(parents=True)
@@ -286,23 +357,33 @@ class Measure(unittest.TestCase):
                 (results / "tests.log").write_text(tests_log)
             for name, text in logs.items():
                 (results / f"{name}.build.log").write_text(text)
+            bin_ = Path(tree) / "build/id-208/bin"
+            bin_.mkdir(parents=True)
+            for name, data in (executables or {}).items():
+                (bin_ / name).write_bytes(data)
             out = Path(tree) / "id-208.json"
             resource_usage.measure("208", str(out), tree)
             return json.loads(out.read_text())
 
-    def test_reads_the_build_logs(self):
-        run = self.run_measure("0 build floats\n1 build fill\n", {"floats": PTXAS, "fill": "error"})
-        self.assertEqual(run["backend"], "nvidia")
-        self.assertEqual(run["files"]["floats"]["regs"], {"min": 31, "avg": 31.0, "max": 31})
+    def test_reads_the_test_executables(self):
+        kernel = {".name": "k1", ".vgpr_count": 40}
+        executable = b"host" + elf(resource_usage.EM_AMDGPU, {".note": (7, amdgpu_note([kernel]))})
+        run = self.run_measure(
+            "0 build floats\n1 build fill\n",
+            {"floats": "", "fill": "error"},
+            {"floats": executable},
+        )
+        self.assertEqual(run["backend"], "amd")
+        self.assertEqual(run["files"]["floats"]["regs"], {"min": 40, "avg": 40.0, "max": 40})
         self.assertIsNone(run["files"]["fill"])
         self.assertNotIn("missing", run)
 
     def test_no_build(self):
         self.assertIn("did not run", self.run_measure(None, {})["missing"])
 
-    def test_a_build_without_the_flags(self):
-        run = self.run_measure("0 build floats\n", {"floats": "no compiler report here"})
-        self.assertIn("FFMT_TEST_FLAGS", run["missing"])
+    def test_a_build_that_does_not_link(self):
+        run = self.run_measure("0 build floats\n", {"floats": PTXAS})
+        self.assertIn("does not link", run["missing"])
 
     def test_igc_dump_directories_are_per_test_file(self):
         with (

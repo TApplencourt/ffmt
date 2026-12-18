@@ -7,26 +7,27 @@
     python3 test/resource_usage.py compare resources/base resources/head
 
 measure reads what the last `test/run_id.sh <id> build` of a checkout left:
-which test files built (results/id-<id>/tests.log), and what the compiler
-said about each kernel (asked by the FFMT_TEST_FLAGS of the id's setup), or
-what the test executable embeds. Each RUN(...) is its own kernel, so a
-kernel's numbers are those of the ffmt code its test inlines.
+which test files built (results/id-<id>/tests.log), and the GPU code each
+test executable embeds (build/id-<id>/bin/<name>): the code the driver
+loads, after the device link, not what one compile step said of it. An
+OpenMP NVPTX region, for one, has other registers in the linked image than
+its compile step reports. An id that does not link has no numbers. Each
+RUN(...) is its own kernel, so a kernel's numbers are those of the ffmt
+code its test inlines.
 
-    FFMT_TEST_FLAGS                         where                       numbers
-    -Xcuda-ptxas -v (CUDA, OpenMP NVPTX)    <name>.build.log            registers, stack
-                                                                        frame, spill, smem
-                                            (a compile-only OpenMP build has no registers:
-                                            its region's code is a function of its own)
-    + -save-temps=obj (OpenMP NVPTX)        build/id-<id>/obj/*.s       the call graph: a
-                                            kernel's stack and spills are those of its
-                                            deepest call chain, callees included
-    -Rpass-analysis=kernel-resource-usage   <name>.build.log            VGPRs + AGPRs,
-    (HIP)                                                               scratch, spills, LDS
-    none needed (icpx AOT)                  the .ze_info of the AOT     private memory,
-                                            binary in the test's        spill, SLM
-                                            executable, build/id-<id>/bin
-    IGC_ShaderDumpEnable (icpx AOT)         IGC's dump, build/id-<id>/  registers: GRFs
-                                            igc, matched by .ze_info    the code uses
+    backend   from the test executable                  and from the build
+    nvidia    cuobjdump -res-usage of its GPU code      ptxas -v (FFMT_TEST_FLAGS
+              (the CUDA fatbinary, or the image an      -Xcuda-ptxas -v): which functions
+              OpenMP build embeds): registers,          are kernels, and their spills,
+              stack, shared memory                      which the image does not record
+                                                        (+ -save-temps=obj: the PTX, for
+                                                        the spills of a kernel's callees)
+    amd       the code object's amdhsa.kernels          nothing
+              metadata: VGPRs + AGPRs, scratch,
+              VGPR + SGPR spills, LDS
+    intel     the .ze_info of the AOT binary:           IGC_ShaderDumpEnable: registers,
+              private memory, spill, SLM                the GRFs the code uses (IGC's
+                                                        dump, build/id-<id>/igc)
 
 compare prints one markdown table of every id measured in both directories,
 each metric's average over the kernels, base → head, then (collapsed) each
@@ -44,8 +45,11 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import struct
+import subprocess
 import sys
+import tempfile
 
 # In OpenCL's words: private memory is per work-item (NVIDIA's stack frame,
 # AMD's scratch), local memory per work-group (NVIDIA's shared memory, AMD's
@@ -101,15 +105,15 @@ def deepest(frames, calls, function, seen=()):
 
 
 def parse_ptxas(text, ptx=None):
-    """ptxas -v. An OpenMP target region's code is in K_omp_outlined...,
-    which kernel K calls: in a compile-only build it stays a function of its
-    own, whose stack and spills count for K, and whose registers ptxas does
-    not report (they are known at link time), so K's are unknown (None).
-    Its other callees (ffmt functions left out of line) count too, but ptxas
-    -v prints no call graph: with the PTX it compiled (ptx), a kernel's stack
-    and spills are those of its deepest call chain; without, K plus its
-    K_omp_outlined functions. Where ptxas prints a cumulative stack size
-    (CUDA kernels), that is the kernel's stack."""
+    """ptxas -v: the kernels, and their numbers as ptxas compiled them. A
+    kernel's callees (ffmt functions left out of line, an OpenMP region's
+    K_omp_outlined... where the device runtime is missing) count too, but
+    ptxas -v prints no call graph: with the PTX it compiled (ptx), a
+    kernel's stack and spills are those of its deepest call chain; without,
+    K plus its K_omp_outlined functions, whose registers ptxas does not
+    report (None). Where ptxas prints a cumulative stack size (CUDA
+    kernels), that is the kernel's stack. measure keeps only the kernels and
+    their spills: the rest it reads in the linked image (nvidia_image)."""
     kernels, frames, name, function = {}, {}, None, None
     for line in text.splitlines():
         if m := re.search(r"Compiling entry function '([^']+)'", line):
@@ -147,57 +151,169 @@ def parse_ptxas(text, ptx=None):
     return kernels
 
 
-def parse_amd_remarks(text):
-    """kernel-resource-usage remarks: `file:line:col: remark: Field: N` from a
-    compile, `file:line:col: Field: N` from clang-linker-wrapper (the new
-    offload driver makes the device code at link time)."""
-    kernels, name = {}, None
-    fields = {
-        "VGPRs": "regs",
-        "AGPRs": "regs",
-        "ScratchSize [bytes/lane]": "private",
-        "VGPRs Spill": "spill",
-        "SGPRs Spill": "spill",
-        "LDS Size [bytes/block]": "local",
-    }
-    for line in text.splitlines():
-        if m := re.search(r":\d+:\d+:(?: remark:)? Function Name: (\S+)", line):
-            name = m.group(1)
-            kernels[name] = new_kernel()
-        elif (
-            name
-            and (m := re.search(r":\d+:\d+:(?: remark:)?\s+([^:\[]+(?: \[[^\]]+\])?): (\d+)", line))
-            and (key := fields.get(m.group(1).strip()))
-        ):
-            kernels[name][key] += int(m.group(2))
-    return kernels
+EM_CUDA, EM_AMDGPU = 190, 224  # e_machine of NVIDIA and AMD GPU code
+SHT_NOTE, SHT_NOBITS = 7, 8
 
 
-def embedded_sections(path, want):
-    """The `want` section of each ELF image embedded in a file, such as the
-    AOT GPU binary an icpx test executable carries (not the file's own)."""
-    with open(path, "rb") as f:
-        data = f.read()
-    found, start = [], 1
+def embedded_images(data):
+    """Each ELF64 image embedded in a file (not the file's own, at 0), such
+    as the GPU code a test executable carries: (e_machine, its bytes, its
+    sections by name as (type, offset, size))."""
+    images, start = [], 1
     while (off := data.find(b"\x7fELF", start)) != -1:
         start = off + 1
         try:
-            (shoff,) = struct.unpack_from("<Q", data, off + 0x28)
-            shentsize, shnum, shstrndx = struct.unpack_from("<HHH", data, off + 0x3A)
+            (machine,) = struct.unpack_from("<H", data, off + 0x12)
+            phoff, shoff = struct.unpack_from("<QQ", data, off + 0x20)
+            phentsize, phnum, shentsize, shnum, shstrndx = struct.unpack_from(
+                "<HHHHH", data, off + 0x36
+            )
             if data[off + 4] != 2 or shentsize != 64 or not 0 < shnum < 65536 or shstrndx >= shnum:
                 continue  # not an ELF64 image, or bytes that only look like one
-
-            def header(i, off=off, shoff=shoff):
-                return struct.unpack_from("<IIQQQQIIQQ", data, off + shoff + i * 64)
-
-            strings = off + header(shstrndx)[4]
-            for i in range(shnum):
-                name, _, _, _, offset, size, *_ = header(i)
-                if data[strings + name : data.index(b"\0", strings + name)] == want.encode():
-                    found.append(data[off + offset : off + offset + size].decode())
+            headers = [
+                struct.unpack_from("<IIQQQQIIQQ", data, off + shoff + i * 64) for i in range(shnum)
+            ]
+            strings = off + headers[shstrndx][4]
+            # The image ends where the last of its parts does.
+            end = max(shoff + 64 * shnum, phoff + phentsize * phnum)
+            sections = {}
+            for name, type_, _, _, offset, size, *_ in headers:
+                label = data[strings + name : data.index(b"\0", strings + name)].decode()
+                sections[label] = (type_, offset, size)
+                if type_ != SHT_NOBITS:
+                    end = max(end, offset + size)
+            for i in range(phnum):
+                _, _, offset, _, _, filesz, _, _ = struct.unpack_from(
+                    "<IIQQQQQQ", data, off + phoff + i * phentsize
+                )
+                end = max(end, offset + filesz)
+            images.append((machine, data[off : off + end], sections))
         except (struct.error, ValueError, UnicodeDecodeError):
             continue
+    return images
+
+
+def embedded_sections(images, want):
+    """The `want` section of each embedded image, as text, such as the
+    .ze_info of the AOT GPU binary an icpx test executable carries."""
+    found = []
+    for _, image, sections in images:
+        if want in sections:
+            _, offset, size = sections[want]
+            try:
+                found.append(image[offset : offset + size].decode())
+            except UnicodeDecodeError:
+                continue
     return found
+
+
+def msgpack(data, i=0):
+    """The MessagePack value at data[i], and where the next one starts: the
+    encoding of an AMDGPU code object's metadata. No extension types."""
+    b = data[i]
+    i += 1
+    if b <= 0x7F or b >= 0xE0:  # fixints
+        return (b if b <= 0x7F else b - 0x100), i
+    if b in (0xC0, 0xC2, 0xC3):
+        return {0xC0: None, 0xC2: False, 0xC3: True}[b], i
+    scalars = {0xCA: ">f", 0xCB: ">d", 0xCC: ">B", 0xCD: ">H", 0xCE: ">I", 0xCF: ">Q"}
+    scalars.update({0xD0: ">b", 0xD1: ">h", 0xD2: ">i", 0xD3: ">q"})
+    if b in scalars:
+        return struct.unpack_from(scalars[b], data, i)[0], i + struct.calcsize(scalars[b])
+    sized = {0xC4: "bin", 0xC5: "bin", 0xC6: "bin", 0xD9: "str", 0xDA: "str", 0xDB: "str"}
+    sized.update({0xDC: "array", 0xDD: "array", 0xDE: "map", 0xDF: "map"})
+    if b in sized:
+        length = {0xC4: ">B", 0xD9: ">B", 0xC5: ">H", 0xDA: ">H", 0xDC: ">H", 0xDE: ">H"}.get(
+            b, ">I"
+        )
+        (n,) = struct.unpack_from(length, data, i)
+        i, kind = i + struct.calcsize(length), sized[b]
+    elif 0xA0 <= b <= 0xBF:
+        n, kind = b & 0x1F, "str"
+    elif 0x90 <= b <= 0x9F:
+        n, kind = b & 0x0F, "array"
+    elif 0x80 <= b <= 0x8F:
+        n, kind = b & 0x0F, "map"
+    else:
+        raise ValueError(f"MessagePack type {b:#x}")
+    if kind in ("bin", "str"):
+        return (data[i : i + n].decode() if kind == "str" else data[i : i + n]), i + n
+    items = []
+    for _ in range(2 * n if kind == "map" else n):
+        item, i = msgpack(data, i)
+        items.append(item)
+    return (dict(zip(items[::2], items[1::2])) if kind == "map" else items), i
+
+
+def amd_kernels(images):
+    """The kernels of each embedded AMDGPU code object, from its metadata
+    note (NT_AMDGPU_METADATA): the numbers the loader reads."""
+    kernels = {}
+    for machine, image, sections in images:
+        if machine != EM_AMDGPU:
+            continue
+        for type_, offset, size in sections.values():
+            i = offset
+            while type_ == SHT_NOTE and i + 12 <= offset + size:
+                namesz, descsz, note = struct.unpack_from("<III", image, i)
+                desc = i + 12 + (namesz + 3) // 4 * 4
+                if image[i + 12 : i + 12 + namesz].rstrip(b"\0") == b"AMDGPU" and note == 32:
+                    for k in msgpack(image[desc : desc + descsz])[0].get("amdhsa.kernels", ()):
+                        kernels[k[".name"]] = {
+                            "regs": k.get(".vgpr_count", 0) + k.get(".agpr_count", 0),
+                            "private": k.get(".private_segment_fixed_size", 0),
+                            "spill": k.get(".vgpr_spill_count", 0) + k.get(".sgpr_spill_count", 0),
+                            "local": k.get(".group_segment_fixed_size", 0),
+                        }
+                i = desc + (descsz + 3) // 4 * 4
+    return kernels
+
+
+def cuobjdump():
+    """CUDA's cuobjdump: in the toolkit of the id's setup, or on PATH."""
+    for home in (os.environ.get("CUDA_PATH"), os.environ.get("CUDA_HOME")):
+        if home and os.access(path := os.path.join(home, "bin", "cuobjdump"), os.X_OK):
+            return path
+    return shutil.which("cuobjdump")
+
+
+def parse_res_usage(text):
+    """cuobjdump -res-usage: each function's registers, stack (with its
+    callees') and shared memory. Local memory is private memory too."""
+    return {
+        m.group(1): {
+            "regs": int(m.group(2)),
+            "private": int(m.group(3)) + int(m.group(5)),
+            "local": int(m.group(4)),
+        }
+        for m in re.finditer(
+            r"Function (\S+):\s+REG:(\d+) STACK:(\d+) SHARED:(\d+) LOCAL:(\d+)", text
+        )
+    }
+
+
+def nvidia_image(binary, images, tool):
+    """The numbers of the GPU code a test executable embeds: its CUDA
+    fatbinary, which cuobjdump reads in the executable, else its bare
+    images, which an OpenMP offload build embeds after the device link."""
+
+    def res_usage(path):
+        # An executable with no fatbinary fails: its images come next.
+        run = subprocess.run(
+            [tool, "-res-usage", path], check=False, capture_output=True, text=True
+        )
+        return parse_res_usage(run.stdout)
+
+    if numbers := res_usage(binary):
+        return numbers
+    with tempfile.TemporaryDirectory() as d:
+        for n, (machine, image, _) in enumerate(images):
+            if machine == EM_CUDA:
+                path = os.path.join(d, f"{n}.cubin")
+                with open(path, "wb") as f:
+                    f.write(image)
+                numbers.update(res_usage(path))
+    return numbers
 
 
 def parse_zeinfo(text):
@@ -374,20 +490,31 @@ def igc_registers(stem):
 
 
 def file_kernels(text, binary, dumps, ptx=None):
-    """The kernels of one test file, from its build log or its executable,
-    and how their numbers were reported. An Intel kernel's registers are
-    None without IGC's dump, as .ze_info does not have them."""
-    if kernels := parse_ptxas(text, ptx):
-        return kernels, "nvidia"
-    if kernels := parse_amd_remarks(text):
-        return kernels, "amd"
-    if os.path.exists(binary) and (zeinfo := embedded_sections(binary, ".ze_info")):
+    """The kernels of one test file, from the GPU code its executable
+    embeds, and the backend; none without an executable. An Intel kernel's
+    registers are None without IGC's dump, as .ze_info does not have them.
+    The NVIDIA kernels are those ptxas compiled (text), with their spills,
+    which the image does not record: a kernel the image lacks has None."""
+    if not os.path.exists(binary):
+        return {}, None
+    with open(binary, "rb") as f:
+        images = embedded_images(f.read())
+    if zeinfo := embedded_sections(images, ".ze_info"):
         kernels = {}
         for z in zeinfo:
             regs = igc_registers(dumps[z]) if z in dumps else {}
             for name, k in parse_zeinfo(z).items():
                 kernels[name] = {**k, "regs": regs.get(name)}
         return kernels, "intel"
+    if kernels := amd_kernels(images):
+        return kernels, "amd"
+    if kernels := parse_ptxas(text, ptx):
+        if not (tool := cuobjdump()):
+            sys.exit("resource_usage.py: no cuobjdump (in $CUDA_PATH/bin, or on PATH)")
+        image = nvidia_image(binary, images, tool)
+        for name, k in kernels.items():
+            k.update(image.get(name, dict.fromkeys(("regs", "private", "local"))))
+        return kernels, "nvidia"
     return {}, None
 
 
@@ -407,7 +534,8 @@ def measure(id_, out, tree):
         with open(os.path.join(logs, f"{name}.build.log"), errors="replace") as f:
             text = f.read()
         ptx = None
-        for path in glob.glob(os.path.join(tree, f"build/id-{id_}/obj/test_{name}-*nvptx*.s")):
+        # -save-temps=obj leaves the PTX beside the output: the executable.
+        for path in glob.glob(os.path.join(tree, f"build/id-{id_}/bin/test_{name}-*nvptx*.s")):
             with open(path, errors="replace") as f:
                 ptx = (ptx or "") + f.read()
         kernels, kind = file_kernels(
@@ -421,7 +549,10 @@ def measure(id_, out, tree):
         cases = run_cases(source) if os.path.exists(source) else ()
         result["files"][name] = summary(kernels, cases)
     if status is not None and result["backend"] is None:
-        result["missing"] = "no kernel numbers in its build (FFMT_TEST_FLAGS of its setup)"
+        result["missing"] = (
+            "no GPU code in its test executables (an id that does not link has none;"
+            " NVIDIA also needs ptxas -v in the FFMT_TEST_FLAGS of its setup)"
+        )
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     with open(out, "w") as f:
         json.dump(result, f, indent=1, sort_keys=True)

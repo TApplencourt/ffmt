@@ -161,8 +161,8 @@ negative: $(NEG_DONE)
 # A compile-only id (FFMT_COMPILE_ONLY in the setup) is a toolchain that can
 # compile for a device but not link for it (no device runtime installed):
 # it compiles each source and stops, and has no test goal. Its objects go to
-# build/id-<id>/obj, where -save-temps=obj in FFMT_TEST_FLAGS also leaves the
-# device code test/resource_usage.py reads (id 209: the PTX ptxas compiled).
+# build/id-<id>/obj. test/resource_usage.py measures none of its kernels: it
+# reads the GPU code of the test executables, the code that runs.
 ifdef FFMT_COMPILE_ONLY
   TEST_OUT     = $(COMPILE_ONLY) -o $(OUT)/obj/$*.o
   EXTRA_FLAGS := $(COMPILE_ONLY)
