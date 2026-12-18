@@ -3,7 +3,7 @@
     "id": "000",
     "notes": "host g++ 16 (ubuntu-26.04), specifiers path, -O2, no fast-math",
     "ci": "github:ubuntu-26.04",
-    "previous_main_commit": "4edf9336067b5882cd9d732f41c2a705a6469cdc",
+    "previous_main_commit": "cb8a6a7599aed0aeec55d45a44585346dec18854",
     "device": "host",
     "failed_to_compile": [
       "alternate:1-18",
@@ -34,7 +34,7 @@
     "id": "001",
     "notes": "host g++ 16 (ubuntu-26.04), buffer path, -O2, no fast-math",
     "ci": "github:ubuntu-26.04",
-    "previous_main_commit": "4edf9336067b5882cd9d732f41c2a705a6469cdc",
+    "previous_main_commit": "cb8a6a7599aed0aeec55d45a44585346dec18854",
     "device": "host",
     "failed_to_compile": [
       "sycl_types:1-8",
@@ -124,7 +124,7 @@
     "id": "005",
     "notes": "host g++ 16 (ubuntu-26.04), specifiers path, ASan+UBSan, -O2, no fast-math",
     "ci": "github:ubuntu-26.04",
-    "previous_main_commit": "4edf9336067b5882cd9d732f41c2a705a6469cdc",
+    "previous_main_commit": "cb8a6a7599aed0aeec55d45a44585346dec18854",
     "device": "host",
     "failed_to_compile": [
       "alternate:1-18",
