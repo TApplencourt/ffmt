@@ -1239,11 +1239,16 @@ struct print_string {
 #endif
 
 // Output of one print on the buffer path. A print uses cap bytes, its '\0'
-// included, as snprintf: the writers stop at cap, and end_line cuts the
-// line to cap - 1 bytes. The 32 bytes past cap only let dragonbox write
-// directly into data[len] (len is clamped to cap afterwards).
+// included: the writers stop at cap, and end_line cuts the line to `line`
+// bytes. The 3 bytes between them are for a multi-byte fill: it writes
+// whole code points, so it stops up to 3 bytes short of the cap, still past
+// the line, and end_line sees the cut (a marker there grew GPU kernels).
+// The 32 bytes past cap only let dragonbox write directly into data[len]
+// (len is clamped to cap afterwards).
 struct fmt_buf {
   static constexpr int cap = FFMT_BUFFER_SIZE;
+  static constexpr int line = cap - 4; // println's '\n' included
+  static_assert(cap >= 6, "FFMT_BUFFER_SIZE: a cut println needs '~', '\\n' and '\\0' within its line");
   char data[cap + 32]{};
   int len = 0;
   FMT_HD void push(char c) {
@@ -1254,11 +1259,10 @@ struct fmt_buf {
     for (int i = 0; i < n && len < cap; i++)
       data[len++] = c;
   }
-  // Up to the cap byte, as the other writers: reaching it is how end_line
-  // tells a cut, and it drops a split code point.
+  // Whole code points: a cut never splits one (fmt_buf's 3 bytes).
   FMT_HD void push_n(const fill_char &f, int n) {
-    for (int i = 0; i < n && len < cap; i++)
-      for (int k = 0; k < f.size && len < cap; k++) data[len++] = f.at(k);
+    for (int i = 0; i < n && len + f.size <= cap; i++)
+      for (int k = 0; k < f.size; k++) data[len++] = f.at(k);
   }
   FMT_HD void push_data(const char *s, int n) {
     for (int i = 0; i < n && len < cap; i++)
@@ -1274,12 +1278,15 @@ struct fmt_buf {
 // Shorter forms print the same but grew kernels in the CI resources check
 // (registers, private memory, spills; test/resource_usage.py). Measure
 // before changing.
-// Write an unsigned integer in any base into raw (data, len, cap) right-to-left.
-// Digits that would land at or past `cap` are dropped (the low-order ones,
-// matching push()'s silent truncation) — never written out of bounds.
+// Write an unsigned integer in any base, right-to-left. Digits that would
+// land at or past the cap are dropped (the low-order ones, as push() drops
+// what does not fit) — never written out of bounds.
 template <int Base, bool Upper = false, typename U>
   requires (Base == 2 || Base == 8 || Base == 10 || Base == 16)
-FMT_HD inline void write_uint_raw(char *data, int &len, int cap, U val) {
+FMT_HD inline void write_uint(fmt_buf &out, U val) {
+  char *data = out.data;
+  int &len = out.len;
+  constexpr int cap = fmt_buf::cap;
   if (val == 0) { if (len < cap) data[len++] = '0'; return; }
   int n = 0;
   for (U t = val; t > 0; t /= U(Base)) n++;
@@ -1292,11 +1299,6 @@ FMT_HD inline void write_uint_raw(char *data, int &len, int cap, U val) {
   }
   len += n;
   if (len > cap) len = cap;
-}
-
-template <int Base, bool Upper = false, typename U>
-FMT_HD inline void write_uint_direct(fmt_buf &buf, U val) {
-  write_uint_raw<Base, Upper>(buf.data, buf.len, fmt_buf::cap, val);
 }
 // ── end: written this way for GPU register pressure ───────────────────────
 
@@ -1850,7 +1852,7 @@ template <typename T> FMT_HD inline void write_decimal(fmt_buf &out, T val) {
   } else {
     uval = static_cast<U>(val);
   }
-  write_uint_direct<10>(out, uval);
+  write_uint<10>(out, uval);
 }
 
 
@@ -1896,8 +1898,8 @@ FMT_HD inline void apply_padding_data(fmt_buf &out, const char *data, int len, i
 // Pad/sign/zfill content already at out.data[content_start..out.len) in place.
 // Final layout: [lpad fill][sign][prefix][zfill '0'][content][rpad fill].
 // Avoids a stack temporary by shifting the already-written content right by
-// `prepend` bytes, then filling the gap. Per-write `p < end` checks let the
-// loops keep running past the buffer cap (matching push_n's silent-truncate).
+// `prepend` bytes, then filling the gap. Per-write `p < end` checks drop
+// what does not fit, as push_n does.
 FMT_HD inline void pad_in_place(fmt_buf &out, int content_start,
                          char sign_ch, const char *prefix, int prefix_n, int zfill,
                          const fill_char &fill, char align, int width) {
@@ -1921,8 +1923,8 @@ FMT_HD inline void pad_in_place(fmt_buf &out, int content_start,
     for (int i = kept - 1; i >= 0; i--)
       out.data[content_start + prepend + i] = out.data[content_start + i];
     int p = content_start;
-    for (int i = 0; i < lpad && p < end; i++)
-      for (int k = 0; k < fill.size && p < end; k++) out.data[p++] = fill.at(k);
+    for (int i = 0; i < lpad && p + fill.size <= end; i++)
+      for (int k = 0; k < fill.size; k++) out.data[p++] = fill.at(k);
     if (sign_ch && p < end) out.data[p++] = sign_ch;
     for (int i = 0; i < prefix_n && p < end; i++) out.data[p++] = prefix[i];
     for (int i = 0; i < zfill && p < end; i++) out.data[p++] = '0';
@@ -2224,7 +2226,7 @@ FMT_HD inline void hex_float_to_buf_rt(fmt_buf &content, double val, int prec, b
   content.push(upper ? 'P' : 'p');
   if (exponent >= 0) content.push('+');
   else { content.push('-'); exponent = -exponent; }
-  write_uint_direct<10>(content, static_cast<unsigned>(exponent));
+  write_uint<10>(content, static_cast<unsigned>(exponent));
 }
 
 // ── begin: written this way for GPU register pressure ─────────────────────
@@ -2266,12 +2268,12 @@ FMT_HD inline void write_int_rt(fmt_buf &out, T arg, const format_spec &spec, ch
 
   int content_start = out.len;
   switch (base) {
-    case 2:  write_uint_raw<2, false>(out.data, out.len, fmt_buf::cap, uval); break;
-    case 8:  write_uint_raw<8, false>(out.data, out.len, fmt_buf::cap, uval); break;
-    case 16: if (upper) write_uint_raw<16, true>(out.data, out.len, fmt_buf::cap, uval);
-             else       write_uint_raw<16, false>(out.data, out.len, fmt_buf::cap, uval);
+    case 2:  write_uint<2, false>(out, uval); break;
+    case 8:  write_uint<8, false>(out, uval); break;
+    case 16: if (upper) write_uint<16, true>(out, uval);
+             else       write_uint<16, false>(out, uval);
              break;
-    default: write_uint_raw<10, false>(out.data, out.len, fmt_buf::cap, uval); break;
+    default: write_uint<10, false>(out, uval); break;
   }
 
   int dlen = out.len - content_start;
@@ -2321,10 +2323,12 @@ FMT_HD inline void write_float_rt(fmt_buf &out, T arg, const format_spec &spec, 
     if (spec.alt) { // '#' forces a point: "1" → "1.", "1e+20" → "1.e+20"
       int e = content_start;
       while (e < out.len && out.data[e] != '.' && out.data[e] != 'e') e++;
-      if (e < fmt_buf::cap && (e == out.len || out.data[e] == 'e')) {
-        if (out.len < fmt_buf::cap) out.len++; // at the cap, its last char is cut
-        for (int i = out.len - 1; i > e; i--) out.data[i] = out.data[i - 1];
+      // At the cap, the point is not added: its line is cut before it (an
+      // exponent has at most 5 bytes, and fmt_buf::line is cap - 4).
+      if ((e == out.len || out.data[e] == 'e') && out.len < fmt_buf::cap) {
+        for (int i = out.len; i > e; i--) out.data[i] = out.data[i - 1];
         out.data[e] = '.';
+        out.len++;
       }
     }
   } else if constexpr (Exact) {
@@ -2416,7 +2420,7 @@ template <int Specs, typename T> FMT_HD inline void write_arg_default(fmt_buf &o
     write_complex(out, arg, [](fmt_buf &o, auto v, bool) { write_arg_default<Specs>(o, v); });
   } else {
     out.push_str("0x");
-    write_uint_direct<16>(out, reinterpret_cast<std::uintptr_t>(arg));
+    write_uint<16>(out, reinterpret_cast<std::uintptr_t>(arg));
   }
 }
 // ── end: written this way for GPU register pressure ───────────────────────
@@ -2461,8 +2465,7 @@ FMT_HD inline void write_arg_rt(fmt_buf &out, T arg, const format_spec &spec, co
   }
   if constexpr (std::is_pointer_v<U> || std::is_null_pointer_v<U>) {
     int content_start = out.len;
-    write_uint_raw<16>(out.data, out.len, fmt_buf::cap,
-                       reinterpret_cast<std::uintptr_t>(arg));
+    write_uint<16>(out, reinterpret_cast<std::uintptr_t>(arg));
     pad_in_place(out, content_start, '\0', "0x", 2, 0,
                  spec.fill, spec.align_or('>'), dyn_w);
   } else if constexpr (std::floating_point<U>) {
@@ -2611,6 +2614,13 @@ FMT_HD inline void format_rt(fmt_buf &out, const char *fmt, int fmt_len, Args...
 }
 // ── end: written this way for GPU register pressure ───────────────────────
 
+// Where a cut before data[n] goes so that it splits no UTF-8 code point:
+// back over continuation bytes to the code point's first byte.
+FMT_HD inline int code_point_start(const char *data, int n) {
+  for (int k = 0; k < 3 && n > 0 && (static_cast<unsigned char>(data[n]) & 0xC0) == 0x80; k++) n--;
+  return n;
+}
+
 // Escape % → %% in place. Required for backends whose emit syscall is a
 // printf-family function (CUDA's vprintf interprets %); harmless to skip
 // when emit is a verbatim writer like fputs. Lives outside flush_buf so
@@ -2622,8 +2632,8 @@ FMT_HD inline void format_rt(fmt_buf &out, const char *fmt, int fmt_len, Args...
 // survives the cut.
 FMT_HD inline void escape_percent_inplace(fmt_buf &out) {
   bool nl = out.len > 0 && out.data[out.len - 1] == '\n';
-  int body = out.len - (nl ? 1 : 0);
-  int room = fmt_buf::cap - 1 - (nl ? 1 : 0);
+  int body = out.len - nl;
+  int room = fmt_buf::line - nl;
   int src_n = 0, dst_n = 0;
   while (src_n < body) {
     int w = (out.data[src_n] == '%') ? 2 : 1;
@@ -2634,10 +2644,9 @@ FMT_HD inline void escape_percent_inplace(fmt_buf &out) {
   bool cut = src_n < body;
   if (cut) { // room for the '~'
     while (dst_n > room - 1) dst_n -= (out.data[--src_n] == '%') ? 2 : 1;
-    while (src_n > 0 && (static_cast<unsigned char>(out.data[src_n]) & 0xC0) == 0x80) {
-      src_n--;
-      dst_n--;
-    }
+    int start = code_point_start(out.data, src_n); // continuation bytes: 1 each
+    dst_n -= src_n - start;
+    src_n = start;
   } else if (dst_n == src_n) return; // no '%'
   // Expand right-to-left. dst - src equals the number of '%' still to the
   // left, so it never goes negative: no unread byte is overwritten.
@@ -2651,14 +2660,13 @@ FMT_HD inline void escape_percent_inplace(fmt_buf &out) {
   if (nl) out.data[out.len++] = '\n';
 }
 
-// A line has cap - 1 bytes, println's '\n' included, so that its '\0'
-// fits. A longer one is cut to end in '~', never inside a UTF-8 code point.
-// The writers stop at cap, past the room: a len beyond it means a cut.
+// A line has fmt_buf::line bytes, println's '\n' included. A longer one is
+// cut to end in '~', never inside a UTF-8 code point. The writers stop at
+// cap, past the room: a len beyond it means a cut.
 template <bool Newline> FMT_HD inline void end_line(fmt_buf &out) {
-  constexpr int room = fmt_buf::cap - 1 - Newline;
+  constexpr int room = fmt_buf::line - Newline;
   if (out.len > room) {
-    int n = room - 1; // data[n] is the first byte dropped
-    for (int k = 0; k < 3 && n > 0 && (static_cast<unsigned char>(out.data[n]) & 0xC0) == 0x80; k++) n--;
+    int n = code_point_start(out.data, room - 1); // data[room - 1] gives way to '~'
     out.data[n] = '~';
     out.len = n + 1;
   }
