@@ -12,7 +12,7 @@
   "dynamic": 22,
   "empty_output": 1,
   "escape_percent": 7,
-  "escape_percent_inplace": 24,
+  "escape_percent_inplace": 36,
   "explicit_float_zero": 3,
   "fast_math": 17,
   "fill": 32,
