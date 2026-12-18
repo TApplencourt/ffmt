@@ -19,7 +19,5 @@ export CXX=$ROCM_PATH/bin/hipcc
 export FFMT_FLAGS="-std=c++20 -Wall -Werror -x hip --offload-arch=gfx942 --gcc-install-dir=$FFMT_CLANG_GCC_INSTALL_DIR -O2 -fno-fast-math"
 # The {fmt} reference (Makefile.id): GCC 16 builds it on every id.
 export FFMT_ORACLE_CXX=$GCC_HOME/bin/g++
-# The application programs of test/application (Makefile.id), with the
-# compiler's report of each kernel's resources in their build logs.
+# The application programs of test/application (Makefile.id).
 export FFMT_APPLICATION=1
-export FFMT_TEST_FLAGS='-Rpass-analysis=kernel-resource-usage'

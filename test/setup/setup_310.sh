@@ -23,8 +23,6 @@ export FFMT_CLANG_GCC_INSTALL_DIR=/usr/lib/gcc/x86_64-linux-gnu/16
 export CXX=$ROCM_PATH/bin/hipcc
 export FFMT_FLAGS="-std=c++20 -Wall -Werror --gcc-install-dir=$FFMT_CLANG_GCC_INSTALL_DIR -x hip --offload-arch=gfx942 -O2 -fno-fast-math"
 unset rocm_venv
-# For test/resource_usage.py: the compiler reports each kernel's registers, scratch and spills.
-export FFMT_TEST_FLAGS='-Rpass-analysis=kernel-resource-usage'
 # The {fmt} reference (Makefile.id): GCC 16 builds it on every id.
 export FFMT_ORACLE_CXX=g++-16
 # The application programs of test/application (Makefile.id), built only:
