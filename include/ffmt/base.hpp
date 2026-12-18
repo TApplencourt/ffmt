@@ -1244,6 +1244,7 @@ struct print_string {
 // directly into data[len] (len is clamped to cap afterwards).
 struct fmt_buf {
   static constexpr int cap = FFMT_BUFFER_SIZE;
+  static_assert(cap >= 3, "FFMT_BUFFER_SIZE: a cut println needs '~', '\\n' and '\\0'");
   char data[cap + 32]{};
   int len = 0;
   FMT_HD void push(char c) {
@@ -2611,6 +2612,13 @@ FMT_HD inline void format_rt(fmt_buf &out, const char *fmt, int fmt_len, Args...
 }
 // ── end: written this way for GPU register pressure ───────────────────────
 
+// Where a cut before data[n] goes so that it splits no UTF-8 code point:
+// back over continuation bytes to the code point's first byte.
+FMT_HD inline int code_point_start(const char *data, int n) {
+  for (int k = 0; k < 3 && n > 0 && (static_cast<unsigned char>(data[n]) & 0xC0) == 0x80; k++) n--;
+  return n;
+}
+
 // Escape % → %% in place. Required for backends whose emit syscall is a
 // printf-family function (CUDA's vprintf interprets %); harmless to skip
 // when emit is a verbatim writer like fputs. Lives outside flush_buf so
@@ -2622,8 +2630,8 @@ FMT_HD inline void format_rt(fmt_buf &out, const char *fmt, int fmt_len, Args...
 // survives the cut.
 FMT_HD inline void escape_percent_inplace(fmt_buf &out) {
   bool nl = out.len > 0 && out.data[out.len - 1] == '\n';
-  int body = out.len - (nl ? 1 : 0);
-  int room = fmt_buf::cap - 1 - (nl ? 1 : 0);
+  int body = out.len - nl;
+  int room = fmt_buf::cap - 1 - nl;
   int src_n = 0, dst_n = 0;
   while (src_n < body) {
     int w = (out.data[src_n] == '%') ? 2 : 1;
@@ -2634,10 +2642,9 @@ FMT_HD inline void escape_percent_inplace(fmt_buf &out) {
   bool cut = src_n < body;
   if (cut) { // room for the '~'
     while (dst_n > room - 1) dst_n -= (out.data[--src_n] == '%') ? 2 : 1;
-    while (src_n > 0 && (static_cast<unsigned char>(out.data[src_n]) & 0xC0) == 0x80) {
-      src_n--;
-      dst_n--;
-    }
+    int start = code_point_start(out.data, src_n); // continuation bytes: 1 each
+    dst_n -= src_n - start;
+    src_n = start;
   } else if (dst_n == src_n) return; // no '%'
   // Expand right-to-left. dst - src equals the number of '%' still to the
   // left, so it never goes negative: no unread byte is overwritten.
@@ -2658,8 +2665,7 @@ FMT_HD inline void escape_percent_inplace(fmt_buf &out) {
 // kernel, which then kept print_string in private memory (sm_80: +16 B for
 // "{}{}\n" of a double; a room passed at run time did the same).
 template <int Room> [[gnu::noinline]] FMT_HD inline void cut_line(fmt_buf &out) {
-  int n = Room - 1; // data[n] is the first byte dropped
-  for (int k = 0; k < 3 && n > 0 && (static_cast<unsigned char>(out.data[n]) & 0xC0) == 0x80; k++) n--;
+  int n = code_point_start(out.data, Room - 1); // data[Room - 1] gives way to '~'
   out.data[n] = '~';
   out.len = n + 1;
 }

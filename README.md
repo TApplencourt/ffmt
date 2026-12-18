@@ -305,7 +305,8 @@ The buffer-path output buffer defaults to 128 bytes, its terminating
 `'\0'` included, as with `snprintf`: one `FFMT_PRINT` prints at most 127
 bytes, and one `FFMT_PRINTLN` at most 126 and its `\n`. A longer line is
 cut and ends in `~`, never inside a UTF-8 character; a `println` keeps its
-`\n`, a `\n` of the format string is cut like any text. Override with:
+`\n`, a `\n` of the format string is cut like any text. Override with (at
+least 3):
 
 ```cpp
 #define FFMT_BUFFER_SIZE 512
