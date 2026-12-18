@@ -378,6 +378,32 @@ class Measure(unittest.TestCase):
         self.assertIsNone(run["files"]["fill"])
         self.assertNotIn("missing", run)
 
+    def test_reads_the_application_programs(self):
+        # FFMT_APPLICATION: Makefile.id's application.log, its logs in
+        # application/, its executables in build/id-<id>/application.
+        with tempfile.TemporaryDirectory() as tree:
+            results = Path(tree) / "results/id-208"
+            (results / "application").mkdir(parents=True)
+            (results / "tests.log").write_text("")
+            (results / "application.log").write_text(
+                "0 build boris-MF\n1 build boris-MP\n0 run boris-MF-m1\n"
+            )
+            (results / "application/boris-MF.build.log").write_text("")
+            programs = Path(tree) / "build/id-208/application"
+            programs.mkdir(parents=True)
+            kernel = {".name": "k1", ".vgpr_count": 31}
+            note = amdgpu_note([kernel])
+            (programs / "boris-MF").write_bytes(
+                b"host" + elf(resource_usage.EM_AMDGPU, {".note": (7, note)})
+            )
+            out = Path(tree) / "id-208.json"
+            resource_usage.measure("208", str(out), tree)
+            run = json.loads(out.read_text())
+        self.assertEqual(run["backend"], "amd")
+        self.assertEqual(run["files"]["application:boris-MF"]["regs"]["max"], 31)
+        self.assertIsNone(run["files"]["application:boris-MP"])
+        self.assertEqual(len(run["files"]), 2)
+
     def test_no_build(self):
         self.assertIn("did not run", self.run_measure(None, {})["missing"])
 

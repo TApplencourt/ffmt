@@ -25,3 +25,6 @@ export FFMT_FLAGS="-std=c++20 -Wall -Werror --gcc-install-dir=$FFMT_CLANG_GCC_IN
 unset rocm_venv
 # The {fmt} reference (Makefile.id): GCC 16 builds it on every id.
 export FFMT_ORACLE_CXX=g++-16
+# The application programs of test/application (Makefile.id), built only:
+# test/resource_usage.py measures them like the test files.
+export FFMT_APPLICATION=1

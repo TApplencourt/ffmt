@@ -175,3 +175,35 @@ jlse-wiki:
       when: always
   script:
     - $PYTHON test/publish_jlse_wiki.py results/jlse-summary.md
+
+# The application programs of test/application: their smoke runs are part of
+# the test goal of the ids whose setup sets FFMT_APPLICATION, so the jobs above
+# run and judge them (test/check_id.py). FFMT_APPLICATION_FULL=true adds one
+# more allocation per queue that times them
+# (test/run_id.sh <id> application-full). Informational: no threshold.
+.application-full:
+  rules:
+    - if: '$FFMT_APPLICATION_FULL == "true"'
+  script:
+    - |
+      for id in $($PYTHON test/check_id.py --list "jlse:${CI_JOB_NAME%-application-full}"); do
+        grep -q '^export FFMT_APPLICATION=' "test/setup/setup_$id.sh" || continue
+        test/run_id.sh "$id" application-full || exit 1
+      done
+  # Only the timings: the job's other logs would overwrite the test job's.
+  artifacts:
+    when: always
+    expire_in: 1 month
+    paths:
+      - results/id-*/application-full/
+
+a100-application-full:
+  extends: [a100, .application-full]
+  variables:
+    JLSE_SCHEDULER_PARAMETERS: "-n 1 -t 2:00:0 -q gpu_a100"
+
+mi300x-application-full:
+  extends: [mi300x, .application-full]
+
+chiatta-application-full:
+  extends: [chiatta, .application-full]

@@ -1,0 +1,28 @@
+LAMMPS SNAP extraction notice
+
+Original project: LAMMPS - Large-scale Atomic/Molecular Massively Parallel Simulator
+https://www.lammps.org/
+LAMMPS development team: developers@lammps.org
+
+Copyright (2003) Sandia Corporation. Under the terms of Contract
+DE-AC04-94AL85000 with Sandia Corporation, the U.S. Government retains
+certain rights in this software. This software is distributed under
+the GNU General Public License.
+
+Contributing authors of src/ML-SNAP/sna.cpp:
+Aidan Thompson, Christian Trott, SNL.
+
+The top-level LAMMPS README identifies GPL version 2. The complete
+upstream LICENSE is supplied in LAMMPS-LICENSE.txt.
+
+Source snapshot: e6dfbdf57ff6e320d50da6c8da4c0c97a7a9a5db
+Source function: SNA::compute_uarray, src/ML-SNAP/sna.cpp
+Related setup: SNA::init_rootpqarray, SNA::build_indexlist,
+SNA::compute_ui, and PairSNAP::read_files.
+
+Changes dated 2026-12-14 for the ffmt application benchmark:
+- Specialize to twojmax=3 while retaining every complex coefficient.
+- Replace class storage with the driver's State and SoA interface.
+- Precompute the equivalent small rootpq and index tables.
+- Prepare constructed neighbor inputs outside the measured routine.
+- Insert the controlled numerical diagnostic and portable qualifiers.

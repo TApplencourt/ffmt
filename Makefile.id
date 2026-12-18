@@ -65,7 +65,10 @@ HDRS     := $(wildcard test/*.hpp test/*.inc) include/ffmt/base.hpp $(FMT_PIN)
 # Optional in the setup, for toolchains that need it:
 #   FFMT_EXTRA_FILES   more programs to build and run (see extra)
 #   FFMT_COMPILE_ONLY  compile each source and stop (see below)
-#   FFMT_TEST_FLAGS    more flags for test/test_*.cpp only, e.g. those that make
+#   FFMT_APPLICATION   build and run the application programs too (see
+#                      application)
+#   FFMT_TEST_FLAGS    more flags for test/test_*.cpp and the application
+#                      programs only, e.g. those that make
 #                      the compiler report each kernel's registers
 #                      (test/resource_usage.py reads them in <name>.build.log)
 #   FFMT_LDFLAGS       link flags, after the sources
@@ -129,7 +132,9 @@ config: $(FMT_PIN) | $(OUT)/.dir
 	@# 10 hipcc) dies of SIGPIPE, which pipefail turns into a failure.
 	@$(CXX) --version | awk 'NF && !n++' | tee -a $(LOGS)/config.txt
 	@echo "commit=$$(git describe --always --dirty --abbrev=40)" | tee -a $(LOGS)/config.txt
-	@echo "goal=$(or $(filter build,$(MAKECMDGOALS)),test)" | tee -a $(LOGS)/config.txt
+	@echo "goal=$(or $(filter build application-full,$(MAKECMDGOALS)),test)" | tee -a $(LOGS)/config.txt
+	@# The application programs (FFMT_APPLICATION) and the records each smoke run prints.
+	@$(if $(FFMT_APPLICATION),echo "application=$(APP_NAMES) emits=$(APP_EMITS)" | tee -a $(LOGS)/config.txt)
 	@# safe.directory: a shared FMT_DIR (the JLSE release's) belongs to another
 	@# user, and git refuses to read it otherwise.
 	@echo "fmt=$$(git -c safe.directory=$(abspath $(FMT_DIR)) -C $(FMT_DIR) rev-parse HEAD 2>/dev/null || echo unknown) pinned=$(FMT_REF)" | tee -a $(LOGS)/config.txt
@@ -204,7 +209,69 @@ extra: | $(OUT)/.dir
 	    >$(LOGS)/extra-$$n.log 2>&1; echo "$$? build $$n"; \
 	done | tee $(LOGS)/extra.log
 
-build: config negative extra $(TEST_DONE)
+# FFMT_APPLICATION, optional in the setup: the application programs of
+# test/application (README there), one binary per kernel and variant, built
+# with the id's flags (FFMT_TEST_FLAGS included: test/resource_usage.py reads
+# their resources like a test file's) by the build goal and run by the test
+# goal. A variant is a diagnostic case (I index,
+# E scientific, D shortest, M multi-field) and a method (P native printf,
+# F ffmt); N prints nothing. The test goal runs the smoke variants once at
+# 0, 1 and 32 records; application-full builds them all and hands them to
+# test/application/run.py, which times them. Status lines like the tests',
+# in application.log; test/check_id.py judges them as application:<kernel>-<variant>.
+ifdef FFMT_APPLICATION
+APP_KERNELS  := warpx_boris mfem_jacobi quda_gauge dftfe_density lammps_snap
+APP_SMOKE    := N MP MF
+APP_EMITS    := 0 1 32
+APP_VARIANTS := $(if $(filter application-full,$(MAKECMDGOALS)),$(APP_SMOKE) IP IF EP EF DF,$(APP_SMOKE))
+APP_NAMES    := $(foreach k,$(APP_KERNELS),$(foreach v,$(APP_VARIANTS),$(k)-$(v)))
+APP_DONE     := $(patsubst %,$(OUT)/application/%.build,$(APP_NAMES))
+# test/application/formats.hpp and driver.cpp: APP_KERNEL (its header),
+# APP_METHOD (0 none, 1 printf, 2 ffmt), APP_FORMAT_CASE (0 I, 1 D, 2 E, 3 M or none).
+APP_DEFS_N  := -DAPP_METHOD=0 -DAPP_FORMAT_CASE=3
+APP_DEFS_MP := -DAPP_METHOD=1 -DAPP_FORMAT_CASE=3
+APP_DEFS_MF := -DAPP_METHOD=2 -DAPP_FORMAT_CASE=3
+APP_DEFS_IP := -DAPP_METHOD=1 -DAPP_FORMAT_CASE=0
+APP_DEFS_IF := -DAPP_METHOD=2 -DAPP_FORMAT_CASE=0
+APP_DEFS_EP := -DAPP_METHOD=1 -DAPP_FORMAT_CASE=2
+APP_DEFS_EF := -DAPP_METHOD=2 -DAPP_FORMAT_CASE=2
+APP_DEFS_DF := -DAPP_METHOD=2 -DAPP_FORMAT_CASE=1
+APP_SRCS    := $(wildcard test/application/*.cpp test/application/*.hpp test/application/kernels/*.hpp)
+
+# The compile's wall time goes to <name>.seconds, for run.py's builds.csv (bash's
+# time keyword; TIMEFORMAT=%R). The status is the compiler's.
+$(OUT)/application/%.build: $(APP_SRCS) include/ffmt/base.hpp $(FMT_PIN) $(SETUP) | $(OUT)/.dir
+	@mkdir -p $(@D) $(LOGS)/application $(if $(IGC_DumpToCustomDir),$(OUT)/igc/application/$*)
+	@TIMEFORMAT=%R; \
+	  { time $(if $(IGC_DumpToCustomDir),IGC_DumpToCustomDir="$(abspath $(OUT))/igc/application/$*") $(CXX) $(INCLUDES) $(FFMT_FLAGS) $(FFMT_TEST_FLAGS) -DFFMT_ID_$(id) -DFFMT_BUFFER_SIZE=128 \
+	      -DAPP_KERNEL='"kernels/$(word 1,$(subst -, ,$*)).hpp"' $(APP_DEFS_$(word 2,$(subst -, ,$*))) \
+	      test/application/driver.cpp $(FFMT_LDFLAGS) -o $(@D)/$* >$(@D)/$*.build.log 2>&1; } 2>$(@D)/$*.seconds; \
+	  echo "$$? build $*" > $@
+
+.PHONY: application
+application: config $(APP_DONE)
+	@cp $(APP_DONE:.build=.build.log) $(LOGS)/application/
+	@cat $(APP_DONE) | tee $(LOGS)/application.log
+
+# One launch (<emit> <warmups> <repetitions>), no warm-up: the program checks its numbers against the host,
+# test/check_id.py its records against the ones it expects (stderr).
+.PHONY: application-smoke
+application-smoke: application
+	@for n in $$(awk '$$1 == 0 { print $$3 }' $(LOGS)/application.log); do \
+	  for m in $(APP_EMITS); do \
+	    case $$n in *-N) [ $$m = 0 ] || continue ;; esac; \
+	    $(TIMEOUT) ./$(OUT)/application/$$n $$m 0 1 \
+	      >$(LOGS)/application/$$n-m$$m.stdout 2>$(LOGS)/application/$$n-m$$m.stderr; \
+	    echo "$$? run $$n-m$$m"; \
+	  done; \
+	done | tee -a $(LOGS)/application.log
+
+.PHONY: application-full
+application-full: application
+	$(or $(PYTHON),python3) -B test/application/run.py $(id)
+endif
+
+build: config negative extra $(TEST_DONE) $(if $(FFMT_APPLICATION),application)
 	@cp $(TEST_DONE:.build=.build.log) $(LOGS)/
 	@cat $(TEST_DONE) | tee $(LOGS)/tests.log
 
@@ -215,7 +282,7 @@ else
 # The builds run in parallel; the programs run one after another, here, so
 # that two of them never share the GPU: each extra program and each test
 # binary that built. TAP goes to stderr, hence 2>&1.
-test: build
+test: build $(if $(FFMT_APPLICATION),application-smoke)
 	@for n in $$(awk '$$1 == 0 { print $$3 }' $(LOGS)/extra.log); do \
 	  $(TIMEOUT) ./$(OUT)/extra/$$n >>$(LOGS)/extra-$$n.log 2>&1; echo "$$? run $$n"; \
 	done | tee -a $(LOGS)/extra.log

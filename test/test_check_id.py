@@ -241,6 +241,55 @@ class CheckIdTest(unittest.TestCase):
         )
         self.assertNotIn("reject_x", result.stdout)
 
+    def application_run(self, name, m, records=None):
+        """The logs of one smoke run of test/application/driver.cpp."""
+        records = [f"APP id={i}\n" for i in range(m)] if records is None else records
+        folder = self.logs / "application"
+        folder.mkdir(exist_ok=True)
+        dev = {"kind": "device", "device": "gpu"}
+        trial = {
+            "kind": "trial",
+            "trial": 0,
+            "expected_records": [f"APP id={i}\n" for i in range(m)],
+        }
+        (folder / f"{name}-m{m}.stderr").write_text(
+            f"APP_JSON {json.dumps(dev)}\nAPP_JSON {json.dumps(trial)}\n"
+        )
+        (folder / f"{name}-m{m}.stdout").write_text(
+            "APP_BEGIN 0\n" + "".join(records) + "APP_END 0\n"
+        )
+
+    def test_application_programs_have_states(self):
+        (self.root / "test/application").mkdir()
+        shutil.copy(REPO / "test/application/validate.py", self.root / "test/application")
+        self.write("config.txt", config() + "application=k-N k-MF k-MP q-MF emits=0 2\n")
+        self.write(
+            "application.log",
+            "0 build k-N\n0 build k-MF\n0 build k-MP\n1 build q-MF\n"
+            "0 run k-N-m0\n0 run k-MF-m0\n0 run k-MF-m2\n0 run k-MP-m0\n0 run k-MP-m2\n",
+        )
+        self.application_run("k-N", 0)
+        self.application_run("k-MF", 0)
+        self.application_run("k-MF", 2)
+        self.application_run("k-MP", 0)
+        self.application_run("k-MP", 2, records=["APP id=1\n", "APP id=0\n"])
+        self.configure(failed_to_compile=["application:q-MF"])
+        result = self.check()
+        self.assertEqual(result.returncode, 0, result.stdout)
+        # Records in another order pass; another record does not.
+        self.application_run("k-MP", 2, records=["APP id=0\n", "APP id=0\n"])
+        result = self.check()
+        self.assertIn(
+            "application:k-MP: expected passed, got failed_to_run_correctly", result.stdout
+        )
+        self.assertIn("k-MP-m2: Trial 0: diagnostic text differs", result.stdout)
+        # A run that did not happen is an interrupted run, not a state.
+        self.write("application.log", "0 build k-N\n0 build k-MF\n0 build k-MP\n1 build q-MF\n")
+        self.assertIn("application:k-N did not finish", self.check().stdout)
+        # So is a program that was not built.
+        self.write("application.log", "")
+        self.assertIn("application:k-N was not built", self.check().stdout)
+
     def test_build_only_run_checks_only_what_it_built(self):
         self.write("config.txt", config(goal="build"))
         self.write("tests.log", "1 build a\n0 build b\n")

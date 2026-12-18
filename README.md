@@ -473,3 +473,12 @@ request/correlation ID in the Action log and summary; raw response bodies and
 headers are not logged. If a recently merged GitHub `ref` still has old rules on
 GitLab, wait for or refresh the existing pull mirror before retrying. A
 `workflow:rules` rejection does not mean the trigger token needs rotation.
+
+### Application regression jobs
+
+The [application programs](test/application/README.md), five extracted GPU
+kernels, are part of the test goal of IDs 201, 305 and 103 (`FFMT_APPLICATION`
+in their setups), so the a100, mi300x and chiatta jobs build, run and check
+them. The GitHub build-only IDs 108, 208 and 310 build them too, and the
+GPU resource gate compares their registers and memory with the base branch.
+Set `FFMT_APPLICATION_FULL=true` for the informational timings.

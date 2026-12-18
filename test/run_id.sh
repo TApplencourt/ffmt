@@ -25,7 +25,8 @@ source "$SETUP"
 # them first, so that an interrupted run cannot pass for a complete one with
 # what an earlier run left. mkdir: results/ may be gone while build/ stays.
 mkdir -p "results/id-$ID"
-rm -f "results/id-$ID"/{config.txt,tests.log,negative.log,extra.log,summary.md} "results/id-$ID"/*.run.log
+rm -f "results/id-$ID"/{config.txt,tests.log,negative.log,extra.log,application.log,summary.md} "results/id-$ID"/*.run.log
+rm -rf "results/id-$ID/application"
 
 # -j: the compiles are independent targets. Programs that use the GPU
 # still run one at a time; Makefile.id orders them. --keep-going: one

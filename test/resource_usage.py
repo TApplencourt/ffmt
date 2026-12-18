@@ -13,7 +13,10 @@ loads, after the device link, not what one compile step said of it. An
 OpenMP NVPTX region, for one, has other registers in the linked image than
 its compile step reports. An id that does not link has no numbers. Each
 RUN(...) is its own kernel, so a kernel's numbers are those of the ffmt
-code its test inlines.
+code its test inlines. On an id whose setup sets
+FFMT_APPLICATION, each program of test/application is one more file,
+application:<kernel>-<variant> (results/id-<id>/application.log and
+application/<name>.build.log, its executable in build/id-<id>/application).
 
     backend   from the test executable                  and from the build
     nvidia    cuobjdump -res-usage of its GPU code      ptxas -v (FFMT_TEST_FLAGS
@@ -518,36 +521,47 @@ def file_kernels(text, binary, dumps, ptx=None):
     return {}, None
 
 
+def statuses(path):
+    """The build status lines of one log, (code, name); None without the log."""
+    try:
+        with open(path) as f:
+            return [(s[0], s[2]) for s in map(str.split, f) if len(s) == 3 and s[1] == "build"]
+    except FileNotFoundError:
+        return None
+
+
 def measure(id_, out, tree):
     logs = os.path.join(tree, f"results/id-{id_}")
+    build = os.path.join(tree, f"build/id-{id_}")
     result = {"id": id_, "backend": None, "files": {}}
-    try:
-        with open(os.path.join(logs, "tests.log")) as f:
-            status = [line.split() for line in f]
-    except FileNotFoundError:
-        status = None
+    status = statuses(os.path.join(logs, "tests.log"))
+    if status is None:
         result["missing"] = f"no build (test/run_id.sh {id_} build did not run)"
-    for code, step, name in (s for s in status or [] if len(s) == 3 and s[1] == "build"):
+    # The test files, then the application programs (FFMT_APPLICATION, in
+    # Makefile.id), application:<kernel>-<variant> as test/check_id.py names
+    # them, whose logs, executables and dumps are in application/.
+    files = [(code, name, "") for code, name in status or []]
+    files += [
+        (code, name, "application/") for code, name in statuses(f"{logs}/application.log") or []
+    ]
+    for code, name, sub in files:
+        key = f"application:{name}" if sub else name
         if code != "0":
-            result["files"][name] = None
+            result["files"][key] = None
             continue
-        with open(os.path.join(logs, f"{name}.build.log"), errors="replace") as f:
+        with open(f"{logs}/{sub}{name}.build.log", errors="replace") as f:
             text = f.read()
         ptx = None
         # -save-temps=obj leaves the PTX beside the output: the executable.
-        for path in glob.glob(os.path.join(tree, f"build/id-{id_}/bin/test_{name}-*nvptx*.s")):
+        for path in glob.glob(f"{build}/bin/test_{name}-*nvptx*.s"):
             with open(path, errors="replace") as f:
                 ptx = (ptx or "") + f.read()
-        kernels, kind = file_kernels(
-            text,
-            os.path.join(tree, f"build/id-{id_}/bin/{name}"),
-            igc_dumps(os.path.join(tree, f"build/id-{id_}/igc/{name}")),
-            ptx,
-        )
+        binary = f"{build}/{sub or 'bin/'}{name}"
+        kernels, kind = file_kernels(text, binary, igc_dumps(f"{build}/igc/{sub}{name}"), ptx)
         result["backend"] = result["backend"] or kind
         source = os.path.join(tree, f"test/test_{name}.cpp")
         cases = run_cases(source) if os.path.exists(source) else ()
-        result["files"][name] = summary(kernels, cases)
+        result["files"][key] = summary(kernels, cases)
     if status is not None and result["backend"] is None:
         result["missing"] = (
             "no GPU code in its test executables (an id that does not link has none;"
