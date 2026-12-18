@@ -2655,7 +2655,7 @@ FMT_HD inline void escape_percent_inplace(fmt_buf &out) {
 // fits. A longer one is cut to end in '~', never inside a UTF-8 code point.
 // The writers stop at cap, past the room: a len beyond it means a cut.
 template <bool Newline> FMT_HD inline void end_line(fmt_buf &out) {
-  constexpr int room = fmt_buf::cap - 1 - (Newline ? 1 : 0);
+  constexpr int room = fmt_buf::cap - 1 - Newline;
   if (out.len > room) {
     int n = room - 1; // data[n] is the first byte dropped
     for (int k = 0; k < 3 && n > 0 && (static_cast<unsigned char>(out.data[n]) & 0xC0) == 0x80; k++) n--;

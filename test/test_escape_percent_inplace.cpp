@@ -14,21 +14,24 @@
 // overran unread source bytes and the output came out as "%%%%…".
 {
   // n bytes (a whole line: at most FFMT_BUFFER_SIZE - 1 with the '\n'):
-  // ASCII with a '%' every 10, and with utf8 an 'é' every 10 as well.
-  auto make_input = [](int n, bool nl, bool utf8) {
+  // kind 0, ASCII with a '%' every 10; kind 1, with an 'é' every 10 as
+  // well; kind 2, an 'a' then only '%', so that the room for the '~' drops
+  // a "%%".
+  auto make_input = [](int n, bool nl, int kind) {
     std::string in;
     for (int i = 0; (int)in.size() < n; i++) {
-      if (i % 10 == 9) in += '%';
-      else if (utf8 && i % 10 == 4 && (int)in.size() + 2 <= n) in += "é";
+      if (kind == 2) in += i == 0 ? 'a' : '%';
+      else if (i % 10 == 9) in += '%';
+      else if (kind == 1 && i % 10 == 4 && (int)in.size() + 2 <= n) in += "é";
       else in += char('a' + i % 10);
     }
     if (nl) in += '\n';
     return in;
   };
-  for (bool utf8 : {false, true}) {
+  for (int kind : {0, 1, 2}) {
   for (int n : {5, 100, 116, 117, 118, 126}) {
     for (bool nl : {false, true}) {
-      std::string in = make_input(n, nl, utf8);
+      std::string in = make_input(n, nl, kind);
 #ifdef FFMT_STD_PATH
       // Reference: escape code point by code point; if all of it does not
       // fit, the prefix that fits with a '~'.
