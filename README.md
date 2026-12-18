@@ -264,7 +264,7 @@ Features only available on the buffer path:
   specifiers path takes plain `{}` only and prints one layout,
   `({:g}{:+g}i)`: `(0+2.2i)` where {fmt} prints `2.2i`, `(1+nani)` where
   it prints `(1+nan i)`, 6 significant digits where it prints the shortest.
-  Shortest digits there would take 5 `printf` formats per part, 5⁴ for two
+  Shortest digits there would take 6 `printf` formats per part, 6⁴ for two
   complex values in one print.
 - Unicode-aware string width: the buffer path counts width and string
   precision in display columns like {fmt} (1 per code point, 2 for East
