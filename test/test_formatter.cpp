@@ -12,6 +12,7 @@ struct boxed { int v; };
 struct swapped { int x; int y; };          // formatter uses positional indices
 struct segment { point a; point b; };      // formatter values are custom types
 struct spec_pair { unsigned a; unsigned b; };
+struct meters { double v; };               // formatter asks for float digits
 }
 
 template <>
@@ -50,6 +51,13 @@ struct fmt::formatter<test_fmt::spec_pair> {
     return fmt::format_to(ctx.out(), "[{:x}|{:>5}]", p.a, p.b);
   }
 };
+template <>
+struct fmt::formatter<test_fmt::meters> {
+  constexpr auto parse(fmt::format_parse_context& ctx) { return ctx.begin(); }
+  auto format(const test_fmt::meters& m, fmt::format_context& ctx) const {
+    return fmt::format_to(ctx.out(), "{:.2f} m", m.v);
+  }
+};
 
 template <>
 struct ffmt::formatter<test_fmt::point> {
@@ -82,6 +90,12 @@ struct ffmt::formatter<test_fmt::spec_pair> {
     return formatted<detail::fixed_string{"[{:x}|{:>5}]"}, unsigned, unsigned>{ {p.a, p.b} };
   }
 };
+template <>
+struct ffmt::formatter<test_fmt::meters> {
+  static constexpr auto format(test_fmt::meters m) {
+    return formatted<detail::fixed_string{"{:.2f} m"}, double>{ {m.v} };
+  }
+};
 
 #include "test_body.inc"
 #else
@@ -109,5 +123,9 @@ RUN(PRINTLN("{0} {0} {1}", test_fmt::boxed{7}, 5));
 // Nested: the formatter's values are themselves custom types.
 RUN(PRINTLN("seg {} n={}", test_fmt::segment{{1, 2}, {3, 4}}, 9));
 RUN(PRINTLN("spec = {}", test_fmt::spec_pair{255u, 255u}));
+// The formatter's string asks for float digits and the outer one does not:
+// each decides for itself whether exact digits are compiled in.
+RUN(PRINTLN("d = {}", test_fmt::meters{1.5}));
+RUN(PRINTLN("{:>6} {}", 2.5, test_fmt::meters{0.3}));
 
 #endif
