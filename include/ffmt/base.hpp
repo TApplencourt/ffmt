@@ -1238,9 +1238,10 @@ struct print_string {
 #define FFMT_UNICODE 1
 #endif
 
-// Output of one print on the buffer path. The 32 bytes past cap let
-// dragonbox write directly into data[len] (len is clamped to cap afterwards)
-// and leave room for println's '\n' and the terminator.
+// Output of one print on the buffer path. A print uses cap bytes, its '\0'
+// included, as snprintf: the writers stop at cap, and end_line cuts the
+// line to cap - 1 bytes. The 32 bytes past cap only let dragonbox write
+// directly into data[len] (len is clamped to cap afterwards).
 struct fmt_buf {
   static constexpr int cap = FFMT_BUFFER_SIZE;
   char data[cap + 32]{};
@@ -1253,10 +1254,11 @@ struct fmt_buf {
     for (int i = 0; i < n && len < cap; i++)
       data[len++] = c;
   }
-  // Whole code points only, so truncation never splits a multi-byte fill.
+  // Up to the cap byte, as the other writers: reaching it is how end_line
+  // tells a cut, and it drops a split code point.
   FMT_HD void push_n(const fill_char &f, int n) {
-    for (int i = 0; i < n && len + f.size <= cap; i++)
-      for (int k = 0; k < f.size; k++) data[len++] = f.at(k);
+    for (int i = 0; i < n && len < cap; i++)
+      for (int k = 0; k < f.size && len < cap; k++) data[len++] = f.at(k);
   }
   FMT_HD void push_data(const char *s, int n) {
     for (int i = 0; i < n && len < cap; i++)
@@ -1919,8 +1921,8 @@ FMT_HD inline void pad_in_place(fmt_buf &out, int content_start,
     for (int i = kept - 1; i >= 0; i--)
       out.data[content_start + prepend + i] = out.data[content_start + i];
     int p = content_start;
-    for (int i = 0; i < lpad && p + fill.size <= end; i++)
-      for (int k = 0; k < fill.size; k++) out.data[p++] = fill.at(k);
+    for (int i = 0; i < lpad && p < end; i++)
+      for (int k = 0; k < fill.size && p < end; k++) out.data[p++] = fill.at(k);
     if (sign_ch && p < end) out.data[p++] = sign_ch;
     for (int i = 0; i < prefix_n && p < end; i++) out.data[p++] = prefix[i];
     for (int i = 0; i < zfill && p < end; i++) out.data[p++] = '0';
@@ -2319,10 +2321,10 @@ FMT_HD inline void write_float_rt(fmt_buf &out, T arg, const format_spec &spec, 
     if (spec.alt) { // '#' forces a point: "1" → "1.", "1e+20" → "1.e+20"
       int e = content_start;
       while (e < out.len && out.data[e] != '.' && out.data[e] != 'e') e++;
-      if (e == out.len || out.data[e] == 'e') { // at the cap, its last char is cut
-        for (int i = out.len; i > e; i--) out.data[i] = out.data[i - 1];
+      if (e < fmt_buf::cap && (e == out.len || out.data[e] == 'e')) {
+        if (out.len < fmt_buf::cap) out.len++; // at the cap, its last char is cut
+        for (int i = out.len - 1; i > e; i--) out.data[i] = out.data[i - 1];
         out.data[e] = '.';
-        if (out.len < fmt_buf::cap) out.len++;
       }
     }
   } else if constexpr (Exact) {
@@ -2614,20 +2616,29 @@ FMT_HD inline void format_rt(fmt_buf &out, const char *fmt, int fmt_len, Args...
 // when emit is a verbatim writer like fputs. Lives outside flush_buf so
 // custom FFMT_EMIT_BUFFER overrides can opt into it if they need it.
 //
-// When the escaped text no longer fits in `cap`, the longest prefix whose
-// escaped form fits is kept (a '%' is never split from its twin), and a
-// trailing '\n' from println survives the truncation.
+// When the escaped text no longer fits, it is cut as end_line cuts: the
+// longest prefix whose escaped form fits with a '~' (a '%' is never split
+// from its twin, nor a code point), and a trailing '\n' from println
+// survives the cut.
 FMT_HD inline void escape_percent_inplace(fmt_buf &out) {
   bool nl = out.len > 0 && out.data[out.len - 1] == '\n';
   int body = out.len - (nl ? 1 : 0);
+  int room = fmt_buf::cap - 1 - (nl ? 1 : 0);
   int src_n = 0, dst_n = 0;
   while (src_n < body) {
     int w = (out.data[src_n] == '%') ? 2 : 1;
-    if (dst_n + w > fmt_buf::cap) break;
+    if (dst_n + w > room) break;
     dst_n += w;
     src_n++;
   }
-  if (dst_n == src_n && src_n == body) return; // no '%' and nothing dropped
+  bool cut = src_n < body;
+  if (cut) { // room for the '~'
+    while (dst_n > room - 1) dst_n -= (out.data[--src_n] == '%') ? 2 : 1;
+    while (src_n > 0 && (static_cast<unsigned char>(out.data[src_n]) & 0xC0) == 0x80) {
+      src_n--;
+      dst_n--;
+    }
+  } else if (dst_n == src_n) return; // no '%'
   // Expand right-to-left. dst - src equals the number of '%' still to the
   // left, so it never goes negative: no unread byte is overwritten.
   for (int s = src_n - 1, d = dst_n - 1; s >= 0; s--) {
@@ -2636,7 +2647,22 @@ FMT_HD inline void escape_percent_inplace(fmt_buf &out) {
     if (c == '%') out.data[d--] = '%';
   }
   out.len = dst_n;
+  if (cut) out.data[out.len++] = '~';
   if (nl) out.data[out.len++] = '\n';
+}
+
+// A line has cap - 1 bytes, println's '\n' included, so that its '\0'
+// fits. A longer one is cut to end in '~', never inside a UTF-8 code point.
+// The writers stop at cap, past the room: a len beyond it means a cut.
+template <bool Newline> FMT_HD inline void end_line(fmt_buf &out) {
+  constexpr int room = fmt_buf::cap - 1 - (Newline ? 1 : 0);
+  if (out.len > room) {
+    int n = room - 1; // data[n] is the first byte dropped
+    for (int k = 0; k < 3 && n > 0 && (static_cast<unsigned char>(out.data[n]) & 0xC0) == 0x80; k++) n--;
+    out.data[n] = '~';
+    out.len = n + 1;
+  }
+  if constexpr (Newline) out.data[out.len++] = '\n';
 }
 
 // Flush buf: null-terminate and hand the bytes to FFMT_EMIT_BUFFER.
@@ -2671,9 +2697,7 @@ FFMT_PRINT_RT_NOINLINE FMT_HD inline void print_rt(const print_string<std::type_
   fmt_buf out;
   if constexpr (Specs) format_rt<Specs, Args &...>(out, ps.str, ps.len, args...);
   else format_rt<0>(out, ps.str, ps.len, args...);
-  // Not push(): a truncated line must still end in '\n', or the next print
-  // gets glued onto it. data[] has 32 bytes past cap for this (fmt_buf).
-  if constexpr (Newline) out.data[out.len++] = '\n';
+  end_line<Newline>(out);
   flush_buf(out, ps.needs_pct_escape);
 }
 // ── end: written this way for GPU register pressure ───────────────────────

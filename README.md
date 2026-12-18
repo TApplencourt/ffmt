@@ -301,8 +301,11 @@ And one type {fmt} prints that ffmt rejects at compile time: `long double`.
 
 ### Buffer-path size limit
 
-The buffer-path output buffer defaults to 128 characters. Output longer
-than that per `FFMT_PRINT` call is silently truncated. Override with:
+The buffer-path output buffer defaults to 128 bytes, its terminating
+`'\0'` included, as with `snprintf`: one `FFMT_PRINT` prints at most 127
+bytes, and one `FFMT_PRINTLN` at most 126 and its `\n`. A longer line is
+cut and ends in `~`, never inside a UTF-8 character; a `println` keeps its
+`\n`, a `\n` of the format string is cut like any text. Override with:
 
 ```cpp
 #define FFMT_BUFFER_SIZE 512
@@ -372,8 +375,8 @@ that is not expected to pass, one item per file with its tests as ranges
 - `failed_to_run_correctly`: it prints something else than its reference, or crashes;
 - `compiled_but_not_run`: an earlier test of its file crashed the binary.
 
-The reference is what `{fmt}` prints, cut at `FFMT_BUFFER_SIZE` bytes as the
-buffer path cuts it (a `println` keeps its `\n`). Only
+The reference is what `{fmt}` prints, cut as the buffer path cuts it (see
+"Buffer-path size limit"). Only
 `test/test_buffer_cap.cpp` and `test/test_buffer_cap_buffer_only.cpp` print
 that much; every other test fits, and its reference is `{fmt}`'s whole output.
 The specifiers path does not cut, so on its ids `buffer_cap`'s tests are

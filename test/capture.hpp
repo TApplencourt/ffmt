@@ -259,17 +259,27 @@ struct ieee_subnormals {  // FPCR: FZ is bit 24
 struct ieee_subnormals {};
 #endif
 
-// The reference of one print (test_body.inc): what {fmt} prints, cut at
-// FFMT_BUFFER_SIZE bytes like the buffer path's output; a println adds its
-// '\n' after the cut, as ffmt::println does. Only test_buffer_cap.cpp and
+// The reference of one print (test_body.inc): what {fmt} prints, cut like
+// the buffer path's output (end_line): a line has FFMT_BUFFER_SIZE - 1
+// bytes, println's '\n' included; a longer one ends in '~', never inside a
+// UTF-8 code point. Only test_buffer_cap.cpp and
 // test_buffer_cap_buffer_only.cpp print that much. The specifiers path does
 // not cut: test/configs.json expects buffer_cap's cases to fail there.
 // format_to_n, not format: a width of INT_MAX would build gigabytes first.
-template <class... T>
+template <bool Newline = false, class... T>
 static std::string ffmt_reference(fmt::format_string<T...> f, T &&...args) {
-  char buf[FFMT_BUFFER_SIZE];
+  constexpr size_t room = FFMT_BUFFER_SIZE - 1 - (Newline ? 1 : 0);
+  char buf[room + 1];
   auto r = fmt::format_to_n(buf, sizeof buf, f, static_cast<T &&>(args)...);
-  return std::string(buf, r.size < sizeof buf ? r.size : sizeof buf);
+  std::string line(buf, r.size < room ? r.size : room);
+  if (r.size > room) {
+    size_t n = room - 1;
+    while (n > 0 && (static_cast<unsigned char>(buf[n]) & 0xC0) == 0x80) n--;
+    line.resize(n);
+    line += '~';
+  }
+  if (Newline) line += '\n';
+  return line;
 }
 
 // Sends stdout to an anonymous file from start() to stop(), which returns
