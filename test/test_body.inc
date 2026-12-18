@@ -25,6 +25,8 @@ void ffmt_reference_pass(tap_reporter &_t) {
 #define PRINTLN(fmt_str, ...) PRINT(fmt_str __VA_OPT__(,) __VA_ARGS__) << '\n'
 #define RUN(...) do { _t.reference_begin(); \
   for (int _i = 0; _i < N; _i++) { __VA_ARGS__; } _t.reference_end(); } while (0)
+#define RUN_PARALLEL(n, ...) do { _t.reference_begin(); \
+  for (int _i = 0; _i < n; _i++) { __VA_ARGS__; } _t.reference_end(); } while (0)
 #include TEST_INC
 }
 #else
@@ -49,7 +51,9 @@ int main() try {
 #define PRINTLN(fmt_str, ...) [](auto &&..._a) { \
   FFMT_PRINTLN(fmt_str __VA_OPT__(, test_arg(static_cast<decltype(_a) &&>(_a))...)); }(__VA_ARGS__)
 #define RUN DEVICE_RUN
+#define RUN_PARALLEL DEVICE_RUN_PARALLEL
 #include TEST_INC
+#undef RUN_PARALLEL
 #undef RUN
 #undef PRINTLN
 #undef PRINT

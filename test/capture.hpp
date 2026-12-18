@@ -46,6 +46,9 @@
 
 constexpr int N = 1;
 
+// Work items per group of a RUN_PARALLEL(n, ...) launch; n is a multiple.
+constexpr int WORK_GROUP = 64;
+
 // Exit status of a test binary that ran to the end and saw a failing test.
 // Unlike 1 (ASan, UBSan, an exception), 23 (LSan) or 128+n (a signal), it
 // cannot come from a crash, so test/check_id.py can tell the two apart.
@@ -141,6 +144,10 @@ template <typename T> FMT_HD decltype(auto) test_arg(T &&v) {
   Kokkos::parallel_for("ffmt_test", Kokkos::RangePolicy<FFMT_TEST_KOKKOS_SPACE>(0, 1), \
     KOKKOS_LAMBDA(int) { for (int _i = 0; _i < N; _i++) { __VA_ARGS__; } }); \
   Kokkos::fence(); _t.end(device_sync()); } while (0)
+#define DEVICE_RUN_PARALLEL(n, ...) do { _t.begin(); \
+  Kokkos::parallel_for("ffmt_test", Kokkos::RangePolicy<FFMT_TEST_KOKKOS_SPACE>(0, n), \
+    KOKKOS_LAMBDA(int) { __VA_ARGS__; }); \
+  Kokkos::fence(); _t.end(device_sync()); } while (0)
 #elif defined(TEST_MODEL_SYCL)
 // The handler turns asynchronous errors into exceptions at wait_and_throw().
 #define TEST_SETUP ::sycl::queue q{[](::sycl::exception_list errors) { \
@@ -151,6 +158,10 @@ template <typename T> FMT_HD decltype(auto) test_arg(T &&v) {
 // the work-group size); N is 1.
 #define DEVICE_RUN(...) do { _t.begin(); \
   q.single_task([=] { __VA_ARGS__; }).wait_and_throw(); _t.end(); } while (0)
+// An nd_range, which has no RoundedRangeKernel.
+#define DEVICE_RUN_PARALLEL(n, ...) do { _t.begin(); \
+  q.parallel_for(::sycl::nd_range<1>{n, WORK_GROUP}, \
+    [=](::sycl::nd_item<1>) { __VA_ARGS__; }).wait_and_throw(); _t.end(); } while (0)
 #elif defined(TEST_MODEL_OPENMP)
 // OpenMP cannot name a device: its number, or the host if that is where a
 // target region runs.
@@ -181,10 +192,19 @@ template <typename T> FMT_HD decltype(auto) test_arg(T &&v) {
   _Pragma("omp target teams distribute parallel for")   \
   for (int _i = 0; _i < N; _i++) { _case(); } }         \
   _t.end();
+#define DEVICE_RUN_PARALLEL(n, ...) _t.begin();         \
+  { auto _case = [=] { __VA_ARGS__; };                  \
+  _Pragma("omp target teams distribute parallel for")   \
+  for (int _i = 0; _i < n; _i++) { _case(); } }         \
+  _t.end();
 #else
 #define DEVICE_RUN(...) _t.begin();                     \
   _Pragma("omp target teams distribute parallel for")   \
   for (int _i = 0; _i < N; _i++) { __VA_ARGS__; }       \
+  _t.end();
+#define DEVICE_RUN_PARALLEL(n, ...) _t.begin();         \
+  _Pragma("omp target teams distribute parallel for")   \
+  for (int _i = 0; _i < n; _i++) { __VA_ARGS__; }       \
   _t.end();
 #endif
 #elif defined(TEST_MODEL_CUDA_HIP)
@@ -196,9 +216,15 @@ template <typename F> __global__ void _ffmt_run_kernel(F f) { f(); }
   _ffmt_run_kernel<<<1, 1>>>([=] __device__ () {                           \
     for (int _i = 0; _i < N; _i++) { __VA_ARGS__; } });                    \
   _t.end(device_sync()); } while (0)
+#define DEVICE_RUN_PARALLEL(n, ...) do { _t.begin();                       \
+  _ffmt_run_kernel<<<(n) / WORK_GROUP, WORK_GROUP>>>(                      \
+    [=] __device__ () { __VA_ARGS__; });                                   \
+  _t.end(device_sync()); } while (0)
 #else
 #define DEVICE_RUN(...) do { _t.begin(); \
   for (int _i = 0; _i < N; _i++) { __VA_ARGS__; } _t.end(); } while (0)
+#define DEVICE_RUN_PARALLEL(n, ...) do { _t.begin(); \
+  for (int _i = 0; _i < n; _i++) { __VA_ARGS__; } _t.end(); } while (0)
 #endif
 #ifndef TEST_SETUP
 #define TEST_SETUP
