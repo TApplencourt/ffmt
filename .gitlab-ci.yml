@@ -178,12 +178,12 @@ jlse-wiki:
 
 # The application programs of test/application: their smoke runs are part of
 # the test goal of the ids whose setup sets FFMT_APPLICATION, so the jobs above
-# run and judge them (test/check_id.py). FFMT_APPLICATION_FULL=true, in a web
-# or scheduled pipeline, adds one more allocation per queue that times them
+# run and judge them (test/check_id.py). FFMT_APPLICATION_FULL=true adds one
+# more allocation per queue that times them
 # (test/run_id.sh <id> application-full) and a report. Informational.
 .application-full:
   rules:
-    - if: '$FFMT_APPLICATION_FULL == "true" && ($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "schedule")'
+    - if: '$FFMT_APPLICATION_FULL == "true"'
   script:
     - |
       for id in $($PYTHON test/check_id.py --list "jlse:${CI_JOB_NAME%-application-full}"); do
@@ -218,7 +218,7 @@ application-summary:
     - {job: mi300x-application-full, artifacts: true}
     - {job: chiatta-application-full, artifacts: true}
   rules:
-    - if: '$FFMT_APPLICATION_FULL == "true" && ($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "schedule")'
+    - if: '$FFMT_APPLICATION_FULL == "true"'
       when: always
   script:
     - mkdir -p results

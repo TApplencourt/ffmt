@@ -32,8 +32,8 @@ test/run_id.sh 201 application-full
 ```
 
 On GitLab the jobs a100, mi300x and chiatta run the smoke runs with the
-other tests. Set **FFMT_APPLICATION_FULL=true** in a web or scheduled
-pipeline for one more allocation per queue (`<job>-application-full`) and
+other tests. Set **FFMT_APPLICATION_FULL=true** in a pipeline for one
+more allocation per queue (`<job>-application-full`) and
 the `application-summary` report. Measurement values have no regression
 thresholds; missing data and incorrect results fail that report.
 
