@@ -1278,12 +1278,15 @@ struct fmt_buf {
 // Shorter forms print the same but grew kernels in the CI resources check
 // (registers, private memory, spills; test/resource_usage.py). Measure
 // before changing.
-// Write an unsigned integer in any base into raw (data, len, cap) right-to-left.
-// Digits that would land at or past `cap` are dropped (the low-order ones,
-// matching push()'s silent truncation) — never written out of bounds.
+// Write an unsigned integer in any base, right-to-left. Digits that would
+// land at or past the cap are dropped (the low-order ones, as push() drops
+// what does not fit) — never written out of bounds.
 template <int Base, bool Upper = false, typename U>
   requires (Base == 2 || Base == 8 || Base == 10 || Base == 16)
-FMT_HD inline void write_uint_raw(char *data, int &len, int cap, U val) {
+FMT_HD inline void write_uint(fmt_buf &out, U val) {
+  char *data = out.data;
+  int &len = out.len;
+  constexpr int cap = fmt_buf::cap;
   if (val == 0) { if (len < cap) data[len++] = '0'; return; }
   int n = 0;
   for (U t = val; t > 0; t /= U(Base)) n++;
@@ -1296,11 +1299,6 @@ FMT_HD inline void write_uint_raw(char *data, int &len, int cap, U val) {
   }
   len += n;
   if (len > cap) len = cap;
-}
-
-template <int Base, bool Upper = false, typename U>
-FMT_HD inline void write_uint_direct(fmt_buf &buf, U val) {
-  write_uint_raw<Base, Upper>(buf.data, buf.len, fmt_buf::cap, val);
 }
 // ── end: written this way for GPU register pressure ───────────────────────
 
@@ -1854,7 +1852,7 @@ template <typename T> FMT_HD inline void write_decimal(fmt_buf &out, T val) {
   } else {
     uval = static_cast<U>(val);
   }
-  write_uint_direct<10>(out, uval);
+  write_uint<10>(out, uval);
 }
 
 
@@ -1900,8 +1898,8 @@ FMT_HD inline void apply_padding_data(fmt_buf &out, const char *data, int len, i
 // Pad/sign/zfill content already at out.data[content_start..out.len) in place.
 // Final layout: [lpad fill][sign][prefix][zfill '0'][content][rpad fill].
 // Avoids a stack temporary by shifting the already-written content right by
-// `prepend` bytes, then filling the gap. Per-write `p < end` checks let the
-// loops keep running past the buffer cap (matching push_n's silent-truncate).
+// `prepend` bytes, then filling the gap. Per-write `p < end` checks drop
+// what does not fit, as push_n does.
 FMT_HD inline void pad_in_place(fmt_buf &out, int content_start,
                          char sign_ch, const char *prefix, int prefix_n, int zfill,
                          const fill_char &fill, char align, int width) {
@@ -2228,7 +2226,7 @@ FMT_HD inline void hex_float_to_buf_rt(fmt_buf &content, double val, int prec, b
   content.push(upper ? 'P' : 'p');
   if (exponent >= 0) content.push('+');
   else { content.push('-'); exponent = -exponent; }
-  write_uint_direct<10>(content, static_cast<unsigned>(exponent));
+  write_uint<10>(content, static_cast<unsigned>(exponent));
 }
 
 // ── begin: written this way for GPU register pressure ─────────────────────
@@ -2270,12 +2268,12 @@ FMT_HD inline void write_int_rt(fmt_buf &out, T arg, const format_spec &spec, ch
 
   int content_start = out.len;
   switch (base) {
-    case 2:  write_uint_raw<2, false>(out.data, out.len, fmt_buf::cap, uval); break;
-    case 8:  write_uint_raw<8, false>(out.data, out.len, fmt_buf::cap, uval); break;
-    case 16: if (upper) write_uint_raw<16, true>(out.data, out.len, fmt_buf::cap, uval);
-             else       write_uint_raw<16, false>(out.data, out.len, fmt_buf::cap, uval);
+    case 2:  write_uint<2, false>(out, uval); break;
+    case 8:  write_uint<8, false>(out, uval); break;
+    case 16: if (upper) write_uint<16, true>(out, uval);
+             else       write_uint<16, false>(out, uval);
              break;
-    default: write_uint_raw<10, false>(out.data, out.len, fmt_buf::cap, uval); break;
+    default: write_uint<10, false>(out, uval); break;
   }
 
   int dlen = out.len - content_start;
@@ -2422,7 +2420,7 @@ template <int Specs, typename T> FMT_HD inline void write_arg_default(fmt_buf &o
     write_complex(out, arg, [](fmt_buf &o, auto v, bool) { write_arg_default<Specs>(o, v); });
   } else {
     out.push_str("0x");
-    write_uint_direct<16>(out, reinterpret_cast<std::uintptr_t>(arg));
+    write_uint<16>(out, reinterpret_cast<std::uintptr_t>(arg));
   }
 }
 // ── end: written this way for GPU register pressure ───────────────────────
@@ -2467,8 +2465,7 @@ FMT_HD inline void write_arg_rt(fmt_buf &out, T arg, const format_spec &spec, co
   }
   if constexpr (std::is_pointer_v<U> || std::is_null_pointer_v<U>) {
     int content_start = out.len;
-    write_uint_raw<16>(out.data, out.len, fmt_buf::cap,
-                       reinterpret_cast<std::uintptr_t>(arg));
+    write_uint<16>(out, reinterpret_cast<std::uintptr_t>(arg));
     pad_in_place(out, content_start, '\0', "0x", 2, 0,
                  spec.fill, spec.align_or('>'), dyn_w);
   } else if constexpr (std::floating_point<U>) {
