@@ -260,7 +260,7 @@ struct ieee_subnormals {};
 #endif
 
 // The reference of one print (test_body.inc): what {fmt} prints, cut like
-// the buffer path's output (end_line): a line has FFMT_BUFFER_SIZE - 1
+// the buffer path's output (end_line): a line has FFMT_BUFFER_SIZE - 4
 // bytes, println's '\n' included; a longer one ends in '~', never inside a
 // UTF-8 code point. Only test_buffer_cap.cpp and
 // test_buffer_cap_buffer_only.cpp print that much. The specifiers path does
@@ -268,7 +268,7 @@ struct ieee_subnormals {};
 // format_to_n, not format: a width of INT_MAX would build gigabytes first.
 template <bool Newline = false, class... T>
 static std::string ffmt_reference(fmt::format_string<T...> f, T &&...args) {
-  constexpr size_t room = FFMT_BUFFER_SIZE - 1 - (Newline ? 1 : 0);
+  constexpr size_t room = FFMT_BUFFER_SIZE - 4 - (Newline ? 1 : 0);
   char buf[room + 1];
   auto r = fmt::format_to_n(buf, sizeof buf, f, static_cast<T &&>(args)...);
   std::string line(buf, r.size < room ? r.size : room);

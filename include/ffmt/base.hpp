@@ -1239,12 +1239,16 @@ struct print_string {
 #endif
 
 // Output of one print on the buffer path. A print uses cap bytes, its '\0'
-// included, as snprintf: the writers stop at cap, and end_line cuts the
-// line to cap - 1 bytes. The 32 bytes past cap only let dragonbox write
-// directly into data[len] (len is clamped to cap afterwards).
+// included: the writers stop at cap, and end_line cuts the line to `line`
+// bytes. The 3 bytes between them are for a multi-byte fill: it writes
+// whole code points, so it stops up to 3 bytes short of the cap, still past
+// the line, and end_line sees the cut (a marker there grew GPU kernels).
+// The 32 bytes past cap only let dragonbox write directly into data[len]
+// (len is clamped to cap afterwards).
 struct fmt_buf {
   static constexpr int cap = FFMT_BUFFER_SIZE;
-  static_assert(cap >= 3, "FFMT_BUFFER_SIZE: a cut println needs '~', '\\n' and '\\0'");
+  static constexpr int line = cap - 4; // println's '\n' included
+  static_assert(cap >= 6, "FFMT_BUFFER_SIZE: a cut println needs '~', '\\n' and '\\0' within its line");
   char data[cap + 32]{};
   int len = 0;
   FMT_HD void push(char c) {
@@ -1255,11 +1259,10 @@ struct fmt_buf {
     for (int i = 0; i < n && len < cap; i++)
       data[len++] = c;
   }
-  // Up to the cap byte, as the other writers: reaching it is how end_line
-  // tells a cut, and it drops a split code point.
+  // Whole code points: a cut never splits one (fmt_buf's 3 bytes).
   FMT_HD void push_n(const fill_char &f, int n) {
-    for (int i = 0; i < n && len < cap; i++)
-      for (int k = 0; k < f.size && len < cap; k++) data[len++] = f.at(k);
+    for (int i = 0; i < n && len + f.size <= cap; i++)
+      for (int k = 0; k < f.size; k++) data[len++] = f.at(k);
   }
   FMT_HD void push_data(const char *s, int n) {
     for (int i = 0; i < n && len < cap; i++)
@@ -1922,8 +1925,8 @@ FMT_HD inline void pad_in_place(fmt_buf &out, int content_start,
     for (int i = kept - 1; i >= 0; i--)
       out.data[content_start + prepend + i] = out.data[content_start + i];
     int p = content_start;
-    for (int i = 0; i < lpad && p < end; i++)
-      for (int k = 0; k < fill.size && p < end; k++) out.data[p++] = fill.at(k);
+    for (int i = 0; i < lpad && p + fill.size <= end; i++)
+      for (int k = 0; k < fill.size; k++) out.data[p++] = fill.at(k);
     if (sign_ch && p < end) out.data[p++] = sign_ch;
     for (int i = 0; i < prefix_n && p < end; i++) out.data[p++] = prefix[i];
     for (int i = 0; i < zfill && p < end; i++) out.data[p++] = '0';
@@ -2322,10 +2325,12 @@ FMT_HD inline void write_float_rt(fmt_buf &out, T arg, const format_spec &spec, 
     if (spec.alt) { // '#' forces a point: "1" → "1.", "1e+20" → "1.e+20"
       int e = content_start;
       while (e < out.len && out.data[e] != '.' && out.data[e] != 'e') e++;
-      if (e < fmt_buf::cap && (e == out.len || out.data[e] == 'e')) {
-        if (out.len < fmt_buf::cap) out.len++; // at the cap, its last char is cut
-        for (int i = out.len - 1; i > e; i--) out.data[i] = out.data[i - 1];
+      // At the cap, the point is not added: its line is cut before it (an
+      // exponent has at most 5 bytes, and fmt_buf::line is cap - 4).
+      if ((e == out.len || out.data[e] == 'e') && out.len < fmt_buf::cap) {
+        for (int i = out.len; i > e; i--) out.data[i] = out.data[i - 1];
         out.data[e] = '.';
+        out.len++;
       }
     }
   } else if constexpr (Exact) {
@@ -2631,7 +2636,7 @@ FMT_HD inline int code_point_start(const char *data, int n) {
 FMT_HD inline void escape_percent_inplace(fmt_buf &out) {
   bool nl = out.len > 0 && out.data[out.len - 1] == '\n';
   int body = out.len - nl;
-  int room = fmt_buf::cap - 1 - nl;
+  int room = fmt_buf::line - nl;
   int src_n = 0, dst_n = 0;
   while (src_n < body) {
     int w = (out.data[src_n] == '%') ? 2 : 1;
@@ -2658,11 +2663,11 @@ FMT_HD inline void escape_percent_inplace(fmt_buf &out) {
   if (nl) out.data[out.len++] = '\n';
 }
 
-// A line has cap - 1 bytes, println's '\n' included, so that its '\0'
-// fits. A longer one is cut to end in '~', never inside a UTF-8 code point.
-// The writers stop at cap, past the room: a len beyond it means a cut.
+// A line has fmt_buf::line bytes, println's '\n' included. A longer one is
+// cut to end in '~', never inside a UTF-8 code point. The writers stop at
+// cap, past the room: a len beyond it means a cut.
 template <bool Newline> FMT_HD inline void end_line(fmt_buf &out) {
-  constexpr int room = fmt_buf::cap - 1 - Newline;
+  constexpr int room = fmt_buf::line - Newline;
   if (out.len > room) {
     int n = code_point_start(out.data, room - 1); // data[room - 1] gives way to '~'
     out.data[n] = '~';

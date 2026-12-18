@@ -301,12 +301,13 @@ And one type {fmt} prints that ffmt rejects at compile time: `long double`.
 
 ### Buffer-path size limit
 
-The buffer-path output buffer defaults to 128 bytes, its terminating
-`'\0'` included, as with `snprintf`: one `FFMT_PRINT` prints at most 127
-bytes, and one `FFMT_PRINTLN` at most 126 and its `\n`. A longer line is
-cut and ends in `~`, never inside a UTF-8 character; a `println` keeps its
-`\n`, a `\n` of the format string is cut like any text. Override with (at
-least 3):
+The buffer-path output buffer defaults to 128 bytes. One `FFMT_PRINT`
+prints at most 124 bytes (the buffer size minus 4: its terminating
+`'\0'`, and 3 bytes so that a multi-byte fill character cut at the end
+still gets its `~`), and one `FFMT_PRINTLN` at most 123 and its `\n`. A
+longer line is cut and ends in `~`, never inside a UTF-8 character; a
+`println` keeps its `\n`, a `\n` of the format string is cut like any
+text. Override with (at least 6):
 
 ```cpp
 #define FFMT_BUFFER_SIZE 512

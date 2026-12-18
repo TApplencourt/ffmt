@@ -13,7 +13,7 @@
 // keeps println's trailing '\n'. Before the fix the right-to-left copy
 // overran unread source bytes and the output came out as "%%%%…".
 {
-  // n bytes (a whole line: at most FFMT_BUFFER_SIZE - 1 with the '\n'):
+  // n bytes (a whole line: at most FFMT_BUFFER_SIZE - 4 with the '\n'):
   // kind 0, ASCII with a '%' every 10; kind 1, with an 'é' every 10 as
   // well; kind 2, an 'a' then only '%', so that the room for the '~' drops
   // a "%%".
@@ -29,14 +29,14 @@
     return in;
   };
   for (int kind : {0, 1, 2}) {
-  for (int n : {5, 100, 116, 117, 118, 126}) {
+  for (int n : {5, 100, 113, 114, 115, 123}) {
     for (bool nl : {false, true}) {
       std::string in = make_input(n, nl, kind);
 #ifdef FFMT_STD_PATH
       // Reference: escape code point by code point; if all of it does not
       // fit, the prefix that fits with a '~'.
       std::string body = nl ? in.substr(0, in.size() - 1) : in, all, want;
-      size_t room = FFMT_BUFFER_SIZE - 1 - (nl ? 1 : 0);
+      size_t room = FFMT_BUFFER_SIZE - 4 - (nl ? 1 : 0);
       std::vector<std::string> units;
       for (size_t i = 0; i < body.size();) {
         size_t k = 1;

@@ -35,4 +35,10 @@ RUN(PRINTLN("{:0{}}", 42, std::numeric_limits<int>::max()));
 RUN(PRINT("{:.{}g}\n", 1e-4, std::numeric_limits<int>::max()));
 RUN(PRINTLN("{:é>{}}", 42, std::numeric_limits<int>::max()));
 
+// ── A multi-byte fill whose last code point does not fit before the cap ────
+// The line is cut there and ends in '~' (padding, then the leftover width).
+RUN(PRINT("a{:é>{}}", 42, 300));    // 2-byte fill stops 1 byte short
+RUN(PRINT("a{:😀>{}}", 42, 300));   // 4-byte fill stops 3 bytes short
+RUN(PRINT("a{:😀<{}}", 42, 300));   // the same in push_n (right padding)
+
 #endif
