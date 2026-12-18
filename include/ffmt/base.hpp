@@ -98,6 +98,18 @@
   #endif
 #endif
 
+// ── Memory space of the lookup tables ───────────────────────────────────
+// clang CUDA puts const device data in the __constant__ bank, 64 KiB per
+// module shared with the user's __constant__ variables: a kernel that uses
+// all of it no longer builds once it prints ("File uses too much global
+// constant data"). __device__ keeps the tables in global memory, as nvcc
+// does by itself; nvcc rejects a static __device__ local.
+#if defined(__clang__) && defined(__CUDA__)
+  #define FFMT_TABLE_AS __device__
+#else
+  #define FFMT_TABLE_AS
+#endif
+
 // ── Emit hooks ──────────────────────────────────────────────────────────
 // Either may be user-defined before include (custom streams, instrumented
 // emit, ...).
@@ -359,7 +371,7 @@ template <> struct cache_accessor<float> {
   static FMT_HD auto get_cached_power(int k) noexcept -> uint64_t {
     // Function-local, not at namespace scope: nvcc lets device code index a
     // namespace-scope constexpr array only in a constant expression (#64).
-    static constexpr uint64_t float_pow10_table[] = {
+    static FFMT_TABLE_AS constexpr uint64_t float_pow10_table[] = {
         0x81ceb32c4b43fcf5, 0xa2425ff75e14fc32, 0xcad2f7f5359a3b3f, 0xfd87b5f28300ca0e,
         0x9e74d1b791e07e49, 0xc612062576589ddb, 0xf79687aed3eec552, 0x9abe14cd44753b53,
         0xc16d9a0095928a28, 0xf1c90080baf72cb2, 0x971da05074da7bef, 0xbce5086492111aeb,
@@ -401,7 +413,7 @@ template <> struct cache_accessor<double> {
     constexpr int compression_ratio = 27;
     // Function-local, not at namespace scope: nvcc lets device code index a
     // namespace-scope constexpr array only in a constant expression (#64).
-    static constexpr uint128 double_pow10_significands[] = {
+    static FFMT_TABLE_AS constexpr uint128 double_pow10_significands[] = {
         {0xff77b1fcbebcdc4f, 0x25e8e89c13bb0f7b}, {0xce5d73ff402d98e3, 0xfb0a3d212dc81290},
         {0xa6b34ad8c9dfc06f, 0xf42faa48c0ea481f}, {0x86a8d39ef77164bc, 0xae5dff9c02033198},
         {0xd98ddaee19068c76, 0x3badd624dd9b0958}, {0xafbd2350644eeacf, 0xe5d1929ef90898fb},
@@ -415,7 +427,7 @@ template <> struct cache_accessor<double> {
         {0xe4d5e82392a40515, 0x0fabaf3feaa5334b}, {0xb8da1662e7b00a17, 0x3d6a751f3b936244},
         {0x95527a5202df0ccb, 0x0f37801e0c43ebc9}, {0xf13e34aabb430a15, 0x647726b9e7c68ff0},
     };
-    static constexpr uint64_t double_powers_of_5_64[] = {
+    static FFMT_TABLE_AS constexpr uint64_t double_powers_of_5_64[] = {
         0x0000000000000001, 0x0000000000000005, 0x0000000000000019, 0x000000000000007d,
         0x0000000000000271, 0x0000000000000c35, 0x0000000000003d09, 0x000000000001312d,
         0x000000000005f5e1, 0x00000000001dcd65, 0x00000000009502f9, 0x0000000002e90edd,
@@ -828,7 +840,7 @@ struct wide_cp_range { uint32_t first, last; };
 FMT_HD inline int display_width_of(uint32_t cp) {
   // Function-local, not at namespace scope: nvcc lets device code index a
   // namespace-scope constexpr array only in a constant expression (#64).
-  static constexpr wide_cp_range wide_cp_ranges[] = {
+  static FFMT_TABLE_AS constexpr wide_cp_range wide_cp_ranges[] = {
       {0x1100, 0x115f}, {0x231a, 0x231b}, {0x2329, 0x232a}, {0x23e9, 0x23ec}, {0x23f0, 0x23f0},
       {0x23f3, 0x23f3}, {0x25fd, 0x25fe}, {0x2614, 0x2615}, {0x2630, 0x2637}, {0x2648, 0x2653},
       {0x267f, 0x267f}, {0x268a, 0x268f}, {0x2693, 0x2693}, {0x26a1, 0x26a1}, {0x26aa, 0x26ab},
@@ -1340,30 +1352,120 @@ consteval printf_fmt_buf build_printf_fmt() {
   return buf;
 }
 
-template <typename T> constexpr int shortest_fixed_limit =
-    std::numeric_limits<T>::max_digits10 + 3;
-template <typename T> constexpr int shortest_choice_count =
-    2 + shortest_fixed_limit<T> + std::numeric_limits<T>::max_digits10;
+// Default floats ("{}"): printf prints the shortest digits D (P digits,
+// decimal exponent X) through one of a few formats of constant precision,
+// picked at run time; a computed string or a runtime precision (%.*g) does
+// not work on Intel GPUs. Each scheme lists its formats; args() runs
+// Dragonbox once, sets choice to the index of the format that prints D, and
+// returns the printf arguments, of the same types for every choice.
+struct shortest_format {
+  char type;
+  int precision;
+  const char *suffix = ""; // printed after the conversion
+  int suffix_width = 0;    // what the suffix prints, taken off the field width
+};
 
-// Select a fixed/scientific conversion and a constant precision. printf then
-// rounds the original value exactly as Dragonbox did, without a computed
-// string or a runtime-precision argument (both broken on Intel GPUs).
-template <typename T> FMT_HD inline int shortest_choice(T value) {
-  using bits_type = std::conditional_t<sizeof(T) == 4, uint32_t, uint64_t>;
-  constexpr bits_type sign_bit = bits_type(1) << (sizeof(T) * 8 - 1);
-  bits_type bits = __builtin_bit_cast(bits_type, value);
-  T magnitude = __builtin_bit_cast(T, static_cast<bits_type>(bits & ~sign_bit));
-  constexpr bits_type exponent_mask = dragonbox::exponent_mask<T>();
-  if ((bits & exponent_mask) == exponent_mask) return 0;
-  auto dec = dragonbox::to_decimal(magnitude);
-  int digits = dragonbox::count_digits(dec.significand);
-  int exponent = dec.exponent + digits - 1;
-  if (exponent >= -4 && exponent < dragonbox::exp_upper<T>())
-    return 1 + (dec.exponent < 0 ? -dec.exponent : 0);
-  return 2 + shortest_fixed_limit<T> + digits - 1;
+// What Dragonbox finds for a float: P and X of its shortest digits D.
+// Infinity and NaN get p = 1, x = 0, which each scheme prints through %g.
+template <typename T> struct shortest_digits {
+  bool finite, negative, subnormal;
+  int p, x;
+  uint64_t significand; // D = significand * 10^(x - p + 1)
+
+  FMT_HD static shortest_digits of(T value) {
+    using bits_type = std::conditional_t<sizeof(T) == 4, uint32_t, uint64_t>;
+    constexpr bits_type sign_bit = bits_type(1) << (sizeof(T) * 8 - 1);
+    constexpr bits_type exponent_mask = dragonbox::exponent_mask<T>();
+    bits_type bits = __builtin_bit_cast(bits_type, value);
+    bits_type magnitude = bits & ~sign_bit;
+    if ((bits & exponent_mask) == exponent_mask) return {false, false, false, 1, 0, 0};
+    auto dec = dragonbox::to_decimal(__builtin_bit_cast(T, magnitude));
+    int p = dragonbox::count_digits(dec.significand);
+    return {true, bits != magnitude, (bits & exponent_mask) == 0 && magnitude != 0,
+            p, dec.exponent + p - 1, dec.significand};
+  }
+};
+
+FMT_HD inline double pow10_double(int n) { // exact up to 10^22
+  double r = 1, b = 10;
+  for (; n; n >>= 1, b *= b)
+    if (n & 1) r *= b;
+  return r;
 }
 
-// How one placeholder is printed: its printf conversion and argument.
+// {:#}, where %#g would keep every padding zero: %.Pg, %.{P-1}e for X in
+// [exp_upper, P), which %.Pg prints fixed, and %.0f for integers below
+// exp_upper, which %.Pg prints scientific. 19 formats for double, 12 for
+// float. Also double with '<' and a width, which shortest_double's split
+// cannot pad.
+template <typename T> struct shortest_exact {
+  static constexpr int max_p = std::numeric_limits<T>::max_digits10;
+  static constexpr int exp_up = dragonbox::exp_upper<T>();
+  static constexpr auto formats = [] {
+    std::array<shortest_format, 2 * max_p - exp_up + 1> f{};
+    for (int p = 1; p <= max_p; p++) f[p - 1] = {'g', p};
+    for (int p = exp_up + 1; p <= max_p; p++) f[max_p + p - 1 - exp_up] = {'e', p - 1};
+    f.back() = {'f', 0};
+    return f;
+  }();
+  FMT_HD static auto args(T value, int &choice) {
+    auto d = shortest_digits<T>::of(value);
+    choice = d.x >= exp_up && d.x < d.p ? max_p + d.p - 1 - exp_up
+             : d.finite && d.x >= -4 && d.x < exp_up && d.x >= d.p
+                 ? static_cast<int>(formats.size()) - 1
+                 : d.p - 1;
+    return std::tuple(widen_exact(value));
+  }
+};
+
+// A double is within half a unit of D's 15th digit (digits10), so %.15g
+// prints any P <= 15: %g strips the padding zeros. Then %.16g, %.17g, and
+// %.16e for X = 16, where {fmt} is scientific and %.17g fixed. A subnormal
+// has fewer bits: with P <= 15 it prints its mantissa D / 10^X through
+// %.15g, then "e%d" of X; the other formats take that int through "%.0d"
+// of 0, which prints nothing.
+struct shortest_double {
+  static_assert(std::numeric_limits<double>::digits10 == 15 && dragonbox::exp_upper<double>() == 16);
+  enum : int { g15, g16, g17, e16, split };
+  static constexpr shortest_format formats[] = {
+      {'g', 15, "%.0d"}, {'g', 16, "%.0d"}, {'g', 17, "%.0d"}, {'e', 16, "%.0d"},
+      {'g', 15, "e%d", 5}}; // "e-3xx"
+  FMT_HD static auto args(double value, int &choice) {
+    auto d = shortest_digits<double>::of(value);
+    if (d.subnormal && d.p <= 15) {
+      choice = split;
+      double m = static_cast<double>(d.significand) / pow10_double(d.p - 1); // exact operands
+      return std::tuple(d.negative ? -m : m, d.x);
+    }
+    choice = d.p == 17 ? (d.x == 16 ? e16 : g17) : d.p == 16 || d.x == 15 ? g16 : g15;
+    return std::tuple(value, 0);
+  }
+};
+
+// A float goes to printf as D' = S * 10^k, a double far closer to D than the
+// float, so %.9g prints any P <= 9. Then, for X >= 7, where {fmt} is
+// scientific and %.9g fixed up to X = 8: %.7g, %.7e, %.8e.
+struct shortest_float {
+  static_assert(std::numeric_limits<float>::max_digits10 == 9 && dragonbox::exp_upper<float>() == 7);
+  enum : int { g9, g7, e7, e8 };
+  static constexpr shortest_format formats[] = {{'g', 9}, {'g', 7}, {'e', 7}, {'e', 8}};
+  FMT_HD static auto args(float value, int &choice) {
+    auto d = shortest_digits<float>::of(value);
+    choice = d.x < 7 ? g9 : d.p <= 7 ? g7 : d.p == 8 ? e7 : e8;
+    if (!d.finite) return std::tuple(widen_exact(value));
+    int k = d.x - d.p + 1;
+    double m = static_cast<double>(d.significand);
+    m = k < 0 ? m / pow10_double(-k) : m * pow10_double(k);
+    return std::tuple(d.negative ? -m : m);
+  }
+};
+
+template <typename T, format_spec Spec>
+using shortest_scheme = std::conditional_t<
+    Spec.alt || (sizeof(T) == 8 && Spec.width > 0 && Spec.align == '<'), shortest_exact<T>,
+    std::conditional_t<sizeof(T) == 4, shortest_float, shortest_double>>;
+
+// How one placeholder is printed: its printf conversion and arguments.
 template <typename U, format_spec Spec> struct conversion {
   static constexpr bool shortest =
       std::floating_point<U> && Spec.type == '\0' && Spec.precision < 0;
@@ -1372,24 +1474,20 @@ template <typename U, format_spec Spec> struct conversion {
     return std::unsigned_integral<U> && t == 'd' ? 'u' : t;
   }();
   static constexpr bool wide = sizeof(U) > 4;
+  using scheme = std::conditional_t<shortest, shortest_scheme<U, Spec>, void>;
   template <int Choice> static consteval auto format() {
     if constexpr (shortest) {
-      static_assert(Choice >= 0 && Choice < shortest_choice_count<U>);
-      constexpr int scientific_start = 2 + shortest_fixed_limit<U>;
       constexpr format_spec selected = [] {
+        constexpr shortest_format f = scheme::formats[Choice];
         format_spec result = Spec;
-        if constexpr (Choice == 0) {
-          result.type = 'g';
-        } else if constexpr (Choice < scientific_start) {
-          result.type = 'f';
-          result.precision = Choice - 1;
-        } else {
-          result.type = 'e';
-          result.precision = Choice - scientific_start;
-        }
+        result.type = f.type;
+        result.precision = f.precision;
+        result.width = Spec.width > f.suffix_width ? Spec.width - f.suffix_width : 0;
         return result;
       }();
-      return build_printf_fmt<selected, selected.type, wide, U>();
+      auto buf = build_printf_fmt<selected, selected.type, wide, U>();
+      for (const char *c = scheme::formats[Choice].suffix; *c; ++c) buf.push(*c);
+      return buf;
     } else {
       static_assert(Choice == -1);
       return build_printf_fmt<Spec, type, wide, U>();
@@ -1408,12 +1506,15 @@ template <typename U, format_spec Spec> struct conversion {
       !(std::signed_integral<U> && (type == 'x' || type == 'X' || type == 'o')) &&
       !(Spec.alt && (type == 'x' || type == 'X') &&
         (std::signed_integral<U> || Spec.width != 0 || Spec.align));
-  static auto arg(U v) {
-    if constexpr (type == 'p' && Spec.width == 0 && !Spec.align)
-      return static_cast<std::conditional_t<wide, unsigned long long, unsigned>>(
-          reinterpret_cast<std::uintptr_t>(v));
+  // choice: where a default float's format index goes.
+  static auto args(U v, [[maybe_unused]] int *choice) {
+    if constexpr (shortest)
+      return scheme::args(v, *choice);
+    else if constexpr (type == 'p' && Spec.width == 0 && !Spec.align)
+      return std::tuple(static_cast<std::conditional_t<wide, unsigned long long, unsigned>>(
+          reinterpret_cast<std::uintptr_t>(v)));
     else
-      return printf_cast<type, wide>(v);
+      return std::tuple(printf_cast<type, wide>(v));
   }
 };
 
@@ -1466,16 +1567,19 @@ consteval size_t write_printf_fmt(char *out, size_t pos = 0) {
   }
 }
 
-// The printf arguments, in placeholder order ("{0} {1} {0}" → a, b, a).
-template <fixed_string Fmt, size_t Pos, size_t AutoIdx, typename... Args>
-inline auto printf_args(const std::tuple<Args...> &args) {
+// The printf arguments, in placeholder order ("{0} {1} {0}" → a, b, a), and
+// in choices the format index of each default float, in the same order.
+template <fixed_string Fmt, size_t Pos, size_t AutoIdx, size_t ShortestIdx, size_t N,
+          typename... Args>
+inline auto printf_args(const std::tuple<Args...> &args, std::array<int, N> &choices) {
   using P = placeholder<Fmt, Pos, AutoIdx>;
   if constexpr (!P::found) {
     return std::tuple<>();
   } else {
     using C = conversion<arg_t<P, Args...>, P::spec>;
-    return std::tuple_cat(std::tuple(C::arg(std::get<P::index>(args))),
-                          printf_args<Fmt, P::info.close + 1, P::next_auto>(args));
+    return std::tuple_cat(
+        C::args(std::get<P::index>(args), choices.data() + ShortestIdx),
+        printf_args<Fmt, P::info.close + 1, P::next_auto, ShortestIdx + C::shortest>(args, choices));
   }
 }
 
@@ -1522,11 +1626,11 @@ template <auto Choices, int Choice> consteval auto append_choice() {
 }
 
 template <fixed_string Fmt, size_t Pos, size_t AutoIdx, typename... Args>
-consteval bool any_shortest() {
+consteval size_t count_shortest() {
   using P = placeholder<Fmt, Pos, AutoIdx>;
-  if constexpr (!P::found) return false;
-  else return conversion<arg_t<P, Args...>, P::spec>::shortest ||
-              any_shortest<Fmt, P::info.close + 1, P::next_auto, Args...>();
+  if constexpr (!P::found) return 0;
+  else return (conversion<arg_t<P, Args...>, P::spec>::shortest ? 1 : 0) +
+              count_shortest<Fmt, P::info.close + 1, P::next_auto, Args...>();
 }
 
 // A print with default floats has one printf format per combination of
@@ -1541,34 +1645,34 @@ inline constexpr bool format_at_run_time = true;
 inline constexpr bool format_at_run_time = false;
 #endif
 
+// picked: the format index of each default float (printf_args), in
+// placeholder order; Choices holds those already dispatched.
 template <fixed_string Fmt, size_t Pos, size_t AutoIdx, auto Choices, bool AtRunTime,
-          typename Tuple, typename... Args>
-inline auto dispatch(const std::tuple<Args...> &original, const Tuple &converted);
+          typename... Args, typename Tuple, size_t N>
+inline auto dispatch(const std::array<int, N> &picked, const Tuple &converted);
 
 template <fixed_string Fmt, typename P, auto Choices, int Choice, bool AtRunTime,
-          typename Tuple, typename... Args>
-inline auto select_shortest(int selected, const std::tuple<Args...> &original,
-                            const Tuple &converted) {
+          typename... Args, typename Tuple, size_t N>
+inline auto select_shortest(const std::array<int, N> &picked, const Tuple &converted) {
   constexpr auto choices = append_choice<Choices, Choice>();
-  if constexpr (Choice + 1 == shortest_choice_count<arg_t<P, Args...>>)
-    return dispatch<Fmt, P::info.close + 1, P::next_auto, choices, AtRunTime>(original,
-                                                                             converted);
+  if constexpr (Choice + 1 == std::size(conversion<arg_t<P, Args...>, P::spec>::scheme::formats))
+    return dispatch<Fmt, P::info.close + 1, P::next_auto, choices, AtRunTime, Args...>(picked,
+                                                                                      converted);
   else if constexpr (AtRunTime)
-    return selected == Choice
-               ? dispatch<Fmt, P::info.close + 1, P::next_auto, choices, true>(original,
-                                                                               converted)
-               : select_shortest<Fmt, P, Choices, Choice + 1, true>(selected, original,
-                                                                    converted);
-  else if (selected == Choice)
-    dispatch<Fmt, P::info.close + 1, P::next_auto, choices, false>(original, converted);
+    return picked[Choices.size()] == Choice
+               ? dispatch<Fmt, P::info.close + 1, P::next_auto, choices, true, Args...>(
+                     picked, converted)
+               : select_shortest<Fmt, P, Choices, Choice + 1, true, Args...>(picked, converted);
+  else if (picked[Choices.size()] == Choice)
+    dispatch<Fmt, P::info.close + 1, P::next_auto, choices, false, Args...>(picked, converted);
   else
-    select_shortest<Fmt, P, Choices, Choice + 1, false>(selected, original, converted);
+    select_shortest<Fmt, P, Choices, Choice + 1, false, Args...>(picked, converted);
 }
 
 // AtRunTime: returns the printf format of the choices; otherwise prints.
 template <fixed_string Fmt, size_t Pos, size_t AutoIdx, auto Choices, bool AtRunTime,
-          typename Tuple, typename... Args>
-inline auto dispatch(const std::tuple<Args...> &original, const Tuple &converted) {
+          typename... Args, typename Tuple, size_t N>
+inline auto dispatch(const std::array<int, N> &picked, const Tuple &converted) {
   using P = placeholder<Fmt, Pos, AutoIdx>;
   if constexpr (!P::found) {
     constexpr auto pf = printf_fmt<Fmt, Choices, Args...>();
@@ -1578,19 +1682,18 @@ inline auto dispatch(const std::tuple<Args...> &original, const Tuple &converted
       emit_printf<pf>(std::make_index_sequence<flen(pf)>{}, converted,
                       std::make_index_sequence<std::tuple_size_v<Tuple>>{});
   } else if constexpr (!conversion<arg_t<P, Args...>, P::spec>::shortest) {
-    return dispatch<Fmt, P::info.close + 1, P::next_auto, Choices, AtRunTime>(original,
-                                                                             converted);
+    return dispatch<Fmt, P::info.close + 1, P::next_auto, Choices, AtRunTime, Args...>(picked,
+                                                                                      converted);
   } else {
-    return select_shortest<Fmt, P, Choices, 0, AtRunTime>(
-        shortest_choice(std::get<P::index>(original)), original, converted);
+    return select_shortest<Fmt, P, Choices, 0, AtRunTime, Args...>(picked, converted);
   }
 }
 
 // The picked format goes straight into the call, not through a variable.
-template <fixed_string Fmt, typename Tuple, size_t... Js, typename... Args>
-inline void emit_selected(const std::tuple<Args...> &original, const Tuple &converted,
+template <fixed_string Fmt, typename... Args, typename Tuple, size_t N, size_t... Js>
+inline void emit_selected(const std::array<int, N> &picked, const Tuple &converted,
                           std::index_sequence<Js...>) {
-  FFMT_EMIT_PRINTF((dispatch<Fmt, 0, 0, std::array<int, 0>{}, true>(original, converted)),
+  FFMT_EMIT_PRINTF((dispatch<Fmt, 0, 0, std::array<int, 0>{}, true, Args...>(picked, converted)),
                    std::get<Js>(converted)...);
 }
 
@@ -1604,13 +1707,14 @@ template <fixed_string Fmt, typename... Args> inline void print(Args... args) {
     constexpr auto lit = literal_text<Fmt>();
     if constexpr (flen(lit) > 0) emit_literal<lit>(std::make_index_sequence<flen(lit)>{});
   } else {
-    auto original = std::tuple<Args...>(args...);
-    auto converted = printf_args<Fmt, 0, 0>(original);
-    if constexpr (format_at_run_time && any_shortest<Fmt, 0, 0, Args...>())
-      emit_selected<Fmt>(original, converted,
-                         std::make_index_sequence<std::tuple_size_v<decltype(converted)>>{});
+    constexpr size_t shortest_count = count_shortest<Fmt, 0, 0, Args...>();
+    std::array<int, shortest_count> picked{};
+    auto converted = printf_args<Fmt, 0, 0, 0>(std::tuple<Args...>(args...), picked);
+    if constexpr (format_at_run_time && shortest_count > 0)
+      emit_selected<Fmt, Args...>(
+          picked, converted, std::make_index_sequence<std::tuple_size_v<decltype(converted)>>{});
     else
-      dispatch<Fmt, 0, 0, std::array<int, 0>{}, false>(original, converted);
+      dispatch<Fmt, 0, 0, std::array<int, 0>{}, false, Args...>(picked, converted);
   }
 }
 } // namespace specifiers_path

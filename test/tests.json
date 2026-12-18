@@ -21,7 +21,7 @@
   "float_literal_halfway": 1,
   "float_precision": 5,
   "float_rounding": 35,
-  "float_shortest": 12,
+  "float_shortest": 14,
   "float_sweep_exp": 5,
   "float_sweep_fixed": 5,
   "float_sweep_general": 6,
@@ -49,5 +49,6 @@
   "strings": 16,
   "sycl_types": 8,
   "sycl_usm_string": 1,
-  "to_underlying": 2
+  "to_underlying": 2,
+  "user_memory": 4
 }
