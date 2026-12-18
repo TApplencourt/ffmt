@@ -26,7 +26,7 @@
 // Modified 2026-12-14: extract the per-orbital/quadrature-point computation,
 // enable all three gradients, use component-array storage, add diagnostics.
 // Full terms: ../LICENSES/DFT-FE-LICENSE.txt; changes: DFT-FE-NOTICE.txt.
-inline constexpr const char *kernel_name = "dftfe_density";
+struct State { double v[16]; };
 inline constexpr int diagnostic_index = 0;
 inline constexpr int input_count = 8;
 inline constexpr int output_count = 4;

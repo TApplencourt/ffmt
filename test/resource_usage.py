@@ -479,21 +479,16 @@ def igc_dumps(directory):
     return dumps
 
 
-def asm_registers(text):
-    """The GRFs the instructions of one IGC .asm dump use: the registers its
-    kernel really uses (.ze_info only has the GRF mode, 128 or 256)."""
-    code = "\n".join(line for line in text.splitlines() if not line.startswith("//"))
-    return len(set(re.findall(r"\br(\d+)", code)))
-
-
 def igc_registers(stem):
-    """Per kernel of a dumped module, asm_registers of its .asm."""
+    """Per kernel of a dumped module, the GRFs its instructions use: the
+    registers it really uses (.ze_info only has the GRF mode, 128 or 256)."""
     regs = {}
     for asm in glob.glob(stem + "_simd*_entry_*.asm"):
         with open(asm, errors="replace") as f:
             text = f.read()
         if name := re.search(r"^//\.kernel (\S+)", text, re.MULTILINE):
-            regs[name.group(1)] = asm_registers(text)
+            code = "\n".join(line for line in text.splitlines() if not line.startswith("//"))
+            regs[name.group(1)] = len(set(re.findall(r"\br(\d+)", code)))
     return regs
 
 
@@ -543,38 +538,29 @@ def measure(id_, out, tree):
     if status is None:
         result["missing"] = f"no build (test/run_id.sh {id_} build did not run)"
     # The test files, then the application programs (FFMT_APPLICATION, in
-    # Makefile.id), application:<kernel>-<variant> as test/check_id.py names them.
-    files = [
-        (code, name, f"{logs}/{name}", f"{build}/bin/{name}", f"{build}/igc/{name}", name)
-        for code, name in status or []
-    ]
+    # Makefile.id), application:<kernel>-<variant> as test/check_id.py names
+    # them, whose logs, executables and dumps are in application/.
+    files = [(code, name, "") for code, name in status or []]
     files += [
-        (
-            code,
-            f"application:{name}",
-            f"{logs}/application/{name}",
-            f"{build}/application/{name}",
-            f"{build}/igc/application/{name}",
-            None,
-        )
-        for code, name in statuses(os.path.join(logs, "application.log")) or []
+        (code, name, "application/") for code, name in statuses(f"{logs}/application.log") or []
     ]
-    for code, key, log, binary, igc, test in files:
+    for code, name, sub in files:
+        key = f"application:{name}" if sub else name
         if code != "0":
             result["files"][key] = None
             continue
-        with open(log + ".build.log", errors="replace") as f:
+        with open(f"{logs}/{sub}{name}.build.log", errors="replace") as f:
             text = f.read()
         ptx = None
         # -save-temps=obj leaves the PTX beside the output: the executable.
-        # The application programs have none (no OpenMP NVPTX id builds them).
-        for path in glob.glob(f"{build}/bin/test_{test}-*nvptx*.s") if test else ():
+        for path in glob.glob(f"{build}/bin/test_{name}-*nvptx*.s"):
             with open(path, errors="replace") as f:
                 ptx = (ptx or "") + f.read()
-        kernels, kind = file_kernels(text, binary, igc_dumps(igc), ptx)
+        binary = f"{build}/{sub or 'bin/'}{name}"
+        kernels, kind = file_kernels(text, binary, igc_dumps(f"{build}/igc/{sub}{name}"), ptx)
         result["backend"] = result["backend"] or kind
-        source = os.path.join(tree, f"test/test_{test}.cpp")
-        cases = run_cases(source) if test and os.path.exists(source) else ()
+        source = os.path.join(tree, f"test/test_{name}.cpp")
+        cases = run_cases(source) if os.path.exists(source) else ()
         result["files"][key] = summary(kernels, cases)
     if status is not None and result["backend"] is None:
         result["missing"] = (

@@ -20,7 +20,7 @@
 // LLNL-CODE-806117. This code is part of the MFEM library: https://mfem.org.
 // License: BSD-3-Clause; full terms in ../LICENSES/MFEM-LICENSE.txt.
 // Additional notice: ../LICENSES/MFEM-NOTICE.txt.
-inline constexpr const char *kernel_name = "mfem_jacobi";
+struct State { double v[16]; };
 inline constexpr int diagnostic_index = 0;
 inline constexpr int input_count = 4;
 inline constexpr int output_count = 1;

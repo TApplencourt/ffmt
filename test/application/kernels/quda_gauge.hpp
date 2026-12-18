@@ -11,7 +11,7 @@
 // The upstream launch fixes the polynomial degree to eight.
 // Copyright (c) 2009-2022, QUDA Developers.
 // License: MIT; full upstream terms/notices in ../LICENSES/QUDA-LICENSE.txt.
-inline constexpr const char *kernel_name = "quda_gauge";
+struct State { double v[37]; };
 inline constexpr int diagnostic_index = 0;
 inline constexpr int input_count = 37;
 inline constexpr int output_count = 18;

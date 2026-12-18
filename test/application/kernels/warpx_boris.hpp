@@ -18,7 +18,7 @@
 // Maxence Thevenet, Weiqun Zhang, Axel Huebl.
 // License: BSD-3-Clause-LBNL; full terms in ../LICENSES/WarpX-LICENSE.txt.
 // Additional notice: ../LICENSES/WarpX-NOTICE.txt.
-inline constexpr const char *kernel_name = "warpx_boris";
+struct State { double v[16]; };
 inline constexpr int diagnostic_index = 0;
 inline constexpr int input_count = 12;
 inline constexpr int output_count = 3;

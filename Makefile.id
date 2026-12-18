@@ -226,13 +226,8 @@ APP_EMITS    := 0 1 32
 APP_VARIANTS := $(if $(filter application-full,$(MAKECMDGOALS)),$(APP_SMOKE) IP IF EP EF DF,$(APP_SMOKE))
 APP_NAMES    := $(foreach k,$(APP_KERNELS),$(foreach v,$(APP_VARIANTS),$(k)-$(v)))
 APP_DONE     := $(patsubst %,$(OUT)/application/%.build,$(APP_NAMES))
-# test/application/formats.hpp and driver.cpp: APP_KERNEL, APP_METHOD (0 none,
-# 1 printf, 2 ffmt), APP_FORMAT_CASE (0 I, 1 D, 2 E, 3 M or none).
-APP_KERNEL_warpx_boris   := 0
-APP_KERNEL_mfem_jacobi   := 1
-APP_KERNEL_quda_gauge    := 2
-APP_KERNEL_dftfe_density := 3
-APP_KERNEL_lammps_snap   := 4
+# test/application/formats.hpp and driver.cpp: APP_KERNEL (its header),
+# APP_METHOD (0 none, 1 printf, 2 ffmt), APP_FORMAT_CASE (0 I, 1 D, 2 E, 3 M or none).
 APP_DEFS_N  := -DAPP_METHOD=0 -DAPP_FORMAT_CASE=3
 APP_DEFS_MP := -DAPP_METHOD=1 -DAPP_FORMAT_CASE=3
 APP_DEFS_MF := -DAPP_METHOD=2 -DAPP_FORMAT_CASE=3
@@ -243,13 +238,13 @@ APP_DEFS_EF := -DAPP_METHOD=2 -DAPP_FORMAT_CASE=2
 APP_DEFS_DF := -DAPP_METHOD=2 -DAPP_FORMAT_CASE=1
 APP_SRCS    := $(wildcard test/application/*.cpp test/application/*.hpp test/application/kernels/*.hpp)
 
-# The compile's wall time goes to <name>.seconds, for run.py's report (bash's
+# The compile's wall time goes to <name>.seconds, for run.py's builds.csv (bash's
 # time keyword; TIMEFORMAT=%R). The status is the compiler's.
 $(OUT)/application/%.build: $(APP_SRCS) include/ffmt/base.hpp $(FMT_PIN) $(SETUP) | $(OUT)/.dir
 	@mkdir -p $(@D) $(LOGS)/application $(if $(IGC_DumpToCustomDir),$(OUT)/igc/application/$*)
 	@TIMEFORMAT=%R; \
 	  { time $(if $(IGC_DumpToCustomDir),IGC_DumpToCustomDir="$(abspath $(OUT))/igc/application/$*") $(CXX) $(INCLUDES) $(FFMT_FLAGS) $(FFMT_TEST_FLAGS) -DFFMT_ID_$(id) -DFFMT_BUFFER_SIZE=128 \
-	      -DAPP_KERNEL=$(APP_KERNEL_$(word 1,$(subst -, ,$*))) $(APP_DEFS_$(word 2,$(subst -, ,$*))) \
+	      -DAPP_KERNEL='"kernels/$(word 1,$(subst -, ,$*)).hpp"' $(APP_DEFS_$(word 2,$(subst -, ,$*))) \
 	      test/application/driver.cpp $(FFMT_LDFLAGS) -o $(@D)/$* >$(@D)/$*.build.log 2>&1; } 2>$(@D)/$*.seconds; \
 	  echo "$$? build $*" > $@
 
@@ -258,14 +253,14 @@ application: config $(APP_DONE)
 	@cp $(APP_DONE:.build=.build.log) $(LOGS)/application/
 	@cat $(APP_DONE) | tee $(LOGS)/application.log
 
-# One launch, no warm-up: the program checks its numbers against the host,
+# One launch (<emit> <warmups> <repetitions>), no warm-up: the program checks its numbers against the host,
 # test/check_id.py its records against the ones it expects (stderr).
 .PHONY: application-smoke
 application-smoke: application
 	@for n in $$(awk '$$1 == 0 { print $$3 }' $(LOGS)/application.log); do \
 	  for m in $(APP_EMITS); do \
 	    case $$n in *-N) [ $$m = 0 ] || continue ;; esac; \
-	    $(TIMEOUT) ./$(OUT)/application/$$n --emit $$m --warmups 0 --repetitions 1 \
+	    $(TIMEOUT) ./$(OUT)/application/$$n $$m 0 1 \
 	      >$(LOGS)/application/$$n-m$$m.stdout 2>$(LOGS)/application/$$n-m$$m.stderr; \
 	    echo "$$? run $$n-m$$m"; \
 	  done; \

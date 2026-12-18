@@ -44,8 +44,8 @@ Each kernel uses 262144 double-precision work items in groups of 256, C++20,
 once per round. Each P (native) or F (ffmt) executable uses one runtime
 predicate for m=0,1,32 after computation and before stores. M prints multiple
 computed fields. I prints the index. E prints the index and one value
-with six scientific fractional digits. DF checks shortest output against
-host fmt and parses it back to the GPU double bits. See `diagnostic_index`
+with six scientific fractional digits. DF prints the shortest output; its
+reference is the pinned {fmt} on the host, from the GPU's own result. See `diagnostic_index`
 and `emit_multi` in each [kernel](kernels/) for the selected outputs. There
 is no matching shortest printf case. Record order may vary. Every byte,
 including the newline, must match. Each launch checks every stored value against the host
@@ -66,14 +66,13 @@ application.log. Full mode writes these files to
 results/id-ID/application-full/, the full job's artifact; raw per-process
 output stays in build/id-ID/application/full/.
 
-* verified.json records toolchain, device, seed, allocation and commit.
+* verified.json records toolchain, device, programs, seed, allocation and commit.
 * validation.csv records one process per row, numerical and record checks,
   and median wall and device milliseconds.
 * timings.csv gives median, minimum and maximum across five rounds.
   Absolute values are in ms. Ratios are dimensionless and computed within
   each round, including DF/EF and method/N at the same kernel.
-* builds.csv gives binary hashes and the wall compile/link seconds
-  Makefile.id measured.
+* builds.csv gives the wall compile/link seconds Makefile.id measured.
 
 Timing changes compare independent five-round medians. Check the absolute
 values, ranges, compiler and node before attributing changes to ffmt.
@@ -86,4 +85,5 @@ these standalone tests. They are separate from the public headers. No
 upstream application checkout or patch step is required. When changing
 a kernel, keep the reference computation, selected outputs, diagnostics
 and licenses in sync and run both modes on each target. A new kernel is one
-more name in `APP_KERNELS` (Makefile.id), `KERNELS` (run.py) and formats.hpp.
+more header in [kernels/](kernels/), with its `State`, and its name in
+`APP_KERNELS` (Makefile.id).

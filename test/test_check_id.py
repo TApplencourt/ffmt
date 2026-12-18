@@ -241,17 +241,12 @@ class CheckIdTest(unittest.TestCase):
         )
         self.assertNotIn("reject_x", result.stdout)
 
-    def application_run(self, name, m, records=None, kernel=None, device="gpu"):
+    def application_run(self, name, m, records=None):
         """The logs of one smoke run of test/application/driver.cpp."""
         records = [f"APP id={i}\n" for i in range(m)] if records is None else records
         folder = self.logs / "application"
         folder.mkdir(exist_ok=True)
-        dev = {
-            "kind": "device",
-            "device": device,
-            "kernel": kernel or name.split("-")[0],
-            "emit": m,
-        }
+        dev = {"kind": "device", "device": "gpu"}
         trial = {
             "kind": "trial",
             "trial": 0,

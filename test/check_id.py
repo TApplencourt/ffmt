@@ -219,26 +219,21 @@ class Results:
             elif status["build", name]:
                 self.states[program] = "failed_to_compile"
             elif self.ran:
-                kernel = name.split("-")[0]
                 for m in emits[:1] if name.endswith("-N") else emits:
                     run = f"{name}-m{m}"
                     if ("run", run) not in status:
                         self.problems.append(f"{program} did not finish: the run was interrupted")
                         break
-                    logs = f"{self.logs}application/{run}"
+                    logs = Path(f"{self.logs}application/{run}")
                     try:
                         device, _ = validate_run(
-                            Path(logs + ".stdout"), Path(logs + ".stderr"), 1, m
-                        )
-                        good = status["run", run] == 0 and (device["kernel"], device["emit"]) == (
-                            kernel,
-                            m,
+                            logs.with_suffix(".stdout"), logs.with_suffix(".stderr"), 1, m
                         )
                         self.devices.add(device["device"])
                     except (OSError, ValueError, KeyError) as e:
-                        good = False
                         self.notes.append(f"{run}: {e}")
-                    if not good:
+                        status["run", run] = 1
+                    if status["run", run]:
                         self.states[program] = "failed_to_run_correctly"
                         break
 

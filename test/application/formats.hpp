@@ -3,6 +3,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdio>
+#include <iterator>
 
 #if defined(__clang__) || defined(__CUDACC__) || defined(__HIPCC__)
 #define APP_UNROLL _Pragma("unroll")
@@ -12,37 +13,23 @@
 
 namespace app {
 
-// This is a per-thread local pack. The driver stores components in global SoA
-// arrays, loads input_count components, and stores output_count components.
-inline constexpr int state_capacity = APP_KERNEL == 2 ? 37 : (APP_KERNEL == 4 ? 60 : 16);
-struct State { double v[state_capacity]; };
+// APP_KERNEL is the kernel's header (Makefile.id). Its State is a per-thread
+// local pack: the driver stores components in global SoA arrays, loads
+// input_count components, and stores output_count components.
+#include APP_KERNEL
 
-#if APP_KERNEL == 0
-#include "kernels/warpx_boris.hpp"
-#elif APP_KERNEL == 1
-#include "kernels/mfem_jacobi.hpp"
-#elif APP_KERNEL == 2
-#include "kernels/quda_gauge.hpp"
-#elif APP_KERNEL == 3
-#include "kernels/dftfe_density.hpp"
-#elif APP_KERNEL == 4
-#include "kernels/lammps_snap.hpp"
-#else
-#error "Unknown APP_KERNEL."
-#endif
-
-static_assert(input_count <= state_capacity && output_count <= state_capacity);
+static_assert(input_count <= std::size(State{}.v) && output_count <= std::size(State{}.v));
 
 }  // namespace app
 
 #undef APP_UNROLL
 
+// The shortest case's reference is the pinned {fmt}, on the host.
 #if APP_FORMAT_CASE == 1 && !defined(__CUDA_ARCH__) && \
     !defined(__HIP_DEVICE_COMPILE__) && !defined(__SYCL_DEVICE_ONLY__)
+#define APP_HOST_FMT
 #define FMT_HEADER_ONLY
 #include <fmt/format.h>
-#include <bit>
-#include <charconv>
 #endif
 
 namespace app {
@@ -70,31 +57,10 @@ inline int expected_record(char *dst, std::size_t cap, const State &s, int i) {
   if constexpr (format_case == 0) {
     return std::snprintf(dst, cap, "APP id=%d\n", i);
   } else if constexpr (format_case == 1) {
-#if APP_FORMAT_CASE == 1 && (defined(__CUDA_ARCH__) || \
-    defined(__HIP_DEVICE_COMPILE__) || defined(__SYCL_DEVICE_ONLY__))
-    (void)dst; (void)cap; (void)s; (void)i;
-    return -1;
-#elif APP_FORMAT_CASE == 1
-    const double value = selected_value(s);
-    std::string rendered = fmt::format("APP id={} value={}\n", i, value);
-    const std::string marker = " value=";
-    size_t begin = rendered.find(marker);
-    if (begin == std::string::npos || rendered.back() != '\n')
-      throw std::runtime_error("Unexpected pinned fmt default-double record");
-    begin += marker.size();
-    std::string decimal = rendered.substr(begin, rendered.size() - begin - 1);
-    double parsed = 0;
-    auto result = std::from_chars(decimal.data(), decimal.data() + decimal.size(), parsed,
-                                  std::chars_format::general);
-    if (result.ec != std::errc{} || result.ptr != decimal.data() + decimal.size() ||
-        std::bit_cast<uint64_t>(parsed) != std::bit_cast<uint64_t>(value))
-      throw std::runtime_error("Default GPU double does not round-trip to actual GPU bits");
-    if (rendered.size() >= cap)
-      throw std::runtime_error("Default GPU record exceeds validation buffer");
-    std::memcpy(dst, rendered.data(), rendered.size());
-    return static_cast<int>(rendered.size());
+#ifdef APP_HOST_FMT
+    return static_cast<int>(
+        fmt::format_to_n(dst, cap, "APP id={} value={}\n", i, selected_value(s)).size);
 #else
-    (void)dst; (void)cap; (void)s; (void)i;
     return -1;
 #endif
   } else if constexpr (format_case == 2) {

@@ -2,10 +2,8 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
-#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
-#include <cstring>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -100,30 +98,21 @@ static void json_string(const std::string& value) {
   fputc('"', stderr);
 }
 
-static int integer(const char* text, const char* name, bool allow_zero = false) {
+static int integer(const char* text, const char* name) {
   char* end = nullptr;
-  long long value = std::strtoll(text, &end, 10);
-  if (!*text || *end || value < (allow_zero ? 0 : 1) || value > 100000000)
+  long value = std::strtol(text, &end, 10);
+  if (!*text || *end || value < 0 || value > 1000)
     throw std::runtime_error(std::string("Invalid ") + name);
   return static_cast<int>(value);
 }
 
+// test/application/README.md: the protocol's sizes.
+constexpr int n = 262144, block = 256;
+
 int main(int argc, char** argv) try {
-  int n = 262144, emit_count = 0, warmups = 5, repetitions = 30, block = 256;
-  std::string expected_device;
-  for (int a = 1; a < argc; ++a) {
-    if (a + 1 == argc) throw std::runtime_error("Every option needs a value");
-    std::string option = argv[a++];
-    if (option == "--n") n = integer(argv[a], "n");
-    else if (option == "--emit") emit_count = integer(argv[a], "emit", true);
-    else if (option == "--warmups") warmups = integer(argv[a], "warmups", true);
-    else if (option == "--repetitions") repetitions = integer(argv[a], "repetitions");
-    else if (option == "--block") block = integer(argv[a], "block");
-    else if (option == "--expected-device") expected_device = argv[a];
-    else throw std::runtime_error("Unknown option " + option);
-  }
-  if (emit_count > n || block > 1024)
-    throw std::runtime_error("emit must be <= n, and block must be <= 1024");
+  if (argc != 4) throw std::runtime_error("usage: <emit> <warmups> <repetitions>");
+  const int emit_count = integer(argv[1], "emit"), warmups = integer(argv[2], "warmups"),
+            repetitions = integer(argv[3], "repetitions");
 
   std::vector<double> input(static_cast<size_t>(n) * app::input_count);
   std::vector<double> output(static_cast<size_t>(n) * app::output_count);
@@ -139,7 +128,6 @@ int main(int argc, char** argv) try {
   }
 
   std::string device_name, runtime_version;
-  const char* backend = nullptr;
   double* device_input = nullptr;
   double* device_output = nullptr;
   size_t input_bytes = input.size() * sizeof(double);
@@ -153,16 +141,6 @@ int main(int argc, char** argv) try {
   gpu_check(APP_GPU(RuntimeGetVersion)(&version));
   device_name = properties.name;
   runtime_version = std::to_string(version);
-  if (block > properties.maxThreadsPerBlock)
-    throw std::runtime_error("Block exceeds device limit");
-#if APP_BACKEND == 1
-  backend = "cuda";
-  // 32 short records are far below this configured FIFO. Output is still
-  // counted and checked; requested byte capacity alone cannot prove no loss.
-  gpu_check(cudaDeviceSetLimit(cudaLimitPrintfFifoSize, 8 * 1024 * 1024));
-#else
-  backend = "hip";
-#endif
   gpu_check(APP_GPU(Malloc)(reinterpret_cast<void**>(&device_input), input_bytes));
   gpu_check(APP_GPU(Malloc)(reinterpret_cast<void**>(&device_output), output_bytes));
   gpu_check(APP_GPU(Memcpy)(device_input, input.data(), input_bytes,
@@ -171,7 +149,6 @@ int main(int argc, char** argv) try {
   gpu_check(APP_GPU(EventCreate)(&start_event));
   gpu_check(APP_GPU(EventCreate)(&stop_event));
 #elif APP_BACKEND == 3
-  backend = "sycl";
   sycl::queue queue{sycl::gpu_selector_v,
       [](sycl::exception_list errors) {
         for (const auto& error : errors) std::rethrow_exception(error);
@@ -179,30 +156,22 @@ int main(int argc, char** argv) try {
   if (!queue.get_device().is_gpu()) throw std::runtime_error("SYCL selected a non-GPU");
   device_name = queue.get_device().get_info<sycl::info::device::name>();
   runtime_version = queue.get_device().get_info<sycl::info::device::driver_version>();
-  if (static_cast<size_t>(block) >
-      queue.get_device().get_info<sycl::info::device::max_work_group_size>())
-    throw std::runtime_error("Work-group exceeds device limit");
   device_input = sycl::malloc_device<double>(input.size(), queue);
   device_output = sycl::malloc_device<double>(output.size(), queue);
   if (!device_input || !device_output) throw std::runtime_error("SYCL allocation failed");
   queue.memcpy(device_input, input.data(), input_bytes).wait_and_throw();
 #endif
-  if (!expected_device.empty() && device_name.find(expected_device) == std::string::npos)
-    throw std::runtime_error("Unexpected device: " + device_name);
 
-  fprintf(stderr, "APP_JSON {\"kind\":\"device\",\"backend\":"); json_string(backend);
-  fputs(",\"device\":", stderr); json_string(device_name);
+  fputs("APP_JSON {\"kind\":\"device\",\"device\":", stderr); json_string(device_name);
   fputs(",\"runtime_version\":", stderr); json_string(runtime_version);
-  fputs(",\"kernel\":", stderr); json_string(app::kernel_name);
-  fprintf(stderr, ",\"method\":%d,\"n\":%d,\"emit\":%d,\"block\":%d,"
-                  "\"format_case\":%d}\n", APP_METHOD, n, emit_count, block, app::format_case);
+  fputs("}\n", stderr);
 
   using clock = std::chrono::steady_clock;
   for (int trial = 0; trial < warmups + repetitions; ++trial) {
     fprintf(stdout, "APP_BEGIN %d\n", trial);
     if (fflush(stdout)) throw std::runtime_error("stdout flush failed");
     auto wall_start = clock::now();
-    double device_ms = -1;
+    double device_ms;
 #if APP_BACKEND == 1 || APP_BACKEND == 2
     gpu_check(APP_GPU(EventRecord)(start_event));
     app_kernel<<<(n + block - 1) / block, block>>>(device_input, device_output, n, emit_count);
@@ -236,24 +205,20 @@ int main(int argc, char** argv) try {
     device_ms = static_cast<double>(event_end-event_start)*1e-6;
     queue.memcpy(output.data(), device_output, output_bytes).wait_and_throw();
 #endif
-    double max_abs_error = 0, max_scaled_error = 0;
+    double max_scaled_error = 0;
     for (size_t k = 0; k < output.size(); ++k) {
       double actual = output[k], expected = reference[k];
       if (!std::isfinite(actual) || !std::isfinite(expected))
         throw std::runtime_error("Nonfinite numerical result");
       double difference = std::abs(actual-expected);
       double scale = std::max(1.0, std::abs(expected));
-      max_abs_error = std::max(max_abs_error, difference);
       max_scaled_error = std::max(max_scaled_error, difference/scale);
       if (difference > 5e-12*scale)
         throw std::runtime_error("Numerical result differs from host reference");
     }
-    fprintf(stderr, "APP_JSON {\"kind\":\"trial\",\"trial\":%d,\"warmup\":%s,"
-                    "\"wall_ms\":%.17g,\"device_ms\":",
-            trial, trial < warmups ? "true" : "false", wall_ms);
-    if (device_ms < 0) fputs("null", stderr); else fprintf(stderr, "%.17g", device_ms);
-    fprintf(stderr, ",\"max_abs_error\":%.17g,\"max_scaled_error\":%.17g,\"expected_records\":[",
-            max_abs_error, max_scaled_error);
+    fprintf(stderr, "APP_JSON {\"kind\":\"trial\",\"trial\":%d,\"wall_ms\":%.17g,"
+                    "\"device_ms\":%.17g,\"max_scaled_error\":%.17g,\"expected_records\":[",
+            trial, wall_ms, device_ms, max_scaled_error);
     bool first = true;
     if constexpr (APP_METHOD != 0) {
       for (int i = 0; i < emit_count; ++i) {

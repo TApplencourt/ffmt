@@ -10,41 +10,42 @@ import run as app
 from validate import validate_run
 
 sys.path.pop(0)
+# Shaped like what Makefile.id builds (APP_KERNELS, APP_EMITS).
+KERNELS = ("warpx_boris", "mfem_jacobi", "quda_gauge", "dftfe_density", "lammps_snap")
+COUNTS = (0, 1, 32)
 
 
 class Applications(unittest.TestCase):
     def test_configuration(self):
         root = APP.parents[1]
         ci = (root / ".gitlab-ci.yml").read_text()
-        make = (root / "Makefile.id").read_text()
         configs = {c["id"]: c for c in json.loads((root / "test/configs.json").read_text())}
-        enabled = {
+        enabled = [
             p.stem.removeprefix("setup_")
             for p in (root / "test/setup").glob("setup_*.sh")
             if "\nexport FFMT_APPLICATION=" in p.read_text()
-        }
-        # run.py times the GPU ids; the GitHub build-only ids build them for
-        # test/resource_usage.py.
-        self.assertLessEqual(set(app.IDS), enabled)
-        self.assertEqual(
-            set(app.KERNELS),
-            {"warpx_boris", "mfem_jacobi", "quda_gauge", "dftfe_density", "lammps_snap"},
-        )
-        # Makefile.id builds what run.py times.
-        self.assertIn("APP_KERNELS  := " + " ".join(app.KERNELS) + "\n", make)
-        for ident in app.IDS:
-            self.assertTrue(app.device(ident))
-            self.assertEqual(configs[ident].get("goal", "test"), "test")
-            job = configs[ident]["ci"].removeprefix("jlse:")
-            self.assertIn(f"\n{job}-application-full:\n  extends: [{job}, .application-full]", ci)
-        for kernel in app.KERNELS:
-            header = (APP / "kernels" / (kernel + ".hpp")).read_text()
-            self.assertRegex(header, r"https://github.com/[^ ]+/blob/[0-9a-f]{40}/")
-            self.assertIn("SPDX-License-Identifier:", header)
+        ]
+        # The JLSE ids run them, the GitHub build-only ids build them for
+        # test/resource_usage.py; each JLSE job has its application-full twin.
+        for ident in enabled:
+            job = configs[ident]["ci"]
+            if job.startswith("jlse:"):
+                self.assertTrue(app.device(ident))
+                self.assertEqual(configs[ident].get("goal", "test"), "test")
+                job = job.removeprefix("jlse:")
+                self.assertIn(
+                    f"\n{job}-application-full:\n  extends: [{job}, .application-full]", ci
+                )
+        for header in (APP / "kernels").glob("*.hpp"):
+            self.assertRegex(header.read_text(), r"https://github.com/[^ ]+/blob/[0-9a-f]{40}/")
+            self.assertIn("SPDX-License-Identifier:", header.read_text())
 
     def test_plan(self):
-        for ident in app.IDS:
-            rows = app.schedule(ident, app.KERNELS)
+        names = [
+            f"{k}-{v}" for k in KERNELS for v in ("N", "MP", "MF", "IP", "IF", "EP", "EF", "DF")
+        ]
+        for ident in ("103", "201", "305"):
+            rows = app.schedule(ident, KERNELS, COUNTS)
             self.assertEqual(len(rows), 550)
             first = {}
             for i, x in enumerate(rows):
@@ -60,10 +61,10 @@ class Applications(unittest.TestCase):
                     self.assertTrue(before or (i + 1 < len(rows) and matches(rows[i + 1])))
                     first[key] = first.get(key, 0) + int(before)
             self.assertTrue(all(n in (2, 3) for n in first.values()))
-            app.coverage(rows, app.KERNELS)
+            app.coverage(rows, names, COUNTS)
             for invalid in (rows[:-1], rows + [rows[0]]):
                 with self.assertRaises(ValueError):
-                    app.coverage(invalid, app.KERNELS)
+                    app.coverage(invalid, names, COUNTS)
 
     def test_record_integrity(self):
         with tempfile.TemporaryDirectory() as d:
@@ -96,8 +97,9 @@ class Applications(unittest.TestCase):
             self.assertEqual((row["minimum"], row["median"], row["maximum"]), (0.1, 2, 2))
 
     def test_output_disagreement(self):
-        rows = app.schedule("103", ["warpx_boris"])
+        rows = app.schedule("103", ["k"], COUNTS)
         for x in rows:
             x["records_sha256"] = x["variant"]
+        names = [f"k-{v}" for v in ("N", "MP", "MF", "IP", "IF", "EP", "EF", "DF")]
         with self.assertRaisesRegex(ValueError, "P/F record mismatch"):
-            app.coverage(rows, ["warpx_boris"])
+            app.coverage(rows, names, COUNTS)

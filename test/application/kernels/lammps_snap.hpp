@@ -28,7 +28,7 @@
 // Full terms and adaptation notice: ../LICENSES/LAMMPS-LICENSE.txt and
 // ../LICENSES/LAMMPS-NOTICE.txt.
 // Complete one-neighbor expansion through twojmax=3, before neighbor summation.
-inline constexpr const char *kernel_name = "lammps_snap";
+struct State { double v[60]; };
 inline constexpr int diagnostic_index = 14;
 inline constexpr int input_count = 5;
 inline constexpr int output_count = 60;

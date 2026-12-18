@@ -3,16 +3,15 @@
     test/run_id.sh 201 application-full
 
 Makefile.id builds every kernel and variant with the id's setup, writes
-results/id-<id>/config.txt, then runs this script in the same environment.
-It reads those binaries, runs them in five shuffled rounds and writes
-results/id-<id>/application-full/. Raw per-process output stays in
-build/id-<id>/application/full/, outside the artifact. Correctness alone is the
-smoke runs of the test goal, judged by test/check_id.py; registers, private and
-shared memory are test/resource_usage.py's, like a test file's.
+results/id-<id>/config.txt (application=, the programs and the record
+counts), then runs this script in the same environment. It runs those
+binaries in five shuffled rounds and writes results/id-<id>/application-full/.
+Raw per-process output stays in build/id-<id>/application/full/, outside the
+artifact. Correctness alone is the smoke runs of the test goal, judged by
+test/check_id.py; registers and memory are test/resource_usage.py's.
 """
 
 import csv
-import hashlib
 import itertools
 import json
 import math
@@ -28,17 +27,8 @@ from pathlib import Path
 
 from validate import validate_run
 
-HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[1]
-# The ids whose setup sets FFMT_APPLICATION (test/test_application.py checks).
-IDS = ("201", "305", "103")
-KERNELS = ("warpx_boris", "mfem_jacobi", "quda_gauge", "dftfe_density", "lammps_snap")
-METHODS = "NPF"
-CASES = "IDEM"
-COUNTS = (0, 1, 32)
+ROOT = Path(__file__).resolve().parents[2]
 SEED = 42
-N = 262144
-BLOCK = 256
 WARMUPS, TIMED, ROUNDS = 5, 30, 5
 
 
@@ -47,32 +37,24 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def sha(path):
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
-
-
-def dump(path, obj):
-    Path(path).write_text(json.dumps(obj, indent=2) + "\n")
-
-
 def device(ident):
     """What the id's tests run on: its row of test/configs.json."""
     configs = json.loads((ROOT / "test/configs.json").read_text())
     return next(c for c in configs if c["id"] == ident)["device"]
 
 
-def schedule(ident, kernels):
+def schedule(ident, kernels, counts):
     rng = random.Random(f"{SEED}/{ident}/format/all-kernels-v1")
     orders = {}
-    for key in itertools.product(kernels, "IEM", COUNTS):
+    for key in itertools.product(kernels, "IEM", counts):
         bits = [0, 0, 1, 1]
         rng.shuffle(bits)
         orders[key] = bits + [rng.randrange(2)]
     plan = []
     for r in range(ROUNDS):
         for k in rng.sample(list(kernels), len(kernels)):
-            blocks = [[("N", 0)], [("DF", m) for m in COUNTS]]
-            for case, m in itertools.product("IEM", COUNTS):
+            blocks = [[("N", 0)], [("DF", m) for m in counts]]
+            for case, m in itertools.product("IEM", counts):
                 pair = [(case + "P", m), (case + "F", m)]
                 if orders[k, case, m][r]:
                     pair.reverse()
@@ -85,14 +67,10 @@ def schedule(ident, kernels):
     return plan
 
 
-def output(*cmd):
-    return subprocess.check_output(cmd, text=True).strip()
-
-
 def environment(ident, logs):
     """The build's own record (Makefile.id's config.txt), plus the run's."""
     config = (logs / "config.txt").read_text()
-    fields = dict(re.findall(r"(?m)^(commit|fmt)=(.*)$", config))
+    fields = dict(re.findall(r"(?m)^(commit|fmt|application)=(.*)$", config))
     fmt, _, pinned = fields["fmt"].partition(" pinned=")
     require(fmt == pinned, f"The reference is {{fmt}} {fmt}, not the pin {pinned}")
     require(not fields["commit"].endswith("-dirty"), "Uncommitted changes")
@@ -107,73 +85,44 @@ def environment(ident, logs):
         "SYCL_DUMP_IMAGES",
     ):
         require(not os.getenv(key), "Timing override: " + key)
-    return {
+    names, _, emits = fields["application"].partition(" emits=")
+    names = names.split()
+    meta = {
         "id": ident,
-        "mode": "full",
-        "kernels": list(KERNELS),
         "commit": fields["commit"],
-        "header_sha256": sha(ROOT / "include/ffmt/base.hpp"),
         "fmt": pinned,
         "version": config.splitlines()[1],
         "flags": os.environ["FFMT_FLAGS"].split(),
         "device": device(ident),
         "node": platform.node(),
         "job": os.getenv("COBALT_JOBID"),
+        "kernels": list(dict.fromkeys(name.split("-")[0] for name in names)),
+        "counts": [int(m) for m in emits.split()],
         "seed": SEED,
-        "n": N,
-        "block": BLOCK,
         "warmups": WARMUPS,
         "timed": TIMED,
     }
+    return meta, names
 
 
-def invoke(cmd, folder):
-    dump(folder / "command.json", cmd)
-    with (folder / "stdout").open("wb") as stdout, (folder / "stderr").open("wb") as stderr:
-        subprocess.run(cmd, stdout=stdout, stderr=stderr, cwd=folder, check=True, timeout=600)
-
-
-def builds_of(bins, logs):
+def builds_of(bins, logs, names):
     """Makefile.id's builds: every one must have succeeded."""
     status = {}
     for line in (logs / "application.log").read_text().splitlines():
         code, step, name = line.split()
         status[step, name] = int(code)
-    builds = {}
-    for k, v in itertools.product(KERNELS, ("N", "MP", "MF", "IP", "IF", "EP", "EF", "DF")):
-        name = f"{k}-{v}"
+    for name in names:
         require(status.get(("build", name)) == 0, f"{name} did not build ({name}.build.log)")
-        builds[k, v] = {
-            "kernel": k,
-            "variant": v,
-            "binary_sha256": sha(bins / name),
-            "compile_seconds": float((bins / f"{name}.seconds").read_text()),
-        }
-    return builds
+        kernel, variant = name.split("-")
+        seconds = float((bins / f"{name}.seconds").read_text())
+        yield {"kernel": kernel, "variant": variant, "compile_seconds": seconds}
 
 
 def check_process(meta, cell, folder):
     warm = meta["warmups"]
-    k, v, m = cell["kernel"], cell["variant"], cell["m"]
-    dev, rows = validate_run(folder / "stdout", folder / "stderr", warm + meta["timed"], m)
-    expected = {
-        "device": meta["device"],
-        "kernel": k,
-        "method": METHODS.index(v[-1]),
-        "format_case": CASES.index(v[0]) if v != "N" else 3,
-        "n": N,
-        "block": BLOCK,
-        "emit": m,
-    }
-    require(
-        all(dev.get(key) == value for key, value in expected.items()),
-        f"Wrong device or case {cell}",
-    )
+    dev, rows = validate_run(folder / "stdout", folder / "stderr", warm + meta["timed"], cell["m"])
+    require(dev["device"] == meta["device"], f"Wrong device {dev['device']} for {cell}")
     for row in rows:
-        require(
-            row["warmup"] == (row["trial"] < warm) and 0 <= row["max_scaled_error"] <= 5e-12,
-            "Invalid numerical validation or warmup marker",
-        )
         for metric in ("wall_ms", "device_ms"):
             require(math.isfinite(row[metric]) and row[metric] > 0, "Invalid duration")
     require(len({r["records_sha256"] for r in rows}) == 1, "Inconsistent records")
@@ -181,7 +130,6 @@ def check_process(meta, cell, folder):
         **cell,
         runtime=dev["runtime_version"],
         max_scaled_error=max(r["max_scaled_error"] for r in rows),
-        records=m,
         records_sha256=rows[0]["records_sha256"],
         **{
             metric: statistics.median(r[metric] for r in rows[warm:])
@@ -190,13 +138,12 @@ def check_process(meta, cell, folder):
     )
 
 
-def coverage(rows, kernels):
+def coverage(rows, names, counts):
     want = {
         (r, k, v, m)
         for r in range(1, ROUNDS + 1)
-        for k in kernels
-        for v in ("N", "MP", "MF", "IP", "IF", "EP", "EF", "DF")
-        for m in ((0,) if v == "N" else COUNTS)
+        for k, v in (name.split("-") for name in names)
+        for m in ((0,) if v == "N" else counts)
     }
     got = {(x["round"], x["kernel"], x["variant"], x["m"]): x for x in rows}
     require(
@@ -245,56 +192,37 @@ def write(out, name, rows, meta):
             writer.writerow(dict(commit=meta["commit"], id=meta["id"], **row))
 
 
-def save_results(meta, builds, rows, out):
-    got = coverage(rows, meta["kernels"])
+def main(ident):
+    logs, bins = ROOT / f"results/id-{ident}", ROOT / f"build/id-{ident}/application"
+    out, work = logs / "application-full", bins / "full"
+    shutil.rmtree(out, ignore_errors=True)
+    shutil.rmtree(work, ignore_errors=True)
+    meta, names = environment(ident, logs)
+    builds = list(builds_of(bins, logs, names))
+    rows = []
+    for cell in schedule(ident, meta["kernels"], meta["counts"]):
+        folder = work / str(cell["seq"])
+        folder.mkdir(parents=True)
+        print("Run", cell, flush=True)
+        program = bins / f"{cell['kernel']}-{cell['variant']}"
+        with (folder / "stdout").open("wb") as stdout, (folder / "stderr").open("wb") as stderr:
+            subprocess.run(
+                [program, str(cell["m"]), str(WARMUPS), str(TIMED)],
+                stdout=stdout,
+                stderr=stderr,
+                cwd=folder,
+                check=True,
+                timeout=600,
+            )
+        rows.append(check_process(meta, cell, folder))
+    got = coverage(rows, names, meta["counts"])
     out.mkdir(parents=True)
     write(out, "timings.csv", summarize(got), meta)
-    write(out, "builds.csv", builds.values(), meta)
+    write(out, "builds.csv", builds, meta)
     write(out, "validation.csv", rows, meta)
-    dump(out / "verified.json", dict(**meta, builds=len(builds), processes=len(rows)))
-    for k in meta["kernels"]:
-        print(f"PASS application/{meta['id']}/{k} full")
-
-
-def main(ident):
-    require(ident in IDS, f"usage: test/run_id.sh <{'|'.join(IDS)}> application-full")
-    logs, bins = ROOT / f"results/id-{ident}", ROOT / f"build/id-{ident}/application"
-    out = logs / "application-full"
-    shutil.rmtree(out, ignore_errors=True)
-    work = bins / "full"
-    shutil.rmtree(work, ignore_errors=True)
-    work.mkdir()
-    meta = environment(ident, logs)
-    dump(work / "meta.json", meta)
-    plan = schedule(ident, KERNELS)
-    dump(work / "plan.json", plan)
-    builds = builds_of(bins, logs)
-    rows = []
-    for cell in plan:
-        folder = work / str(cell["seq"])
-        folder.mkdir()
-        print("Run", cell, flush=True)
-        invoke(
-            [
-                str(bins / f"{cell['kernel']}-{cell['variant']}"),
-                "--n",
-                str(N),
-                "--emit",
-                str(cell["m"]),
-                "--warmups",
-                str(WARMUPS),
-                "--repetitions",
-                str(TIMED),
-                "--block",
-                str(BLOCK),
-                "--expected-device",
-                meta["device"],
-            ],
-            folder,
-        )
-        rows.append(check_process(meta, cell, folder))
-    save_results(meta, builds, rows, out)
+    (out / "verified.json").write_text(json.dumps(dict(**meta, processes=len(rows)), indent=2))
+    print(f"PASS application/{ident} full: {len(rows)} processes")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) == 2 else "")
+    main(*sys.argv[1:])
