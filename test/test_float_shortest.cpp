@@ -28,4 +28,22 @@ RUN(PRINT("{} {}\n", 12345678901234568.0, -1.2345678901234567e16));
 // the width goes on the mantissa, except with '<'.
 RUN(PRINT("[{:>26}] [{:<26}] [{:+026}]\n", 4.9406564584124654e-324, 1e-310, -2.5e-320));
 
+// Powers of two with 16 digits, scientific: %.16g picks the 16-digit decimal
+// nearest x, below x and outside its interval (2^-24 gave ...062): the split
+// prints D exactly. 2- and 3-digit exponents, a 15th digit 0 (2^-44).
+RUN(PRINT("{} {}\n", 0x1p-24, -0x1p-1017));
+RUN(PRINT("{} {}\n", 0x1p-44, 0x1p89));
+// A width: one format per exponent length; under '<' (and {:#}), one per sign.
+RUN(PRINT("[{:>24}] [{:+026}]\n", 0x1p-24, -0x1p-1017));
+RUN(PRINT("[{:#}] [{:#26}]\n", -0x1p-44, 0x1p-1017));
+RUN(PRINT("[{:<26}] [{:<+26}]\n", -0x1p-24, 0x1p-1017));
+RUN(PRINT("[{:< 26}] [{:<#24}]\n", 0x1p89, 0x1p-24));
+// {:#} of a float: printf gets D', as for {} (2^-96 gave ...774).
+RUN(PRINT("{:#} {:#}\n", 0x1p-96f, -0x1p87f));
+// Every power of two, double and float.
+RUN(for (uint64_t e = 1; e < 2047; e++) PRINTLN("{}", __builtin_bit_cast(double, e << 52)));
+RUN(for (uint64_t e = 1; e < 2047; e++)
+      PRINTLN("[{:<+26}]", __builtin_bit_cast(double, e << 52 | 1ULL << 63)));
+RUN(for (uint32_t e = 1; e < 255; e++) PRINTLN("{:#}", __builtin_bit_cast(float, e << 23)));
+
 #endif
