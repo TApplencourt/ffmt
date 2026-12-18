@@ -3,7 +3,7 @@
     "id": "000",
     "notes": "host g++ 16 (ubuntu-26.04), specifiers path, -O2, no fast-math",
     "ci": "github:ubuntu-26.04",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "4edf9336067b5882cd9d732f41c2a705a6469cdc",
     "device": "host",
     "failed_to_compile": [
       "alternate:1-18",
@@ -34,7 +34,7 @@
     "id": "001",
     "notes": "host g++ 16 (ubuntu-26.04), buffer path, -O2, no fast-math",
     "ci": "github:ubuntu-26.04",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "4edf9336067b5882cd9d732f41c2a705a6469cdc",
     "device": "host",
     "failed_to_compile": [
       "sycl_types:1-8",
@@ -48,7 +48,7 @@
     "id": "002",
     "notes": "host g++ 16 (ubuntu-26.04), specifiers path, -O2, fast-math",
     "ci": "github:ubuntu-26.04",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "4edf9336067b5882cd9d732f41c2a705a6469cdc",
     "device": "host",
     "failed_to_compile": [
       "alternate:1-18",
@@ -79,7 +79,7 @@
     "id": "003",
     "notes": "host g++ 16 (ubuntu-26.04), buffer path, -O2, fast-math",
     "ci": "github:ubuntu-26.04",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "4edf9336067b5882cd9d732f41c2a705a6469cdc",
     "device": "host",
     "failed_to_compile": [
       "sycl_types:1-8",
@@ -93,7 +93,7 @@
     "id": "004",
     "notes": "host g++ 16 (ubuntu-26.04), specifiers path, ASan+UBSan, -O0, no fast-math",
     "ci": "github:ubuntu-26.04",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "4edf9336067b5882cd9d732f41c2a705a6469cdc",
     "device": "host",
     "failed_to_compile": [
       "alternate:1-18",
@@ -124,7 +124,7 @@
     "id": "005",
     "notes": "host g++ 16 (ubuntu-26.04), specifiers path, ASan+UBSan, -O2, no fast-math",
     "ci": "github:ubuntu-26.04",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "4edf9336067b5882cd9d732f41c2a705a6469cdc",
     "device": "host",
     "failed_to_compile": [
       "alternate:1-18",
@@ -155,7 +155,7 @@
     "id": "006",
     "notes": "host g++ 16 (ubuntu-26.04), buffer path, ASan+UBSan, -O0, no fast-math",
     "ci": "github:ubuntu-26.04",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "4edf9336067b5882cd9d732f41c2a705a6469cdc",
     "device": "host",
     "failed_to_compile": [
       "sycl_types:1-8",
@@ -169,7 +169,7 @@
     "id": "007",
     "notes": "host g++ 16 (ubuntu-26.04), buffer path, ASan+UBSan, -O2, no fast-math",
     "ci": "github:ubuntu-26.04",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "4edf9336067b5882cd9d732f41c2a705a6469cdc",
     "device": "host",
     "failed_to_compile": [
       "sycl_types:1-8",
@@ -183,7 +183,7 @@
     "id": "008",
     "notes": "host clang++ 23 (ubuntu-26.04), specifiers path, ASan+UBSan, -O0, no fast-math",
     "ci": "github:ubuntu-26.04",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "4edf9336067b5882cd9d732f41c2a705a6469cdc",
     "device": "host",
     "failed_to_compile": [
       "alternate:1-18",
@@ -214,7 +214,7 @@
     "id": "009",
     "notes": "host clang++ 23 (ubuntu-26.04), specifiers path, ASan+UBSan, -O2, no fast-math",
     "ci": "github:ubuntu-26.04",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "4edf9336067b5882cd9d732f41c2a705a6469cdc",
     "device": "host",
     "failed_to_compile": [
       "alternate:1-18",
@@ -245,7 +245,7 @@
     "id": "010",
     "notes": "host clang++ 23 (ubuntu-26.04), buffer path, ASan+UBSan, -O0, no fast-math",
     "ci": "github:ubuntu-26.04",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "4edf9336067b5882cd9d732f41c2a705a6469cdc",
     "device": "host",
     "failed_to_compile": [
       "sycl_types:1-8",
@@ -259,7 +259,7 @@
     "id": "011",
     "notes": "host clang++ 23 (ubuntu-26.04), buffer path, ASan+UBSan, -O2, no fast-math",
     "ci": "github:ubuntu-26.04",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "4edf9336067b5882cd9d732f41c2a705a6469cdc",
     "device": "host",
     "failed_to_compile": [
       "sycl_types:1-8",
@@ -273,7 +273,7 @@
     "id": "012",
     "notes": "macOS Apple clang (libc++), specifiers path, -O2, no fast-math",
     "ci": "github:macos-latest",
-    "previous_main_commit": "f8176121873d297b3ddeee5cfaf4eaa3dc07fd47",
+    "previous_main_commit": "4edf9336067b5882cd9d732f41c2a705a6469cdc",
     "device": "host",
     "failed_to_compile": [
       "alternate:1-18",
@@ -306,7 +306,7 @@
     "id": "013",
     "notes": "macOS Apple clang (libc++), buffer path, -O2, no fast-math",
     "ci": "github:macos-latest",
-    "previous_main_commit": "f8176121873d297b3ddeee5cfaf4eaa3dc07fd47",
+    "previous_main_commit": "4edf9336067b5882cd9d732f41c2a705a6469cdc",
     "device": "host",
     "failed_to_compile": [
       "sycl_types:1-8",
@@ -336,7 +336,7 @@
     "id": "016",
     "notes": "host g++ 16 (ubuntu-26.04), buffer path, C++23, -O2, no fast-math",
     "ci": "github:ubuntu-26.04",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "4edf9336067b5882cd9d732f41c2a705a6469cdc",
     "device": "host",
     "failed_to_compile": [
       "sycl_types:1-8",
@@ -584,7 +584,8 @@
       "extra:readme1_omp",
       "null_string:1",
       "nvptx_o2_ice:1",
-      "strings:1"
+      "strings:1",
+      "user_memory:4"
     ],
     "compiled_but_not_run": [
       "bools:2-6",
@@ -623,7 +624,8 @@
       "complex_layouts:1-9",
       "extra:readme1_omp",
       "nvptx_o2_ice:1",
-      "strings:1"
+      "strings:1",
+      "user_memory:4"
     ],
     "compiled_but_not_run": [
       "buffer_cap:2-23",
@@ -660,7 +662,8 @@
       "extra:readme1_sycl",
       "null_string:1",
       "nvptx_o2_ice:1",
-      "strings:1"
+      "strings:1",
+      "user_memory:4"
     ],
     "compiled_but_not_run": [
       "bools:2-6",
@@ -697,7 +700,8 @@
       "complex_layouts:1-9",
       "extra:readme1_sycl",
       "nvptx_o2_ice:1",
-      "strings:1"
+      "strings:1",
+      "user_memory:4"
     ],
     "compiled_but_not_run": [
       "buffer_cap:2-23",
@@ -734,7 +738,8 @@
       "extra:readme1_sycl",
       "null_string:1",
       "nvptx_o2_ice:1",
-      "strings:1"
+      "strings:1",
+      "user_memory:4"
     ],
     "compiled_but_not_run": [
       "bools:2-6",
@@ -771,7 +776,8 @@
       "complex_layouts:1-9",
       "extra:readme1_sycl",
       "nvptx_o2_ice:1",
-      "strings:1"
+      "strings:1",
+      "user_memory:4"
     ],
     "compiled_but_not_run": [
       "buffer_cap:2-23",
@@ -810,7 +816,8 @@
       "extra:readme1_omp",
       "null_string:1",
       "nvptx_o2_ice:1",
-      "strings:1"
+      "strings:1",
+      "user_memory:4"
     ],
     "compiled_but_not_run": [
       "bools:2-6",
@@ -849,7 +856,8 @@
       "complex_layouts:1-9",
       "extra:readme1_omp",
       "nvptx_o2_ice:1",
-      "strings:1"
+      "strings:1",
+      "user_memory:4"
     ],
     "compiled_but_not_run": [
       "buffer_cap:2-23",
@@ -862,7 +870,7 @@
     "notes": "GitHub icpx SYCL, AOT for PVC, -O2, no fast-math, build only (no GPU)",
     "ci": "github:ubuntu-24.04",
     "goal": "build",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "4edf9336067b5882cd9d732f41c2a705a6469cdc",
     "failed_to_compile": [
       "alternate:1-18",
       "binary:1-29",
@@ -887,7 +895,7 @@
     "notes": "GitHub icpx OpenMP offload, AOT for PVC, -O2, no fast-math, build only (no GPU)",
     "ci": "github:ubuntu-24.04",
     "goal": "build",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "4edf9336067b5882cd9d732f41c2a705a6469cdc",
     "failed_to_compile": [
       "alternate:1-18",
       "binary:1-29",
@@ -938,7 +946,8 @@
       "extra:readme1_sycl",
       "null_string:1",
       "nvptx_o2_ice:1",
-      "strings:1"
+      "strings:1",
+      "user_memory:4"
     ],
     "compiled_but_not_run": [
       "bools:2-6",
@@ -975,7 +984,8 @@
       "complex_layouts:1-9",
       "extra:readme1_sycl",
       "nvptx_o2_ice:1",
-      "strings:1"
+      "strings:1",
+      "user_memory:4"
     ],
     "compiled_but_not_run": [
       "buffer_cap:2-23",
@@ -1041,7 +1051,8 @@
       "extra:readme1_sycl",
       "null_string:1",
       "nvptx_o2_ice:1",
-      "strings:1"
+      "strings:1",
+      "user_memory:4"
     ],
     "compiled_but_not_run": [
       "bools:2-6",
@@ -1079,7 +1090,8 @@
       "complex_layouts:1-9",
       "extra:readme1_sycl",
       "nvptx_o2_ice:1",
-      "strings:1"
+      "strings:1",
+      "user_memory:4"
     ],
     "compiled_but_not_run": [
       "buffer_cap:2-23",
@@ -1204,7 +1216,7 @@
     "notes": "GitHub clang-23 CUDA (sm_80), CUDA 13.2 + GCC 16 libstdc++, -O2, no fast-math, build only (no GPU)",
     "ci": "github:ubuntu-24.04",
     "goal": "build",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "4edf9336067b5882cd9d732f41c2a705a6469cdc",
     "failed_to_compile": [
       "sycl_types:1-8",
       "sycl_usm_string:1",
@@ -1218,7 +1230,7 @@
     "notes": "GitHub clang-23 OpenMP offload to NVPTX (sm_80), CUDA 13.2 + GCC 16 libstdc++, -O2, no fast-math, compile only",
     "ci": "github:ubuntu-24.04",
     "goal": "build",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "4edf9336067b5882cd9d732f41c2a705a6469cdc",
     "failed_to_compile": [
       "sycl_types:1-8",
       "sycl_usm_string:1",
@@ -1599,7 +1611,7 @@
     "notes": "GitHub ROCm 10.1.0 HIP (gfx942), -O2, no fast-math, build only (no GPU)",
     "ci": "github:ubuntu-24.04",
     "goal": "build",
-    "previous_main_commit": "942d2620a65ad084e1db2c6e6551a0d8298cdc53",
+    "previous_main_commit": "4edf9336067b5882cd9d732f41c2a705a6469cdc",
     "failed_to_compile": [
       "sycl_types:1-8",
       "sycl_usm_string:1",
