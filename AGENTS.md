@@ -227,9 +227,11 @@ accept a new failure into `test/configs.json` just to avoid implementing a fix.
 - GitHub runs the host ids (`goal` test: built and run against {fmt}) and
   the GPU ids (`goal` build, no `-O0`), which only build, as GitHub has no
   GPU: green there means the device code builds, not that it runs
-  correctly. Their setups make the compiler report each test kernel's
-  registers, stack or scratch, spills and shared local memory
-  (`FFMT_TEST_FLAGS`; for icpx, `IGC_ShaderDumpEnable`); `test/resource_usage.py` reads the build and compares it with
+  correctly. `test/resource_usage.py` reads each test kernel's
+  registers, stack or scratch, spills and shared local memory in the GPU
+  code its executable embeds, the code the driver loads (so a GPU id must
+  link; NVIDIA also needs ptxas `-v` in `FFMT_TEST_FLAGS`, for spills, and
+  icpx `IGC_ShaderDumpEnable`, for registers), and compares it with
   the base branch. That job fails when a test's kernel grows, or a file
   stops building unless `test/configs.json` expects it: do not take a
   regression there for noise, and do not accept one without a reason.
