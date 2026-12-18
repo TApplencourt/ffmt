@@ -273,7 +273,7 @@
     "id": "012",
     "notes": "macOS Apple clang (libc++), specifiers path, -O2, no fast-math",
     "ci": "github:macos-latest",
-    "previous_main_commit": "cb8a6a7599aed0aeec55d45a44585346dec18854",
+    "previous_main_commit": "aaedcca9857e2b92dbd28326a221debf8e76bed2",
     "device": "host",
     "failed_to_compile": [
       "alternate:1-18",
@@ -306,7 +306,7 @@
     "id": "013",
     "notes": "macOS Apple clang (libc++), buffer path, -O2, no fast-math",
     "ci": "github:macos-latest",
-    "previous_main_commit": "cb8a6a7599aed0aeec55d45a44585346dec18854",
+    "previous_main_commit": "aaedcca9857e2b92dbd28326a221debf8e76bed2",
     "device": "host",
     "failed_to_compile": [
       "sycl_types:1-8",
