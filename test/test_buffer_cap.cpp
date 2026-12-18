@@ -27,7 +27,6 @@ RUN(PRINT("{}.......{}\n", FILL120, -1.5));                    // 1 left: the si
 RUN(PRINT("{}........{}\n", FILL120, -1.5));                   // full
 // Alternate hex prefix at the cap.
 RUN(PRINT("{}{:#X}\n", FILL120, ~0ull));                      // prefix + base 16
-#undef FILL120
 
 // ── Wide widths ───────────────────────────────────────────────────────────────
 // The truncation branches in pad_in_place.
@@ -59,5 +58,19 @@ SWEEP_DOUBLES_EXP("{:.17f}", SWEEP_FIXED_FITS, 0x7FF);
 #undef SWEEP_DOUBLES_EXP
 #undef SWEEP_FIXED_FITS
 #undef XORSHIFT
+
+// '#' adds a point to a shortest float cut at the cap: "1.e~" (was "1e+~").
+RUN(PRINT("{}...{:#}\n", FILL120, 1e20));
+
+// ── The cut: a line has FFMT_BUFFER_SIZE - 1 bytes, '\n' included ──────────
+// A longer one ends in '~', never inside a UTF-8 code point.
+RUN(PRINT("{}......{}", FILL120, 'x'));        // 127 bytes: fits
+RUN(PRINT("{}.......{}", FILL120, 'x'));       // 128: cut
+RUN(PRINTLN("{}.....{}", FILL120, 'x'));       // 126 and '\n': fits
+RUN(PRINTLN("{}......{}", FILL120, 'x'));      // 127 and '\n': cut, keeps '\n'
+RUN(PRINT("{}.....{}", FILL120, "éé"));        // 2-byte argument at the cut
+RUN(PRINT(FILL120 "....€{}", 1));              // 3-byte literal at the cut
+RUN(PRINT("{}...{}x", FILL120, "😀"));         // 4-byte argument at the cut
+#undef FILL120
 
 #endif

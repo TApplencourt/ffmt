@@ -8,26 +8,50 @@
 #else
 // ── escape_percent_inplace (runs on the host; the kernel prints the result) ─
 // The ACPP device emit escapes % → %% in place. When the escaped text no
-// longer fits, it must keep the longest fitting prefix (never half of a %%
-// pair) and keep println's trailing '\n'. Before the fix the right-to-left
-// copy overran unread source bytes and the output came out as "%%%%…".
+// longer fits, it is cut like any line (end_line): the longest fitting
+// prefix (never half of a %% pair, nor of a code point) and a '~', and it
+// keeps println's trailing '\n'. Before the fix the right-to-left copy
+// overran unread source bytes and the output came out as "%%%%…".
 {
-  auto make_input = [](int n, bool nl) {
+  // n bytes (a whole line: at most FFMT_BUFFER_SIZE - 1 with the '\n'):
+  // kind 0, ASCII with a '%' every 10; kind 1, with an 'é' every 10 as
+  // well; kind 2, an 'a' then only '%', so that the room for the '~' drops
+  // a "%%".
+  auto make_input = [](int n, bool nl, int kind) {
     std::string in;
-    for (int i = 0; i < n; i++) in += (i % 10 == 9) ? '%' : char('a' + i % 10);
+    for (int i = 0; (int)in.size() < n; i++) {
+      if (kind == 2) in += i == 0 ? 'a' : '%';
+      else if (i % 10 == 9) in += '%';
+      else if (kind == 1 && i % 10 == 4 && (int)in.size() + 2 <= n) in += "é";
+      else in += char('a' + i % 10);
+    }
     if (nl) in += '\n';
     return in;
   };
-  for (int n : {5, 100, 116, 117, 118, 128}) {
+  for (int kind : {0, 1, 2}) {
+  for (int n : {5, 100, 116, 117, 118, 126}) {
     for (bool nl : {false, true}) {
-      std::string in = make_input(n, nl);
+      std::string in = make_input(n, nl, kind);
 #ifdef FFMT_STD_PATH
-      // Reference: escape char by char while the result fits in the cap.
-      std::string body = nl ? in.substr(0, in.size() - 1) : in, want;
-      for (char c : body) {
-        std::string e = (c == '%') ? "%%" : std::string(1, c);
-        if (want.size() + e.size() > FFMT_BUFFER_SIZE) break;
-        want += e;
+      // Reference: escape code point by code point; if all of it does not
+      // fit, the prefix that fits with a '~'.
+      std::string body = nl ? in.substr(0, in.size() - 1) : in, all, want;
+      size_t room = FFMT_BUFFER_SIZE - 1 - (nl ? 1 : 0);
+      std::vector<std::string> units;
+      for (size_t i = 0; i < body.size();) {
+        size_t k = 1;
+        while (i + k < body.size() && (static_cast<unsigned char>(body[i + k]) & 0xC0) == 0x80) k++;
+        units.push_back(body[i] == '%' ? "%%" : body.substr(i, k));
+        i += k;
+      }
+      for (auto &u : units) all += u;
+      if (all.size() <= room) want = all;
+      else {
+        for (auto &u : units) {
+          if (want.size() + u.size() > room - 1) break;
+          want += u;
+        }
+        want += '~';
       }
       if (nl) want += '\n';
       RUN(printf("[%s]\n", want.c_str()));
@@ -57,6 +81,7 @@
 #endif
 #endif
     }
+  }
   }
 }
 
