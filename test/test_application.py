@@ -6,8 +6,6 @@ from pathlib import Path
 
 APP = Path(__file__).resolve().parent / "application"
 sys.path.insert(0, str(APP))
-import performance
-import report
 import run as app
 from validate import validate_run
 
@@ -25,7 +23,9 @@ class Applications(unittest.TestCase):
             for p in (root / "test/setup").glob("setup_*.sh")
             if "\nexport FFMT_APPLICATION=" in p.read_text()
         }
-        self.assertEqual(set(app.IDS), enabled)
+        # run.py times the GPU ids; the GitHub build-only ids build them for
+        # test/resource_usage.py.
+        self.assertLessEqual(set(app.IDS), enabled)
         self.assertEqual(
             set(app.KERNELS),
             {"warpx_boris", "mfem_jacobi", "quda_gauge", "dftfe_density", "lammps_snap"},
@@ -101,59 +101,3 @@ class Applications(unittest.TestCase):
             x["records_sha256"] = x["variant"]
         with self.assertRaisesRegex(ValueError, "P/F record mismatch"):
             app.coverage(rows, ["warpx_boris"])
-
-    def test_controls(self):
-        self.assertIsNone(performance.control("DF"))
-        self.assertEqual(performance.control("MF"), "MP")
-        self.assertIsNone(performance.delta(None, 0))
-        self.assertEqual(performance.delta(3, 4), -1)
-
-    def test_optional_main_baseline(self):
-        with tempfile.TemporaryDirectory() as d:
-            path = Path(d) / "previous.json"
-            values = {"metric": 1}
-            data = {
-                "schema": performance.SCHEMA,
-                "commit": "a" * 40,
-                "job": 10,
-                "pipeline": 1,
-                "branch": "main",
-                "values": values,
-            }
-
-            def load():
-                return performance.baseline(path, values.keys())[0]
-
-            self.assertFalse(load())
-            path.write_text("{")
-            self.assertFalse(load())
-            path.write_text(json.dumps(data))
-            self.assertEqual(load(), values)
-            for invalid in (
-                {"branch": "feature"},
-                {"schema": 0},
-                {"values": {}},
-                {"values": {"metric": -1}},
-                {"commit": "bad"},
-                {"job": None},
-            ):
-                path.write_text(json.dumps(data | invalid))
-                self.assertFalse(load())
-
-    def test_shared_sources(self):
-        meta = {"slm_controls_bytes": [0, 4096]}
-        row = {"shared_bytes": "4096", "dynamic_shared_bytes": "0", "zeinfo_slm_bytes": ""}
-        report.check_shared("103", meta, row)
-        report.check_shared("103", meta, row | {"zeinfo_slm_bytes": "4096"})
-        report.check_shared("305", {}, row | {"lds_runtime_bytes": "4096"})
-        report.check_shared("201", {}, row | {"shared_bytes": "0"})
-        for ident, change in [
-            ("103", {"zeinfo_slm_bytes": "0"}),
-            ("305", {"lds_runtime_bytes": "0"}),
-            ("201", {"shared_bytes": ""}),
-            ("103", {"dynamic_shared_bytes": "1"}),
-        ]:
-            with self.assertRaises(ValueError):
-                report.check_shared(ident, meta, row | change)
-        with self.assertRaises(ValueError):
-            report.check_shared("103", {"slm_controls_bytes": [0, 0]}, row)

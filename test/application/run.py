@@ -1,4 +1,4 @@
-"""Time the application programs of one id and collect their native resources.
+"""Time the application programs of one id.
 
     test/run_id.sh 201 application-full
 
@@ -7,10 +7,12 @@ results/id-<id>/config.txt, then runs this script in the same environment.
 It reads those binaries, runs them in five shuffled rounds and writes
 results/id-<id>/application-full/. Raw per-process output stays in
 build/id-<id>/application/full/, outside the artifact. Correctness alone is the
-smoke runs of the test goal, judged by test/check_id.py.
+smoke runs of the test goal, judged by test/check_id.py; registers, private and
+shared memory are test/resource_usage.py's, like a test file's.
 """
 
 import csv
+import hashlib
 import itertools
 import json
 import math
@@ -22,11 +24,8 @@ import shutil
 import statistics
 import subprocess
 import sys
-import time
 from pathlib import Path
 
-import native
-from native import dump, require, sha
 from validate import validate_run
 
 HERE = Path(__file__).resolve().parent
@@ -41,6 +40,19 @@ SEED = 42
 N = 262144
 BLOCK = 256
 WARMUPS, TIMED, ROUNDS = 5, 30, 5
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def sha(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def dump(path, obj):
+    Path(path).write_text(json.dumps(obj, indent=2) + "\n")
 
 
 def device(ident):
@@ -140,28 +152,6 @@ def builds_of(bins, logs):
     return builds
 
 
-def collect_resources(meta, bins, work, builds):
-    """One resource stage per allocation. Reuse the binaries before timing."""
-    ident = meta["id"]
-    collector = native.Collector(ident, HERE, work)
-    if ident == "103":
-        meta["slm_controls_bytes"] = collector.controls
-    for (k, v), row in builds.items():
-        folder = work / f"{k}-{v}"
-        folder.mkdir()
-        binary, log = bins / f"{k}-{v}", bins / f"{k}-{v}.build.log"
-        if ident == "201":
-            stats = collector.cuda(binary, folder, log)
-        elif ident == "305":
-            stats = collector.hip(binary, folder, log)
-        else:
-            stats = collector.intel(binary, folder, int(v != "N"))
-        # Both <<<>>> launches omit the dynamic size. SYCL binds no local accessor.
-        stats["dynamic_shared_bytes"] = 0
-        row.update({key: stats.get(key) for key in native.FIELDS})
-        require(row.get("registers"), "Missing native registers")
-
-
 def check_process(meta, cell, folder):
     warm = meta["warmups"]
     k, v, m = cell["kernel"], cell["variant"], cell["m"]
@@ -258,8 +248,6 @@ def write(out, name, rows, meta):
 def save_results(meta, builds, rows, out):
     got = coverage(rows, meta["kernels"])
     out.mkdir(parents=True)
-    for (k, v), row in builds.items():
-        row["register_delta_N"] = row["registers"] - builds[k, "N"]["registers"]
     write(out, "timings.csv", summarize(got), meta)
     write(out, "builds.csv", builds.values(), meta)
     write(out, "validation.csv", rows, meta)
@@ -281,9 +269,6 @@ def main(ident):
     plan = schedule(ident, KERNELS)
     dump(work / "plan.json", plan)
     builds = builds_of(bins, logs)
-    print(f"section_start:{int(time.time())}:resources_{ident}\r\033[0KNative resources {ident}")
-    collect_resources(meta, bins, work, builds)
-    print(f"section_end:{int(time.time())}:resources_{ident}\r\033[0K", flush=True)
     rows = []
     for cell in plan:
         folder = work / str(cell["seq"])

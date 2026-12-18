@@ -37,3 +37,6 @@ export FFMT_EXTRA_FILES="examples/readme1_cuda.cu examples/readme2_cuda.cu"
 export FFMT_TEST_FLAGS='-Xcuda-ptxas -v'
 # The {fmt} reference (Makefile.id): GCC 16 builds it on every id.
 export FFMT_ORACLE_CXX=g++-16
+# The application programs of test/application (Makefile.id), built only:
+# test/resource_usage.py measures them like the test files.
+export FFMT_APPLICATION=1

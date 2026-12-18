@@ -10,7 +10,10 @@ measure reads what the last `test/run_id.sh <id> build` of a checkout left:
 which test files built (results/id-<id>/tests.log), and what the compiler
 said about each kernel (asked by the FFMT_TEST_FLAGS of the id's setup), or
 what the test executable embeds. Each RUN(...) is its own kernel, so a
-kernel's numbers are those of the ffmt code its test inlines.
+kernel's numbers are those of the ffmt code its test inlines. On an id whose
+setup sets FFMT_APPLICATION, each program of test/application is one more
+file, application:<kernel>-<variant> (results/id-<id>/application.log and
+application/<name>.build.log, its executable in build/id-<id>/application).
 
     FFMT_TEST_FLAGS                         where                       numbers
     -Xcuda-ptxas -v (CUDA, OpenMP NVPTX)    <name>.build.log            registers, stack
@@ -396,35 +399,54 @@ def file_kernels(text, binary, dumps, ptx=None):
     return {}, None
 
 
+def statuses(path):
+    """The build status lines of one log, (code, name); None without the log."""
+    try:
+        with open(path) as f:
+            return [(s[0], s[2]) for s in map(str.split, f) if len(s) == 3 and s[1] == "build"]
+    except FileNotFoundError:
+        return None
+
+
 def measure(id_, out, tree):
     logs = os.path.join(tree, f"results/id-{id_}")
+    build = os.path.join(tree, f"build/id-{id_}")
     result = {"id": id_, "backend": None, "files": {}}
-    try:
-        with open(os.path.join(logs, "tests.log")) as f:
-            status = [line.split() for line in f]
-    except FileNotFoundError:
-        status = None
+    status = statuses(os.path.join(logs, "tests.log"))
+    if status is None:
         result["missing"] = f"no build (test/run_id.sh {id_} build did not run)"
-    for code, step, name in (s for s in status or [] if len(s) == 3 and s[1] == "build"):
+    # The test files, then the application programs (FFMT_APPLICATION, in
+    # Makefile.id), application:<kernel>-<variant> as test/check_id.py names them.
+    files = [
+        (code, name, f"{logs}/{name}", f"{build}/bin/{name}", f"{build}/igc/{name}", name)
+        for code, name in status or []
+    ]
+    files += [
+        (
+            code,
+            f"application:{name}",
+            f"{logs}/application/{name}",
+            f"{build}/application/{name}",
+            f"{build}/igc/application/{name}",
+            None,
+        )
+        for code, name in statuses(os.path.join(logs, "application.log")) or []
+    ]
+    for code, key, log, binary, igc, test in files:
         if code != "0":
-            result["files"][name] = None
+            result["files"][key] = None
             continue
-        with open(os.path.join(logs, f"{name}.build.log"), errors="replace") as f:
+        with open(log + ".build.log", errors="replace") as f:
             text = f.read()
         ptx = None
-        for path in glob.glob(os.path.join(tree, f"build/id-{id_}/obj/test_{name}-*nvptx*.s")):
+        for path in glob.glob(f"{build}/obj/test_{test}-*nvptx*.s") if test else ():
             with open(path, errors="replace") as f:
                 ptx = (ptx or "") + f.read()
-        kernels, kind = file_kernels(
-            text,
-            os.path.join(tree, f"build/id-{id_}/bin/{name}"),
-            igc_dumps(os.path.join(tree, f"build/id-{id_}/igc/{name}")),
-            ptx,
-        )
+        kernels, kind = file_kernels(text, binary, igc_dumps(igc), ptx)
         result["backend"] = result["backend"] or kind
-        source = os.path.join(tree, f"test/test_{name}.cpp")
-        cases = run_cases(source) if os.path.exists(source) else ()
-        result["files"][name] = summary(kernels, cases)
+        source = os.path.join(tree, f"test/test_{test}.cpp")
+        cases = run_cases(source) if test and os.path.exists(source) else ()
+        result["files"][key] = summary(kernels, cases)
     if status is not None and result["backend"] is None:
         result["missing"] = "no kernel numbers in its build (FFMT_TEST_FLAGS of its setup)"
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)

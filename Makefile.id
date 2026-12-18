@@ -211,8 +211,9 @@ extra: | $(OUT)/.dir
 
 # FFMT_APPLICATION, optional in the setup: the application programs of
 # test/application (README there), one binary per kernel and variant, built
-# with the id's flags (FFMT_TEST_FLAGS included, for the compiler's resource
-# report) and run by the test goal. A variant is a diagnostic case (I index,
+# with the id's flags (FFMT_TEST_FLAGS included: test/resource_usage.py reads
+# their resources like a test file's) by the build goal and run by the test
+# goal. A variant is a diagnostic case (I index,
 # E scientific, D shortest, M multi-field) and a method (P native printf,
 # F ffmt); N prints nothing. The test goal runs the smoke variants once at
 # 0, 1 and 32 records; application-full builds them all and hands them to
@@ -245,9 +246,9 @@ APP_SRCS    := $(wildcard test/application/*.cpp test/application/*.hpp test/app
 # The compile's wall time goes to <name>.seconds, for run.py's report (bash's
 # time keyword; TIMEFORMAT=%R). The status is the compiler's.
 $(OUT)/application/%.build: $(APP_SRCS) include/ffmt/base.hpp $(FMT_PIN) $(SETUP) | $(OUT)/.dir
-	@mkdir -p $(@D) $(LOGS)/application
+	@mkdir -p $(@D) $(LOGS)/application $(if $(IGC_DumpToCustomDir),$(OUT)/igc/application/$*)
 	@TIMEFORMAT=%R; \
-	  { time $(CXX) $(INCLUDES) $(FFMT_FLAGS) $(FFMT_TEST_FLAGS) -DFFMT_ID_$(id) -DFFMT_BUFFER_SIZE=128 \
+	  { time $(if $(IGC_DumpToCustomDir),IGC_DumpToCustomDir="$(abspath $(OUT))/igc/application/$*") $(CXX) $(INCLUDES) $(FFMT_FLAGS) $(FFMT_TEST_FLAGS) -DFFMT_ID_$(id) -DFFMT_BUFFER_SIZE=128 \
 	      -DAPP_KERNEL=$(APP_KERNEL_$(word 1,$(subst -, ,$*))) $(APP_DEFS_$(word 2,$(subst -, ,$*))) \
 	      test/application/driver.cpp $(FFMT_LDFLAGS) -o $(@D)/$* >$(@D)/$*.build.log 2>&1; } 2>$(@D)/$*.seconds; \
 	  echo "$$? build $*" > $@
@@ -275,7 +276,7 @@ application-full: application
 	$(or $(PYTHON),python3) -B test/application/run.py $(id)
 endif
 
-build: config negative extra $(TEST_DONE)
+build: config negative extra $(TEST_DONE) $(if $(FFMT_APPLICATION),application)
 	@cp $(TEST_DONE:.build=.build.log) $(LOGS)/
 	@cat $(TEST_DONE) | tee $(LOGS)/tests.log
 
