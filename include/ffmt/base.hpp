@@ -1208,7 +1208,8 @@ struct print_string {
   const char *str;
   int len;
   bool needs_pct_escape = false;
-  int specs = 0; // spec_level; see the buffer path's print/println
+  signed char specs = 0; // spec_level, see the buffer path's print/println; a byte keeps
+                         // this struct, which can sit in private memory, at 16 B
 
   template <size_t N>
   consteval print_string(const char (&s)[N]) : str(s), len(static_cast<int>(N - 1)) {
