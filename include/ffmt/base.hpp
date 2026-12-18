@@ -2654,14 +2654,18 @@ FMT_HD inline void escape_percent_inplace(fmt_buf &out) {
 // A line has cap - 1 bytes, println's '\n' included, so that its '\0'
 // fits. A longer one is cut to end in '~', never inside a UTF-8 code point.
 // The writers stop at cap, past the room: a len beyond it means a cut.
+// The cut out of line: inlined, it made print_rt too big to inline into the
+// kernel, which then kept print_string in private memory (sm_80: +16 B for
+// "{}{}\n" of a double; a room passed at run time did the same).
+template <int Room> [[gnu::noinline]] FMT_HD inline void cut_line(fmt_buf &out) {
+  int n = Room - 1; // data[n] is the first byte dropped
+  for (int k = 0; k < 3 && n > 0 && (static_cast<unsigned char>(out.data[n]) & 0xC0) == 0x80; k++) n--;
+  out.data[n] = '~';
+  out.len = n + 1;
+}
 template <bool Newline> FMT_HD inline void end_line(fmt_buf &out) {
   constexpr int room = fmt_buf::cap - 1 - Newline;
-  if (out.len > room) {
-    int n = room - 1; // data[n] is the first byte dropped
-    for (int k = 0; k < 3 && n > 0 && (static_cast<unsigned char>(out.data[n]) & 0xC0) == 0x80; k++) n--;
-    out.data[n] = '~';
-    out.len = n + 1;
-  }
+  if (out.len > room) cut_line<room>(out);
   if constexpr (Newline) out.data[out.len++] = '\n';
 }
 
