@@ -31,10 +31,17 @@ from validate import validate_run
 ROOT = Path(__file__).resolve().parents[2]
 SEED = 42
 # No warm-up: a process's time is its fastest launch, the overhead without
-# the first launch's module load and JIT. 200 launches: on A100, lammps_snap
-# runs at discrete clock levels that switch within a process (7.3 to 10 ms),
-# and 30 launches did not always reach the fast one.
-WARMUPS, TIMED, ROUNDS = 0, 200, 5
+# the first launch's module load and JIT. lammps_snap gets 200 launches: on
+# A100 it runs at discrete clock levels that switch within a process (7.3 to
+# 10 ms), and 30 launches did not always reach the fast one.
+WARMUPS, TIMED, ROUNDS = 0, 30, 5
+TIMED_KERNEL = {"lammps_snap": 200}
+
+
+def timed(kernel):
+    return TIMED_KERNEL.get(kernel, TIMED)
+
+
 # 16x the smoke runs' 262144: at 262144 the MI300X grid (4096 waves) fills at
 # most ~42% of its 304 CUs x 32 wave slots, and occupancy could not matter.
 WORK_ITEMS = 4194304
@@ -128,6 +135,7 @@ def environment(ident, logs):
         "seed": SEED,
         "warmups": WARMUPS,
         "timed": TIMED,
+        "timed_kernel": TIMED_KERNEL,
         "work_items": WORK_ITEMS,
     }
     return meta, names
@@ -148,7 +156,9 @@ def builds_of(bins, logs, names):
 
 def check_process(meta, cell, folder):
     warm = meta["warmups"]
-    dev, rows = validate_run(folder / "stdout", folder / "stderr", warm + meta["timed"], cell["m"])
+    dev, rows = validate_run(
+        folder / "stdout", folder / "stderr", warm + timed(cell["kernel"]), cell["m"]
+    )
     require(dev["device"] == meta["device"], f"Wrong device {dev['device']} for {cell}")
     for row in rows:
         for metric in ("wall_ms", "device_ms"):
@@ -250,7 +260,7 @@ def main(ident):
                         program,
                         str(cell["m"]),
                         str(WARMUPS),
-                        str(TIMED),
+                        str(timed(cell["kernel"])),
                         str(WORK_ITEMS),
                         Path(host) / cell["kernel"],
                         str(cell["stride"]),
