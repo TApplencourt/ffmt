@@ -109,6 +109,17 @@ static int integer(const char* text, const char* name, long most = 1000) {
   return static_cast<int>(value);
 }
 
+// "0,1,32": a comma-separated list of integers.
+static std::vector<int> integers(const char* text, const char* name, long most) {
+  std::vector<int> values;
+  std::string all(text);
+  for (size_t start = 0, end; start <= all.size(); start = end + 1) {
+    end = std::min(all.find(',', start), all.size());
+    values.push_back(integer(all.substr(start, end - start).c_str(), name, most));
+  }
+  return values;
+}
+
 // The host's input and reference, in one file: false if it does not
 // exist; one of another size is an error.
 static bool read_host(const std::string& path, std::vector<double>& input,
@@ -141,16 +152,22 @@ static void write_host(const std::string& path, const std::vector<double>& input
 constexpr int smoke_work_items = 262144, block = 256;
 
 int main(int argc, char** argv) try {
+  // <emits> and <strides> are lists, one condition each: the process runs
+  // <warmups> + <repetitions> launches of each in turn (run.py passes every
+  // condition of every round: one GPU context and host file for them all).
   if (argc < 4 || argc > 7)
     throw std::runtime_error(
-        "usage: <emit> <warmups> <repetitions> [<work items> [<host file> [<stride>]]]");
-  const int emit_count = integer(argv[1], "emit"), warmups = integer(argv[2], "warmups"),
-            repetitions = integer(argv[3], "repetitions");
+        "usage: <emits> <warmups> <repetitions> [<work items> [<host file> [<strides>]]]");
+  const std::vector<int> emits = integers(argv[1], "emit", 1000);
+  const int warmups = integer(argv[2], "warmups"), repetitions = integer(argv[3], "repetitions");
   const int n = argc > 4 ? integer(argv[4], "work items", 1L << 26) : smoke_work_items;
   if (n == 0 || n % block) throw std::runtime_error("Work items must be a multiple of 256");
-  const int stride = argc == 7 ? integer(argv[6], "stride", 1L << 20) : 1;
-  if (stride == 0 || static_cast<long>(emit_count) * stride > n)
-    throw std::runtime_error("Invalid stride");
+  const std::vector<int> strides =
+      argc == 7 ? integers(argv[6], "stride", 1L << 20) : std::vector<int>(emits.size(), 1);
+  if (strides.size() != emits.size()) throw std::runtime_error("One stride per emit count");
+  for (size_t c = 0; c < emits.size(); ++c)
+    if (strides[c] == 0 || static_cast<long>(emits[c]) * strides[c] > n)
+      throw std::runtime_error("Invalid stride");
 
   std::vector<double> input(static_cast<size_t>(n) * app::input_count);
   std::vector<double> output(static_cast<size_t>(n) * app::output_count);
@@ -158,7 +175,7 @@ int main(int argc, char** argv) try {
   // The input and the host reference are the same for every variant of a
   // kernel: run.py passes one file per kernel, which the first process
   // writes and the others read, instead of computing them again.
-  const char* host_file = argc == 6 ? argv[5] : nullptr;
+  const char* host_file = argc >= 6 ? argv[5] : nullptr;
   if (!host_file || !read_host(host_file, input, reference)) {
     for (int i = 0; i < n; ++i) {
       app::State state{};
@@ -216,7 +233,9 @@ int main(int argc, char** argv) try {
   // and checked, and give every launch's expected records. Checking each of
   // 4194304 work items after each launch took most of a process's time.
   double max_scaled_error = 0;
-  for (int trial = 0; trial < warmups + repetitions; ++trial) {
+  const int per_condition = warmups + repetitions;
+  for (int trial = 0; trial < per_condition * static_cast<int>(emits.size()); ++trial) {
+    const int emit_count = emits[trial / per_condition], stride = strides[trial / per_condition];
     fprintf(stdout, "APP_BEGIN %d\n", trial);
     if (fflush(stdout)) throw std::runtime_error("stdout flush failed");
     auto wall_start = clock::now();
@@ -266,9 +285,10 @@ int main(int argc, char** argv) try {
       if (difference > 5e-12*scale)
         throw std::runtime_error("Numerical result differs from host reference");
     }
-    fprintf(stderr, "APP_JSON {\"kind\":\"trial\",\"trial\":%d,\"wall_ms\":%.17g,"
-                    "\"device_ms\":%.17g,\"max_scaled_error\":%.17g,\"expected_records\":[",
-            trial, wall_ms, device_ms, max_scaled_error);
+    fprintf(stderr, "APP_JSON {\"kind\":\"trial\",\"trial\":%d,\"m\":%d,\"stride\":%d,"
+                    "\"wall_ms\":%.17g,\"device_ms\":%.17g,\"max_scaled_error\":%.17g,"
+                    "\"expected_records\":[",
+            trial, emit_count, stride, wall_ms, device_ms, max_scaled_error);
     bool first = true;
     if constexpr (APP_METHOD != 0) {
       for (int i = 0; i < emit_count * stride; i += stride) {

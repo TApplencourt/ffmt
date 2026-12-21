@@ -60,11 +60,11 @@ vary. Every byte, including the newline, must match. The first launch checks eve
 calculation with error at most 5e-12 times max(1, absolute reference).
 
 Smoke runs N, MP and MF with one launch per condition; a program passes when
-every launch exits 0 and prints exactly the records it expects. Full runs 33 conditions
-per kernel in each of five shuffled rounds. Matched pairs are adjacent with
-2/3 or 3/2 order balance. Each process performs 30 launches (lammps_snap 200: on A100 its clock
-levels switch within a process), without warm-up, and its time is the
-fastest one.
+every launch exits 0 and prints exactly the records it expects. Full runs one process per
+program, which runs each of its conditions (N: one, P and F: four) in each of
+five rounds, in turn: one GPU context and host file for them all. Each
+condition performs 30 launches (lammps_snap 200: on A100 its clock levels
+switch within a process), without warm-up, and its time is the fastest one.
 Wall time includes submission through synchronization and stdout flush to
 a regular file. Device events are separate. Copies and validation are
 outside the timed interval. The first process of each kernel writes

@@ -3,7 +3,8 @@ import hashlib
 import json
 
 
-def validate_run(stdout_path, stderr_path, expected_trials, expected_records):
+def validate_run(stdout_path, stderr_path, expected_trials, expected_records=None):
+    """expected_records: records per trial; by default, the m of each trial."""
     records = []
     for line in stderr_path.read_bytes().splitlines():
         if line.startswith(b"APP_JSON "):
@@ -40,9 +41,10 @@ def validate_run(stdout_path, stderr_path, expected_trials, expected_records):
     for row in trials:
         expected = [record.encode("utf-8") for record in row.pop("expected_records")]
         actual = groups[row["trial"]]
-        if len(expected) != expected_records or len(actual) != expected_records:
+        want = row["m"] if expected_records is None else expected_records
+        if len(expected) != want or len(actual) != want:
             raise ValueError(
-                f"Trial {row['trial']}: expected {expected_records} records, "
+                f"Trial {row['trial']}: expected {want} records, "
                 f"reference has {len(expected)}, observed {len(actual)}"
             )
         if collections.Counter(actual) != collections.Counter(expected):

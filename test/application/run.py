@@ -12,7 +12,6 @@ test/check_id.py; registers and memory are test/resource_usage.py's.
 """
 
 import csv
-import itertools
 import json
 import math
 import os
@@ -73,35 +72,18 @@ def device(ident):
     return next(c for c in configs if c["id"] == ident)["device"]
 
 
-def schedule(ident, kernels, counts):
-    rng = random.Random(f"{SEED}/{ident}/format/all-kernels-v3")
-    orders = {}
-    for key in itertools.product(kernels, CASES, conditions(counts)):
-        bits = [0, 0, 1, 1]
-        rng.shuffle(bits)
-        orders[key] = bits + [rng.randrange(2)]
-    plan = []
-    for r in range(ROUNDS):
-        for k in rng.sample(list(kernels), len(kernels)):
-            blocks = [[("N", (0, 1))]]
-            for case, c in itertools.product(CASES, conditions(counts)):
-                pair = [(case + "P", c), (case + "F", c)]
-                if orders[k, case, c][r]:
-                    pair.reverse()
-                blocks.append(pair)
-            rng.shuffle(blocks)
-            for variant, (m, s) in itertools.chain.from_iterable(blocks):
-                plan.append(
-                    {
-                        "seq": len(plan) + 1,
-                        "round": r + 1,
-                        "kernel": k,
-                        "variant": variant,
-                        "m": m,
-                        "stride": s,
-                    }
-                )
-    return plan
+def runs(variant, counts):
+    """(round, records, stride) of every condition one process runs, in turn."""
+    each = [(0, 1)] if variant == "N" else conditions(counts)
+    return [(r + 1, m, s) for r in range(ROUNDS) for m, s in each]
+
+
+def schedule(ident, names):
+    """One process per program, in a seeded random order: it runs every
+    round and condition of its program (one GPU context and host file)."""
+    plan = [dict(zip(("kernel", "variant"), name.split("-"))) for name in names]
+    random.Random(f"{SEED}/{ident}/format/programs-v4").shuffle(plan)
+    return [{"seq": i + 1, **cell} for i, cell in enumerate(plan)]
 
 
 def environment(ident, logs):
@@ -159,22 +141,28 @@ def builds_of(bins, logs, names):
 
 
 def check_process(meta, cell, folder):
-    warm = meta["warmups"]
-    dev, rows = validate_run(
-        folder / "stdout", folder / "stderr", warm + timed(cell["kernel"]), cell["m"]
-    )
+    """One row per round and condition: its fastest launch."""
+    warm, plan = meta["warmups"], runs(cell["variant"], meta["counts"])
+    per = warm + timed(cell["kernel"])
+    dev, trials = validate_run(folder / "stdout", folder / "stderr", per * len(plan))
     require(dev["device"] == meta["device"], f"Wrong device {dev['device']} for {cell}")
-    for row in rows:
-        for metric in ("wall_ms", "device_ms"):
-            require(math.isfinite(row[metric]) and row[metric] > 0, "Invalid duration")
-    require(len({r["records_sha256"] for r in rows}) == 1, "Inconsistent records")
-    return dict(
-        **cell,
-        runtime=dev["runtime_version"],
-        max_scaled_error=max(r["max_scaled_error"] for r in rows),
-        records_sha256=rows[0]["records_sha256"],
-        **{metric: min(r[metric] for r in rows[warm:]) for metric in ("wall_ms", "device_ms")},
-    )
+    for i, (r, m, s) in enumerate(plan):
+        rows = trials[i * per : (i + 1) * per]
+        require(all((t["m"], t["stride"]) == (m, s) for t in rows), f"Condition order {cell}")
+        for row in rows:
+            for metric in ("wall_ms", "device_ms"):
+                require(math.isfinite(row[metric]) and row[metric] > 0, "Invalid duration")
+        require(len({t["records_sha256"] for t in rows}) == 1, "Inconsistent records")
+        yield dict(
+            **cell,
+            round=r,
+            m=m,
+            stride=s,
+            runtime=dev["runtime_version"],
+            max_scaled_error=max(t["max_scaled_error"] for t in rows),
+            records_sha256=rows[0]["records_sha256"],
+            **{metric: min(t[metric] for t in rows[warm:]) for metric in ("wall_ms", "device_ms")},
+        )
 
 
 def coverage(rows, names, counts):
@@ -253,36 +241,38 @@ def main(ident):
     # One input and host reference per kernel (driver.cpp), on the node's
     # own disk: quda_gauge's is 115 MB, and build/ may be on NFS.
     with tempfile.TemporaryDirectory(prefix=f"ffmt-application-{ident}-") as host:
-        for cell in schedule(ident, meta["kernels"], meta["counts"]):
+        for cell in schedule(ident, names):
             folder = work / str(cell["seq"])
             folder.mkdir(parents=True)
             print("Run", cell, flush=True)
             program = bins / f"{cell['kernel']}-{cell['variant']}"
             with (folder / "stdout").open("wb") as stdout, (folder / "stderr").open("wb") as stderr:
+                plan = runs(cell["variant"], meta["counts"])
                 subprocess.run(
                     [
                         program,
-                        str(cell["m"]),
+                        ",".join(str(m) for _, m, _ in plan),
                         str(WARMUPS),
                         str(timed(cell["kernel"])),
                         str(WORK_ITEMS),
                         Path(host) / cell["kernel"],
-                        str(cell["stride"]),
+                        ",".join(str(s) for _, _, s in plan),
                     ],
                     stdout=stdout,
                     stderr=stderr,
                     cwd=folder,
                     check=True,
-                    timeout=600,
+                    timeout=1800,
                 )
-            rows.append(check_process(meta, cell, folder))
+            rows.extend(check_process(meta, cell, folder))
     got = coverage(rows, names, meta["counts"])
     out.mkdir(parents=True)
     write(out, "timings.csv", summarize(got), meta)
     write(out, "builds.csv", builds, meta)
     write(out, "validation.csv", rows, meta)
-    (out / "verified.json").write_text(json.dumps(dict(**meta, processes=len(rows)), indent=2))
-    print(f"PASS application/{ident} full: {len(rows)} processes")
+    meta = dict(**meta, processes=len(names), conditions=len(rows))
+    (out / "verified.json").write_text(json.dumps(meta, indent=2))
+    print(f"PASS application/{ident} full: {len(names)} processes, {len(rows)} conditions")
 
 
 if __name__ == "__main__":
