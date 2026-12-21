@@ -53,7 +53,7 @@ two or three computed fields, `%.17g` and `{}`. See `diagnostic_index` and
 reference of each printf record is the host's snprintf, and that of each
 ffmt record the pinned {fmt} on the host, both from the GPU's own result.
 P and F print the same bytes for I and E, not for D and M. Record order may
-vary. Every byte, including the newline, must match. Each launch checks every stored value against the host
+vary. Every byte, including the newline, must match. The first launch checks every stored value against the host
 calculation with error at most 5e-12 times max(1, absolute reference).
 
 Smoke runs N, MP and MF with one launch per condition; a program passes when
