@@ -31,8 +31,10 @@ from validate import validate_run
 ROOT = Path(__file__).resolve().parents[2]
 SEED = 42
 # No warm-up: a process's time is its fastest launch, the overhead without
-# the first launch's module load and JIT.
-WARMUPS, TIMED, ROUNDS = 0, 30, 5
+# the first launch's module load and JIT. 200 launches: on A100, lammps_snap
+# runs at discrete clock levels that switch within a process (7.3 to 10 ms),
+# and 30 launches did not always reach the fast one.
+WARMUPS, TIMED, ROUNDS = 0, 200, 5
 # 16x the smoke runs' 262144: at 262144 the MI300X grid (4096 waves) fills at
 # most ~42% of its 304 CUs x 32 wave slots, and occupancy could not matter.
 WORK_ITEMS = 4194304

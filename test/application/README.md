@@ -59,7 +59,7 @@ calculation with error at most 5e-12 times max(1, absolute reference).
 Smoke runs N, MP and MF with one launch per condition; a program passes when
 every launch exits 0 and prints exactly the records it expects. Full runs 25 conditions
 per kernel in each of five shuffled rounds. Matched pairs are adjacent with
-2/3 or 3/2 order balance. Each process performs 30 launches, without warm-up, and its time is the
+2/3 or 3/2 order balance. Each process performs 200 launches, without warm-up, and its time is the
 fastest one.
 Wall time includes submission through synchronization and stdout flush to
 a regular file. Device events are separate. Copies and validation are
