@@ -23,6 +23,7 @@ import shutil
 import statistics
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 from validate import validate_run
@@ -206,28 +207,35 @@ def write(out, name, rows, meta):
 def main(ident):
     logs, bins = ROOT / f"results/id-{ident}", ROOT / f"build/id-{ident}/application"
     out, work = logs / "application-full", bins / "full"
-    host = work / "host"  # one input and host reference per kernel (driver.cpp)
     shutil.rmtree(out, ignore_errors=True)
     shutil.rmtree(work, ignore_errors=True)
-    host.mkdir(parents=True)
     meta, names = environment(ident, logs)
     builds = list(builds_of(bins, logs, names))
     rows = []
-    for cell in schedule(ident, meta["kernels"], meta["counts"]):
-        folder = work / str(cell["seq"])
-        folder.mkdir(parents=True)
-        print("Run", cell, flush=True)
-        program = bins / f"{cell['kernel']}-{cell['variant']}"
-        with (folder / "stdout").open("wb") as stdout, (folder / "stderr").open("wb") as stderr:
-            subprocess.run(
-                [program, str(cell["m"]), str(WARMUPS), str(TIMED), host / cell["kernel"]],
-                stdout=stdout,
-                stderr=stderr,
-                cwd=folder,
-                check=True,
-                timeout=600,
-            )
-        rows.append(check_process(meta, cell, folder))
+    # One input and host reference per kernel (driver.cpp), on the node's
+    # own disk: quda_gauge's is 115 MB, and build/ may be on NFS.
+    with tempfile.TemporaryDirectory(prefix=f"ffmt-application-{ident}-") as host:
+        for cell in schedule(ident, meta["kernels"], meta["counts"]):
+            folder = work / str(cell["seq"])
+            folder.mkdir(parents=True)
+            print("Run", cell, flush=True)
+            program = bins / f"{cell['kernel']}-{cell['variant']}"
+            with (folder / "stdout").open("wb") as stdout, (folder / "stderr").open("wb") as stderr:
+                subprocess.run(
+                    [
+                        program,
+                        str(cell["m"]),
+                        str(WARMUPS),
+                        str(TIMED),
+                        Path(host) / cell["kernel"],
+                    ],
+                    stdout=stdout,
+                    stderr=stderr,
+                    cwd=folder,
+                    check=True,
+                    timeout=600,
+                )
+            rows.append(check_process(meta, cell, folder))
     got = coverage(rows, names, meta["counts"])
     out.mkdir(parents=True)
     write(out, "timings.csv", summarize(got), meta)
