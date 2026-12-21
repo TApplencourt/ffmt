@@ -57,7 +57,8 @@ calculation with error at most 5e-12 times max(1, absolute reference).
 Smoke runs N, MP and MF with one launch per condition; a program passes when
 every launch exits 0 and prints exactly the records it expects. Full runs 25 conditions
 per kernel in each of five shuffled rounds. Matched pairs are adjacent with
-2/3 or 3/2 order balance. Each process performs five warm-ups then 30 launches.
+2/3 or 3/2 order balance. Each process performs 30 launches, without warm-up, and its time is the
+fastest one.
 Wall time includes submission through synchronization and stdout flush to
 a regular file. Device events are separate. Copies and validation are
 outside the timed interval. Compare runs from similar nodes and runtimes.
@@ -71,7 +72,7 @@ output stays in build/id-ID/application/full/.
 
 * verified.json records toolchain, device, programs, seed, allocation and commit.
 * validation.csv records one process per row, numerical and record checks,
-  and median wall and device milliseconds.
+  and minimum wall and device milliseconds.
 * timings.csv gives median, minimum and maximum across five rounds.
   Absolute values are in ms. Ratios are dimensionless and computed within
   each round, including DF/EF and method/N at the same kernel.

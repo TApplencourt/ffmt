@@ -29,7 +29,9 @@ from validate import validate_run
 
 ROOT = Path(__file__).resolve().parents[2]
 SEED = 42
-WARMUPS, TIMED, ROUNDS = 5, 30, 5
+# No warm-up: a process's time is its fastest launch, the overhead without
+# the first launch's module load and JIT.
+WARMUPS, TIMED, ROUNDS = 0, 30, 5
 # Makefile.id's APP_FORMAT_CASE: I, D, E and M. printf and ffmt print the same
 # bytes for I and E; D and M compare printf's %.17g with ffmt's shortest {}.
 CASES, SAME_RECORDS = "IDEM", "IE"
@@ -134,10 +136,7 @@ def check_process(meta, cell, folder):
         runtime=dev["runtime_version"],
         max_scaled_error=max(r["max_scaled_error"] for r in rows),
         records_sha256=rows[0]["records_sha256"],
-        **{
-            metric: statistics.median(r[metric] for r in rows[warm:])
-            for metric in ("wall_ms", "device_ms")
-        },
+        **{metric: min(r[metric] for r in rows[warm:]) for metric in ("wall_ms", "device_ms")},
     )
 
 
