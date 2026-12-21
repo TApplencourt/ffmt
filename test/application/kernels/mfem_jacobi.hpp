@@ -44,12 +44,7 @@ APP_HD inline void compute(State &s, int) {
   }
 }
 
-APP_HD inline void emit_multi(const State &s, int i) {
-  APP_PRINT("APP id=%d diag=%.6e inv=%.6e\n",
-            "APP id={} diag={:.6e} inv={:.6e}\n", i, s.v[1], s.v[0]);
-}
-
-inline int expected_multi(char *dst, std::size_t cap, const State &s, int i) {
-  return std::snprintf(dst, cap, "APP id=%d diag=%.6e inv=%.6e\n", i, s.v[1],
-                       s.v[0]);
-}
+// The multi-field record M (formats.hpp): printf's format, ffmt's, the arguments.
+#define APP_MULTI(P, s, i) \
+  P("APP id=%d diag=%.17g inv=%.17g\n", \
+    "APP id={} diag={} inv={}\n", i, (s).v[1], (s).v[0])

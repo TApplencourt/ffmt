@@ -13,6 +13,7 @@ sys.path.pop(0)
 # Shaped like what Makefile.id builds (APP_KERNELS, APP_EMITS).
 KERNELS = ("warpx_boris", "mfem_jacobi", "quda_gauge", "dftfe_density", "lammps_snap")
 COUNTS = (0, 1, 32)
+VARIANTS = ("N", "MP", "MF", "IP", "IF", "DP", "DF", "EP", "EF")
 
 
 class Applications(unittest.TestCase):
@@ -41,12 +42,10 @@ class Applications(unittest.TestCase):
             self.assertIn("SPDX-License-Identifier:", header.read_text())
 
     def test_plan(self):
-        names = [
-            f"{k}-{v}" for k in KERNELS for v in ("N", "MP", "MF", "IP", "IF", "EP", "EF", "DF")
-        ]
+        names = [f"{k}-{v}" for k in KERNELS for v in VARIANTS]
         for ident in ("103", "201", "305"):
             rows = app.schedule(ident, KERNELS, COUNTS)
-            self.assertEqual(len(rows), 550)
+            self.assertEqual(len(rows), 625)
             first = {}
             for i, x in enumerate(rows):
                 x["records_sha256"] = "same"
@@ -89,7 +88,13 @@ class Applications(unittest.TestCase):
         for r, (shortest, scientific) in enumerate(
             [(2, 1), (4, 2), (6, 6), (10, 100), (400, 200)], 1
         ):
-            for variant, duration in (("N", 1), ("EP", 1), ("EF", scientific), ("DF", shortest)):
+            for variant, duration in (
+                ("N", 1),
+                ("DP", 1),
+                ("EP", 1),
+                ("EF", scientific),
+                ("DF", shortest),
+            ):
                 got[r, "warpx_boris", variant, 0] = {"wall_ms": duration, "device_ms": duration}
         ratios = [row for row in app.summarize(got) if row["measure"] == "DF/EF"]
         self.assertEqual(len(ratios), 2)
@@ -100,6 +105,10 @@ class Applications(unittest.TestCase):
         rows = app.schedule("103", ["k"], COUNTS)
         for x in rows:
             x["records_sha256"] = x["variant"]
-        names = [f"k-{v}" for v in ("N", "MP", "MF", "IP", "IF", "EP", "EF", "DF")]
+        names = [f"k-{v}" for v in VARIANTS]
         with self.assertRaisesRegex(ValueError, "P/F record mismatch"):
             app.coverage(rows, names, COUNTS)
+        # D and M: printf's %.17g and ffmt's shortest differ by design.
+        for x in rows:
+            x["records_sha256"] = x["variant"] if x["variant"][0] in "DM" else "same"
+        app.coverage(rows, names, COUNTS)

@@ -76,13 +76,7 @@ APP_HD inline void compute(State &s, int) {
   uz += econst * Ez;
 }
 
-APP_HD inline void emit_multi(const State &s, int i) {
-  APP_PRINT("APP id=%d ux=%.6e uy=%.6e uz=%.6e\n",
-            "APP id={} ux={:.6e} uy={:.6e} uz={:.6e}\n", i, s.v[0], s.v[1],
-            s.v[2]);
-}
-
-inline int expected_multi(char *dst, std::size_t cap, const State &s, int i) {
-  return std::snprintf(dst, cap, "APP id=%d ux=%.6e uy=%.6e uz=%.6e\n", i,
-                       s.v[0], s.v[1], s.v[2]);
-}
+// The multi-field record M (formats.hpp): printf's format, ffmt's, the arguments.
+#define APP_MULTI(P, s, i) \
+  P("APP id=%d ux=%.17g uy=%.17g uz=%.17g\n", \
+    "APP id={} ux={} uy={} uz={}\n", i, (s).v[0], (s).v[1], (s).v[2])

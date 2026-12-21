@@ -25,7 +25,7 @@ test/run_id.sh 201
 python3 test/check_id.py 201
 ```
 
-Full mode builds all eight variants of each kernel, then
+Full mode builds all nine variants of each kernel, then
 [run.py](run.py) times them:
 
 ```sh
@@ -42,23 +42,26 @@ regression thresholds; a missing or incorrect run fails the job.
 Each kernel uses 262144 double-precision work items in groups of 256, C++20,
 -O2 -fno-fast-math and FFMT_BUFFER_SIZE=128. The no-print N control runs
 once per round. Each P (native) or F (ffmt) executable uses one runtime
-predicate for m=0,1,32 after computation and before stores. M prints multiple
-computed fields. I prints the index. E prints the index and one value
-with six scientific fractional digits. DF prints the shortest output; its
-reference is the pinned {fmt} on the host, from the GPU's own result. See `diagnostic_index`
-and `emit_multi` in each [kernel](kernels/) for the selected outputs. There
-is no matching shortest printf case. Record order may vary. Every byte,
-including the newline, must match. Each launch checks every stored value against the host
+predicate for m=0,1,32 after computation and before stores. I prints the
+index, `%d` and `{}`. D prints the index and one value, printf's `%.17g`
+and ffmt's shortest `{}`. E prints the index and one value with six
+scientific fractional digits, `%.6e` and `{:.6e}`. M prints the index and
+two or three computed fields, `%.17g` and `{}`. See `diagnostic_index` and
+`APP_MULTI` in each [kernel](kernels/) for the selected outputs. The
+reference of each printf record is the host's snprintf, and that of each
+ffmt record the pinned {fmt} on the host, both from the GPU's own result.
+P and F print the same bytes for I and E, not for D and M. Record order may
+vary. Every byte, including the newline, must match. Each launch checks every stored value against the host
 calculation with error at most 5e-12 times max(1, absolute reference).
 
 Smoke runs N, MP and MF with one launch per condition; a program passes when
-every launch exits 0 and prints exactly the records it expects. Full runs 22 conditions
+every launch exits 0 and prints exactly the records it expects. Full runs 25 conditions
 per kernel in each of five shuffled rounds. Matched pairs are adjacent with
 2/3 or 3/2 order balance. Each process performs five warm-ups then 30 launches.
 Wall time includes submission through synchronization and stdout flush to
 a regular file. Device events are separate. Copies and validation are
 outside the timed interval. Compare runs from similar nodes and runtimes.
-The shortest and scientific records can differ in length.
+The records of D and M can differ in length between P and F.
 
 Smoke leaves its logs in results/id-ID/application/ (each program's build
 log and each launch's stdout and stderr) and its status lines in

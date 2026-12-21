@@ -30,6 +30,9 @@ from validate import validate_run
 ROOT = Path(__file__).resolve().parents[2]
 SEED = 42
 WARMUPS, TIMED, ROUNDS = 5, 30, 5
+# Makefile.id's APP_FORMAT_CASE: I, D, E and M. printf and ffmt print the same
+# bytes for I and E; D and M compare printf's %.17g with ffmt's shortest {}.
+CASES, SAME_RECORDS = "IDEM", "IE"
 
 
 def require(condition, message):
@@ -44,17 +47,17 @@ def device(ident):
 
 
 def schedule(ident, kernels, counts):
-    rng = random.Random(f"{SEED}/{ident}/format/all-kernels-v1")
+    rng = random.Random(f"{SEED}/{ident}/format/all-kernels-v2")
     orders = {}
-    for key in itertools.product(kernels, "IEM", counts):
+    for key in itertools.product(kernels, CASES, counts):
         bits = [0, 0, 1, 1]
         rng.shuffle(bits)
         orders[key] = bits + [rng.randrange(2)]
     plan = []
     for r in range(ROUNDS):
         for k in rng.sample(list(kernels), len(kernels)):
-            blocks = [[("N", 0)], [("DF", m) for m in counts]]
-            for case, m in itertools.product("IEM", counts):
+            blocks = [[("N", 0)]]
+            for case, m in itertools.product(CASES, counts):
                 pair = [(case + "P", m), (case + "F", m)]
                 if orders[k, case, m][r]:
                     pair.reverse()
@@ -150,7 +153,7 @@ def coverage(rows, names, counts):
         len(rows) == len(got) and got.keys() == want, "Incomplete or duplicate application matrix"
     )
     for (r, k, v, m), row in got.items():
-        if v.endswith("P"):
+        if v.endswith("P") and v[0] in SAME_RECORDS:
             require(
                 row["records_sha256"] == got[r, k, v[0] + "F", m]["records_sha256"],
                 "P/F record mismatch",
@@ -165,7 +168,9 @@ def summarize(got):
             comparisons = {"absolute": values}
             bases = ["N"] if v != "N" else []
             if v.endswith("F"):
-                bases.append("EF" if v == "DF" else v[0] + "P")
+                bases.append(v[0] + "P")
+            if v == "DF":
+                bases.append("EF")
             for b in bases:
                 comparisons[v + "/" + b] = [
                     x / got[r, k, b, 0 if b == "N" else m][metric] for r, x in enumerate(values, 1)
