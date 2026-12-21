@@ -100,6 +100,10 @@ class Applications(unittest.TestCase):
         self.assertEqual(len(ratios), 2)
         for row in ratios:
             self.assertEqual((row["minimum"], row["median"], row["maximum"]), (0.1, 2, 2))
+        differences = [row for row in app.summarize(got) if row["measure"] == "DF-DP"]
+        self.assertEqual(len(differences), 2)
+        for row in differences:
+            self.assertEqual((row["minimum"], row["median"], row["maximum"]), (1, 5, 399))
 
     def test_output_disagreement(self):
         rows = app.schedule("103", ["k"], COUNTS)

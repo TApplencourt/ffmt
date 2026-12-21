@@ -174,6 +174,13 @@ def summarize(got):
                 comparisons[v + "/" + b] = [
                     x / got[r, k, b, 0 if b == "N" else m][metric] for r, x in enumerate(values, 1)
                 ]
+            # The kernels take microseconds: what ffmt adds to the printf a
+            # user would write reads better as time than as a ratio.
+            if v.endswith("F"):
+                b = v[0] + "P"
+                comparisons[v + "-" + b] = [
+                    x - got[r, k, b, m][metric] for r, x in enumerate(values, 1)
+                ]
             for name, series in comparisons.items():
                 yield {
                     "kernel": k,
@@ -199,10 +206,10 @@ def write(out, name, rows, meta):
 def main(ident):
     logs, bins = ROOT / f"results/id-{ident}", ROOT / f"build/id-{ident}/application"
     out, work = logs / "application-full", bins / "full"
-    reference = work / "reference"  # one host reference per kernel (driver.cpp)
+    host = work / "host"  # one input and host reference per kernel (driver.cpp)
     shutil.rmtree(out, ignore_errors=True)
     shutil.rmtree(work, ignore_errors=True)
-    reference.mkdir(parents=True)
+    host.mkdir(parents=True)
     meta, names = environment(ident, logs)
     builds = list(builds_of(bins, logs, names))
     rows = []
@@ -213,7 +220,7 @@ def main(ident):
         program = bins / f"{cell['kernel']}-{cell['variant']}"
         with (folder / "stdout").open("wb") as stdout, (folder / "stderr").open("wb") as stderr:
             subprocess.run(
-                [program, str(cell["m"]), str(WARMUPS), str(TIMED), reference / cell["kernel"]],
+                [program, str(cell["m"]), str(WARMUPS), str(TIMED), host / cell["kernel"]],
                 stdout=stdout,
                 stderr=stderr,
                 cwd=folder,

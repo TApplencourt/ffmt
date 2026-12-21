@@ -106,24 +106,29 @@ static int integer(const char* text, const char* name) {
   return static_cast<int>(value);
 }
 
-// false if the file does not exist; one of another size is an error.
-static bool read_doubles(const std::string& path, std::vector<double>& values) {
+// The host's input and reference, in one file: false if it does not
+// exist; one of another size is an error.
+static bool read_host(const std::string& path, std::vector<double>& input,
+                      std::vector<double>& reference) {
   FILE* file = fopen(path.c_str(), "rb");
   if (!file) return false;
-  size_t got = fread(values.data(), sizeof(double), values.size(), file);
-  bool whole = got == values.size() && fgetc(file) == EOF;
+  bool whole = fread(input.data(), sizeof(double), input.size(), file) == input.size() &&
+               fread(reference.data(), sizeof(double), reference.size(), file) == reference.size() &&
+               fgetc(file) == EOF;
   fclose(file);
-  if (!whole) throw std::runtime_error("Reference file of the wrong size: " + path);
+  if (!whole) throw std::runtime_error("Host file of the wrong size: " + path);
   return true;
 }
 
 // Through a temporary file, so that no process reads a partial one.
-static void write_doubles(const std::string& path, const std::vector<double>& values) {
+static void write_host(const std::string& path, const std::vector<double>& input,
+                       const std::vector<double>& reference) {
   std::string temporary = path + ".tmp";
   FILE* file = fopen(temporary.c_str(), "wb");
   if (!file) throw std::runtime_error("Cannot write " + temporary);
-  size_t put = fwrite(values.data(), sizeof(double), values.size(), file);
-  if (fclose(file) || put != values.size() || std::rename(temporary.c_str(), path.c_str()))
+  bool whole = fwrite(input.data(), sizeof(double), input.size(), file) == input.size() &&
+               fwrite(reference.data(), sizeof(double), reference.size(), file) == reference.size();
+  if (fclose(file) || !whole || std::rename(temporary.c_str(), path.c_str()))
     throw std::runtime_error("Cannot write " + path);
 }
 
@@ -132,29 +137,29 @@ constexpr int n = 262144, block = 256;
 
 int main(int argc, char** argv) try {
   if (argc != 4 && argc != 5)
-    throw std::runtime_error("usage: <emit> <warmups> <repetitions> [reference file]");
+    throw std::runtime_error("usage: <emit> <warmups> <repetitions> [host file]");
   const int emit_count = integer(argv[1], "emit"), warmups = integer(argv[2], "warmups"),
             repetitions = integer(argv[3], "repetitions");
 
   std::vector<double> input(static_cast<size_t>(n) * app::input_count);
   std::vector<double> output(static_cast<size_t>(n) * app::output_count);
   std::vector<double> reference(output.size());
-  // The host reference is the same for every variant of a kernel: run.py
-  // passes one file per kernel, which the first process writes and the
-  // others read, instead of computing it again.
-  const char* reference_file = argc == 5 ? argv[4] : nullptr;
-  const bool cached = reference_file && read_doubles(reference_file, reference);
-  for (int i = 0; i < n; ++i) {
-    app::State state{};
-    app::initialize(state, i);
-    for (int k = 0; k < app::input_count; ++k)
-      input[static_cast<size_t>(k) * n + i] = state.v[k];
-    if (cached) continue;
-    app::compute(state, i);
-    for (int k = 0; k < app::output_count; ++k)
-      reference[static_cast<size_t>(k) * n + i] = state.v[k];
+  // The input and the host reference are the same for every variant of a
+  // kernel: run.py passes one file per kernel, which the first process
+  // writes and the others read, instead of computing them again.
+  const char* host_file = argc == 5 ? argv[4] : nullptr;
+  if (!host_file || !read_host(host_file, input, reference)) {
+    for (int i = 0; i < n; ++i) {
+      app::State state{};
+      app::initialize(state, i);
+      for (int k = 0; k < app::input_count; ++k)
+        input[static_cast<size_t>(k) * n + i] = state.v[k];
+      app::compute(state, i);
+      for (int k = 0; k < app::output_count; ++k)
+        reference[static_cast<size_t>(k) * n + i] = state.v[k];
+    }
+    if (host_file) write_host(host_file, input, reference);
   }
-  if (reference_file && !cached) write_doubles(reference_file, reference);
 
   std::string device_name, runtime_version;
   double* device_input = nullptr;
