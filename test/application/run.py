@@ -34,7 +34,10 @@ SEED = 42
 # the first launch's module load and JIT. lammps_snap gets 200 launches: on
 # A100 it runs at discrete clock levels that switch within a process (7.3 to
 # 10 ms), and 30 launches did not always reach the fast one.
-WARMUPS, TIMED, ROUNDS = 0, 30, 5
+WARMUPS, TIMED = 0, 30
+# APP_ROUNDS: fewer rounds for a quick look; each process costs ~1 s of GPU
+# context and host file whatever its launches.
+ROUNDS = int(os.environ.get("APP_ROUNDS", "5"))
 TIMED_KERNEL = {"lammps_snap": 200}
 
 
@@ -136,6 +139,7 @@ def environment(ident, logs):
         "warmups": WARMUPS,
         "timed": TIMED,
         "timed_kernel": TIMED_KERNEL,
+        "rounds": ROUNDS,
         "work_items": WORK_ITEMS,
     }
     return meta, names
