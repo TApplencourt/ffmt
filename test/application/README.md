@@ -61,7 +61,8 @@ per kernel in each of five shuffled rounds. Matched pairs are adjacent with
 fastest one.
 Wall time includes submission through synchronization and stdout flush to
 a regular file. Device events are separate. Copies and validation are
-outside the timed interval. Compare runs from similar nodes and runtimes.
+outside the timed interval. The first process of each kernel writes
+the host reference to a file, which the others read. Compare runs from similar nodes and runtimes.
 The records of D and M can differ in length between P and F.
 
 Smoke leaves its logs in results/id-ID/application/ (each program's build

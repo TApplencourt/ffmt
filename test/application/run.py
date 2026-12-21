@@ -199,8 +199,10 @@ def write(out, name, rows, meta):
 def main(ident):
     logs, bins = ROOT / f"results/id-{ident}", ROOT / f"build/id-{ident}/application"
     out, work = logs / "application-full", bins / "full"
+    reference = work / "reference"  # one host reference per kernel (driver.cpp)
     shutil.rmtree(out, ignore_errors=True)
     shutil.rmtree(work, ignore_errors=True)
+    reference.mkdir(parents=True)
     meta, names = environment(ident, logs)
     builds = list(builds_of(bins, logs, names))
     rows = []
@@ -211,7 +213,7 @@ def main(ident):
         program = bins / f"{cell['kernel']}-{cell['variant']}"
         with (folder / "stdout").open("wb") as stdout, (folder / "stderr").open("wb") as stderr:
             subprocess.run(
-                [program, str(cell["m"]), str(WARMUPS), str(TIMED)],
+                [program, str(cell["m"]), str(WARMUPS), str(TIMED), reference / cell["kernel"]],
                 stdout=stdout,
                 stderr=stderr,
                 cwd=folder,
