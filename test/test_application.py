@@ -45,16 +45,25 @@ class Applications(unittest.TestCase):
         names = [f"{k}-{v}" for k in KERNELS for v in VARIANTS]
         for ident in ("103", "201", "305"):
             rows = app.schedule(ident, KERNELS, COUNTS)
-            self.assertEqual(len(rows), 625)
+            self.assertEqual(len(rows), 825)
+            # The spread condition: 32 records, one per wavefront, P and F of each case.
+            spread = [x for x in rows if x["stride"] == app.SPREAD]
+            self.assertEqual(len(spread), 200)
+            self.assertTrue(all(x["m"] == 32 and x["variant"] != "N" for x in spread))
             first = {}
             for i, x in enumerate(rows):
                 x["records_sha256"] = "same"
                 v = x["variant"]
                 if v.endswith("P"):
-                    key = x["kernel"], v[0], x["m"]
+                    key = x["kernel"], v[0], x["m"], x["stride"]
 
                     def matches(y, key=key):
-                        return (y["kernel"], y["variant"], y["m"]) == (key[0], key[1] + "F", key[2])
+                        return (y["kernel"], y["variant"], y["m"], y["stride"]) == (
+                            key[0],
+                            key[1] + "F",
+                            key[2],
+                            key[3],
+                        )
 
                     before = i > 0 and matches(rows[i - 1])
                     self.assertTrue(before or (i + 1 < len(rows) and matches(rows[i + 1])))
@@ -95,7 +104,7 @@ class Applications(unittest.TestCase):
                 ("EF", scientific),
                 ("DF", shortest),
             ):
-                got[r, "warpx_boris", variant, 0] = {"wall_ms": duration, "device_ms": duration}
+                got[r, "warpx_boris", variant, 0, 1] = {"wall_ms": duration, "device_ms": duration}
         ratios = [row for row in app.summarize(got) if row["measure"] == "DF/EF"]
         self.assertEqual(len(ratios), 2)
         for row in ratios:

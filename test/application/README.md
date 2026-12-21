@@ -44,7 +44,10 @@ the smoke runs, 4194304 in the full runs, a grid that fills each GPU (at
 262144 the MI300X grid fills at most ~42% of its wave slots). C++20,
 -O2 -fno-fast-math and FFMT_BUFFER_SIZE=128. The no-print N control runs
 once per round. Each P (native) or F (ffmt) executable uses one runtime
-predicate for m=0,1,32 after computation and before stores. I prints the
+predicate for m=0,1,32 after computation and before stores: the work
+items 0 to m-1, in one wavefront, and once more for m=32 the work items 0,
+64, 128, ..., one per wavefront (the `stride` column), as the printing work
+items of an application are rarely contiguous. I prints the
 index, `%d` and `{}`. D prints the index and one value, printf's `%.17g`
 and ffmt's shortest `{}`. E prints the index and one value with six
 scientific fractional digits, `%.6e` and `{:.6e}`. M prints the index and
@@ -57,7 +60,7 @@ vary. Every byte, including the newline, must match. The first launch checks eve
 calculation with error at most 5e-12 times max(1, absolute reference).
 
 Smoke runs N, MP and MF with one launch per condition; a program passes when
-every launch exits 0 and prints exactly the records it expects. Full runs 25 conditions
+every launch exits 0 and prints exactly the records it expects. Full runs 33 conditions
 per kernel in each of five shuffled rounds. Matched pairs are adjacent with
 2/3 or 3/2 order balance. Each process performs 200 launches, without warm-up, and its time is the
 fastest one.

@@ -41,6 +41,15 @@ WORK_ITEMS = 4194304
 # Makefile.id's APP_FORMAT_CASE: I, D, E and M. printf and ffmt print the same
 # bytes for I and E; D and M compare printf's %.17g with ffmt's shortest {}.
 CASES, SAME_RECORDS = "IDEM", "IE"
+# The most records once more, one per wavefront (driver.cpp's stride): the
+# printing work items of an application are rarely contiguous, and printing
+# costs per wavefront that prints.
+SPREAD = 64
+
+
+def conditions(counts):
+    """(records, stride) of the P and F processes."""
+    return [(m, 1) for m in counts] + [(max(counts), SPREAD)]
 
 
 def require(condition, message):
@@ -55,25 +64,32 @@ def device(ident):
 
 
 def schedule(ident, kernels, counts):
-    rng = random.Random(f"{SEED}/{ident}/format/all-kernels-v2")
+    rng = random.Random(f"{SEED}/{ident}/format/all-kernels-v3")
     orders = {}
-    for key in itertools.product(kernels, CASES, counts):
+    for key in itertools.product(kernels, CASES, conditions(counts)):
         bits = [0, 0, 1, 1]
         rng.shuffle(bits)
         orders[key] = bits + [rng.randrange(2)]
     plan = []
     for r in range(ROUNDS):
         for k in rng.sample(list(kernels), len(kernels)):
-            blocks = [[("N", 0)]]
-            for case, m in itertools.product(CASES, counts):
-                pair = [(case + "P", m), (case + "F", m)]
-                if orders[k, case, m][r]:
+            blocks = [[("N", (0, 1))]]
+            for case, c in itertools.product(CASES, conditions(counts)):
+                pair = [(case + "P", c), (case + "F", c)]
+                if orders[k, case, c][r]:
                     pair.reverse()
                 blocks.append(pair)
             rng.shuffle(blocks)
-            for variant, m in itertools.chain.from_iterable(blocks):
+            for variant, (m, s) in itertools.chain.from_iterable(blocks):
                 plan.append(
-                    {"seq": len(plan) + 1, "round": r + 1, "kernel": k, "variant": variant, "m": m}
+                    {
+                        "seq": len(plan) + 1,
+                        "round": r + 1,
+                        "kernel": k,
+                        "variant": variant,
+                        "m": m,
+                        "stride": s,
+                    }
                 )
     return plan
 
@@ -149,28 +165,28 @@ def check_process(meta, cell, folder):
 
 def coverage(rows, names, counts):
     want = {
-        (r, k, v, m)
+        (r, k, v, m, s)
         for r in range(1, ROUNDS + 1)
         for k, v in (name.split("-") for name in names)
-        for m in ((0,) if v == "N" else counts)
+        for m, s in ([(0, 1)] if v == "N" else conditions(counts))
     }
-    got = {(x["round"], x["kernel"], x["variant"], x["m"]): x for x in rows}
+    got = {(x["round"], x["kernel"], x["variant"], x["m"], x["stride"]): x for x in rows}
     require(
         len(rows) == len(got) and got.keys() == want, "Incomplete or duplicate application matrix"
     )
-    for (r, k, v, m), row in got.items():
+    for (r, k, v, m, s), row in got.items():
         if v.endswith("P") and v[0] in SAME_RECORDS:
             require(
-                row["records_sha256"] == got[r, k, v[0] + "F", m]["records_sha256"],
+                row["records_sha256"] == got[r, k, v[0] + "F", m, s]["records_sha256"],
                 "P/F record mismatch",
             )
     return got
 
 
 def summarize(got):
-    for k, v, m in sorted({key[1:] for key in got}):
+    for k, v, m, s in sorted({key[1:] for key in got}):
         for metric in ("wall_ms", "device_ms"):
-            values = [got[r, k, v, m][metric] for r in range(1, ROUNDS + 1)]
+            values = [got[r, k, v, m, s][metric] for r in range(1, ROUNDS + 1)]
             comparisons = {"absolute": values}
             bases = ["N"] if v != "N" else []
             if v.endswith("F"):
@@ -179,20 +195,22 @@ def summarize(got):
                 bases.append("EF")
             for b in bases:
                 comparisons[v + "/" + b] = [
-                    x / got[r, k, b, 0 if b == "N" else m][metric] for r, x in enumerate(values, 1)
+                    x / got[(r, k, b, 0, 1) if b == "N" else (r, k, b, m, s)][metric]
+                    for r, x in enumerate(values, 1)
                 ]
             # The kernels take microseconds: what ffmt adds to the printf a
             # user would write reads better as time than as a ratio.
             if v.endswith("F"):
                 b = v[0] + "P"
                 comparisons[v + "-" + b] = [
-                    x - got[r, k, b, m][metric] for r, x in enumerate(values, 1)
+                    x - got[r, k, b, m, s][metric] for r, x in enumerate(values, 1)
                 ]
             for name, series in comparisons.items():
                 yield {
                     "kernel": k,
                     "variant": v,
                     "m": m,
+                    "stride": s,
                     "scope": metric,
                     "measure": name,
                     "median": statistics.median(series),
@@ -235,6 +253,7 @@ def main(ident):
                         str(TIMED),
                         str(WORK_ITEMS),
                         Path(host) / cell["kernel"],
+                        str(cell["stride"]),
                     ],
                     stdout=stdout,
                     stderr=stderr,

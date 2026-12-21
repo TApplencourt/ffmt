@@ -60,8 +60,10 @@ using AppDeviceProperties = hipDeviceProp_t;
 
 #include "formats.hpp"
 
+// The work items i = 0, stride, 2 * stride, ... print, emit_count of them:
+// stride 1 keeps them in one wavefront, 64 puts each in its own on every GPU.
 APP_HD inline void work_item(const double* input, double* output,
-                             int n, int emit_count, int i) {
+                             int n, int emit_count, int stride, int i) {
   if (i >= n) return;
   app::State state{};
   for (int k = 0; k < app::input_count; ++k)
@@ -69,15 +71,16 @@ APP_HD inline void work_item(const double* input, double* output,
   app::compute(state, i);
   // Keep the numerical outputs live across the diagnostic, as when inspecting
   // an intermediate value before committing it to the application's arrays.
-  if (i < emit_count) app::emit_record(state, i);
+  if (i % stride == 0 && i / stride < emit_count) app::emit_record(state, i);
   for (int k = 0; k < app::output_count; ++k)
     output[static_cast<size_t>(k) * n + i] = state.v[k];
 }
 
 #if APP_BACKEND == 1 || APP_BACKEND == 2
-__global__ void app_kernel(const double* input, double* output, int n, int emit_count) {
+__global__ void app_kernel(const double* input, double* output, int n, int emit_count,
+                           int stride) {
   int i = static_cast<int>(blockIdx.x * blockDim.x + threadIdx.x);
-  work_item(input, output, n, emit_count, i);
+  work_item(input, output, n, emit_count, stride, i);
 }
 static void gpu_check(APP_GPU(Error_t) error) {
   if (error != APP_GPU(Success))
@@ -138,13 +141,16 @@ static void write_host(const std::string& path, const std::vector<double>& input
 constexpr int smoke_work_items = 262144, block = 256;
 
 int main(int argc, char** argv) try {
-  if (argc < 4 || argc > 6)
+  if (argc < 4 || argc > 7)
     throw std::runtime_error(
-        "usage: <emit> <warmups> <repetitions> [<work items> [<host file>]]");
+        "usage: <emit> <warmups> <repetitions> [<work items> [<host file> [<stride>]]]");
   const int emit_count = integer(argv[1], "emit"), warmups = integer(argv[2], "warmups"),
             repetitions = integer(argv[3], "repetitions");
   const int n = argc > 4 ? integer(argv[4], "work items", 1L << 26) : smoke_work_items;
   if (n == 0 || n % block) throw std::runtime_error("Work items must be a multiple of 256");
+  const int stride = argc == 7 ? integer(argv[6], "stride", 1L << 20) : 1;
+  if (stride == 0 || static_cast<long>(emit_count) * stride > n)
+    throw std::runtime_error("Invalid stride");
 
   std::vector<double> input(static_cast<size_t>(n) * app::input_count);
   std::vector<double> output(static_cast<size_t>(n) * app::output_count);
@@ -217,7 +223,8 @@ int main(int argc, char** argv) try {
     double device_ms;
 #if APP_BACKEND == 1 || APP_BACKEND == 2
     gpu_check(APP_GPU(EventRecord)(start_event));
-    app_kernel<<<(n + block - 1) / block, block>>>(device_input, device_output, n, emit_count);
+    app_kernel<<<(n + block - 1) / block, block>>>(device_input, device_output, n, emit_count,
+                                                     stride);
     gpu_check(APP_GPU(GetLastError)());
     gpu_check(APP_GPU(EventRecord)(stop_event));
     gpu_check(APP_GPU(DeviceSynchronize)());
@@ -226,7 +233,7 @@ int main(int argc, char** argv) try {
     auto event = queue.parallel_for<class AppSyclKernel>(
         sycl::nd_range<1>{sycl::range<1>{global_size}, sycl::range<1>{static_cast<size_t>(block)}},
         [=](sycl::nd_item<1> item) {
-          work_item(device_input, device_output, n, emit_count,
+          work_item(device_input, device_output, n, emit_count, stride,
                     static_cast<int>(item.get_global_linear_id()));
         });
     event.wait_and_throw();
@@ -264,7 +271,7 @@ int main(int argc, char** argv) try {
             trial, wall_ms, device_ms, max_scaled_error);
     bool first = true;
     if constexpr (APP_METHOD != 0) {
-      for (int i = 0; i < emit_count; ++i) {
+      for (int i = 0; i < emit_count * stride; i += stride) {
         app::State state{};
         for (int k = 0; k < app::input_count; ++k)
           state.v[k] = input[static_cast<size_t>(k)*n+i];
