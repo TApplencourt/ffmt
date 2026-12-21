@@ -60,8 +60,10 @@ using AppDeviceProperties = hipDeviceProp_t;
 
 #include "formats.hpp"
 
+// The work items i = 0, stride, 2 * stride, ... print, emit_count of them:
+// stride 1 keeps them in one wavefront, 64 puts each in its own on every GPU.
 APP_HD inline void work_item(const double* input, double* output,
-                             int n, int emit_count, int i) {
+                             int n, int emit_count, int stride, int i) {
   if (i >= n) return;
   app::State state{};
   for (int k = 0; k < app::input_count; ++k)
@@ -69,15 +71,16 @@ APP_HD inline void work_item(const double* input, double* output,
   app::compute(state, i);
   // Keep the numerical outputs live across the diagnostic, as when inspecting
   // an intermediate value before committing it to the application's arrays.
-  if (i < emit_count) app::emit_record(state, i);
+  if (i % stride == 0 && i / stride < emit_count) app::emit_record(state, i);
   for (int k = 0; k < app::output_count; ++k)
     output[static_cast<size_t>(k) * n + i] = state.v[k];
 }
 
 #if APP_BACKEND == 1 || APP_BACKEND == 2
-__global__ void app_kernel(const double* input, double* output, int n, int emit_count) {
+__global__ void app_kernel(const double* input, double* output, int n, int emit_count,
+                           int stride) {
   int i = static_cast<int>(blockIdx.x * blockDim.x + threadIdx.x);
-  work_item(input, output, n, emit_count, i);
+  work_item(input, output, n, emit_count, stride, i);
 }
 static void gpu_check(APP_GPU(Error_t) error) {
   if (error != APP_GPU(Success))
@@ -98,33 +101,92 @@ static void json_string(const std::string& value) {
   fputc('"', stderr);
 }
 
-static int integer(const char* text, const char* name) {
+static int integer(const char* text, const char* name, long most = 1000) {
   char* end = nullptr;
   long value = std::strtol(text, &end, 10);
-  if (!*text || *end || value < 0 || value > 1000)
+  if (!*text || *end || value < 0 || value > most)
     throw std::runtime_error(std::string("Invalid ") + name);
   return static_cast<int>(value);
 }
 
-// test/application/README.md: the protocol's sizes.
-constexpr int n = 262144, block = 256;
+// "0,1,32": a comma-separated list of integers.
+static std::vector<int> integers(const char* text, const char* name, long most) {
+  std::vector<int> values;
+  std::string all(text);
+  for (size_t start = 0, end; start <= all.size(); start = end + 1) {
+    end = std::min(all.find(',', start), all.size());
+    values.push_back(integer(all.substr(start, end - start).c_str(), name, most));
+  }
+  return values;
+}
+
+// The host's input and reference, in one file: false if it does not
+// exist; one of another size is an error.
+static bool read_host(const std::string& path, std::vector<double>& input,
+                      std::vector<double>& reference) {
+  FILE* file = fopen(path.c_str(), "rb");
+  if (!file) return false;
+  bool whole = fread(input.data(), sizeof(double), input.size(), file) == input.size() &&
+               fread(reference.data(), sizeof(double), reference.size(), file) == reference.size() &&
+               fgetc(file) == EOF;
+  fclose(file);
+  if (!whole) throw std::runtime_error("Host file of the wrong size: " + path);
+  return true;
+}
+
+// Through a temporary file, so that no process reads a partial one.
+static void write_host(const std::string& path, const std::vector<double>& input,
+                       const std::vector<double>& reference) {
+  std::string temporary = path + ".tmp";
+  FILE* file = fopen(temporary.c_str(), "wb");
+  if (!file) throw std::runtime_error("Cannot write " + temporary);
+  bool whole = fwrite(input.data(), sizeof(double), input.size(), file) == input.size() &&
+               fwrite(reference.data(), sizeof(double), reference.size(), file) == reference.size();
+  if (fclose(file) || !whole || std::rename(temporary.c_str(), path.c_str()))
+    throw std::runtime_error("Cannot write " + path);
+}
+
+// test/application/README.md: the protocol's sizes. The smoke runs take
+// the default work items; run.py passes the full runs' grid, large enough to
+// fill the GPU, so that the registers a print adds can cost occupancy.
+constexpr int smoke_work_items = 262144, block = 256;
 
 int main(int argc, char** argv) try {
-  if (argc != 4) throw std::runtime_error("usage: <emit> <warmups> <repetitions>");
-  const int emit_count = integer(argv[1], "emit"), warmups = integer(argv[2], "warmups"),
-            repetitions = integer(argv[3], "repetitions");
+  // <emits> and <strides> are lists, one condition each: the process runs
+  // <warmups> + <repetitions> launches of each in turn (run.py passes every
+  // condition of every round: one GPU context and host file for them all).
+  if (argc < 4 || argc > 7)
+    throw std::runtime_error(
+        "usage: <emits> <warmups> <repetitions> [<work items> [<host file> [<strides>]]]");
+  const std::vector<int> emits = integers(argv[1], "emit", 1000);
+  const int warmups = integer(argv[2], "warmups"), repetitions = integer(argv[3], "repetitions");
+  const int n = argc > 4 ? integer(argv[4], "work items", 1L << 26) : smoke_work_items;
+  if (n == 0 || n % block) throw std::runtime_error("Work items must be a multiple of 256");
+  const std::vector<int> strides =
+      argc == 7 ? integers(argv[6], "stride", 1L << 20) : std::vector<int>(emits.size(), 1);
+  if (strides.size() != emits.size()) throw std::runtime_error("One stride per emit count");
+  for (size_t c = 0; c < emits.size(); ++c)
+    if (strides[c] == 0 || static_cast<long>(emits[c]) * strides[c] > n)
+      throw std::runtime_error("Invalid stride");
 
   std::vector<double> input(static_cast<size_t>(n) * app::input_count);
   std::vector<double> output(static_cast<size_t>(n) * app::output_count);
   std::vector<double> reference(output.size());
-  for (int i = 0; i < n; ++i) {
-    app::State state{};
-    app::initialize(state, i);
-    for (int k = 0; k < app::input_count; ++k)
-      input[static_cast<size_t>(k) * n + i] = state.v[k];
-    app::compute(state, i);
-    for (int k = 0; k < app::output_count; ++k)
-      reference[static_cast<size_t>(k) * n + i] = state.v[k];
+  // The input and the host reference are the same for every variant of a
+  // kernel: run.py passes one file per kernel, which the first process
+  // writes and the others read, instead of computing them again.
+  const char* host_file = argc >= 6 ? argv[5] : nullptr;
+  if (!host_file || !read_host(host_file, input, reference)) {
+    for (int i = 0; i < n; ++i) {
+      app::State state{};
+      app::initialize(state, i);
+      for (int k = 0; k < app::input_count; ++k)
+        input[static_cast<size_t>(k) * n + i] = state.v[k];
+      app::compute(state, i);
+      for (int k = 0; k < app::output_count; ++k)
+        reference[static_cast<size_t>(k) * n + i] = state.v[k];
+    }
+    if (host_file) write_host(host_file, input, reference);
   }
 
   std::string device_name, runtime_version;
@@ -167,14 +229,21 @@ int main(int argc, char** argv) try {
   fputs("}\n", stderr);
 
   using clock = std::chrono::steady_clock;
-  for (int trial = 0; trial < warmups + repetitions; ++trial) {
+  // Every launch computes the same outputs: the first one's are copied back
+  // and checked, and give every launch's expected records. Checking each of
+  // 4194304 work items after each launch took most of a process's time.
+  double max_scaled_error = 0;
+  const int per_condition = warmups + repetitions;
+  for (int trial = 0; trial < per_condition * static_cast<int>(emits.size()); ++trial) {
+    const int emit_count = emits[trial / per_condition], stride = strides[trial / per_condition];
     fprintf(stdout, "APP_BEGIN %d\n", trial);
     if (fflush(stdout)) throw std::runtime_error("stdout flush failed");
     auto wall_start = clock::now();
     double device_ms;
 #if APP_BACKEND == 1 || APP_BACKEND == 2
     gpu_check(APP_GPU(EventRecord)(start_event));
-    app_kernel<<<(n + block - 1) / block, block>>>(device_input, device_output, n, emit_count);
+    app_kernel<<<(n + block - 1) / block, block>>>(device_input, device_output, n, emit_count,
+                                                     stride);
     gpu_check(APP_GPU(GetLastError)());
     gpu_check(APP_GPU(EventRecord)(stop_event));
     gpu_check(APP_GPU(DeviceSynchronize)());
@@ -183,7 +252,7 @@ int main(int argc, char** argv) try {
     auto event = queue.parallel_for<class AppSyclKernel>(
         sycl::nd_range<1>{sycl::range<1>{global_size}, sycl::range<1>{static_cast<size_t>(block)}},
         [=](sycl::nd_item<1> item) {
-          work_item(device_input, device_output, n, emit_count,
+          work_item(device_input, device_output, n, emit_count, stride,
                     static_cast<int>(item.get_global_linear_id()));
         });
     event.wait_and_throw();
@@ -197,16 +266,16 @@ int main(int argc, char** argv) try {
     float elapsed = 0;
     gpu_check(APP_GPU(EventElapsedTime)(&elapsed, start_event, stop_event));
     device_ms = elapsed;
-    gpu_check(APP_GPU(Memcpy)(output.data(), device_output, output_bytes,
-                             APP_GPU(MemcpyDeviceToHost)));
+    if (trial == 0)
+      gpu_check(APP_GPU(Memcpy)(output.data(), device_output, output_bytes,
+                               APP_GPU(MemcpyDeviceToHost)));
 #elif APP_BACKEND == 3
     auto event_start = event.get_profiling_info<sycl::info::event_profiling::command_start>();
     auto event_end = event.get_profiling_info<sycl::info::event_profiling::command_end>();
     device_ms = static_cast<double>(event_end-event_start)*1e-6;
-    queue.memcpy(output.data(), device_output, output_bytes).wait_and_throw();
+    if (trial == 0) queue.memcpy(output.data(), device_output, output_bytes).wait_and_throw();
 #endif
-    double max_scaled_error = 0;
-    for (size_t k = 0; k < output.size(); ++k) {
+    for (size_t k = 0; trial == 0 && k < output.size(); ++k) {
       double actual = output[k], expected = reference[k];
       if (!std::isfinite(actual) || !std::isfinite(expected))
         throw std::runtime_error("Nonfinite numerical result");
@@ -216,12 +285,13 @@ int main(int argc, char** argv) try {
       if (difference > 5e-12*scale)
         throw std::runtime_error("Numerical result differs from host reference");
     }
-    fprintf(stderr, "APP_JSON {\"kind\":\"trial\",\"trial\":%d,\"wall_ms\":%.17g,"
-                    "\"device_ms\":%.17g,\"max_scaled_error\":%.17g,\"expected_records\":[",
-            trial, wall_ms, device_ms, max_scaled_error);
+    fprintf(stderr, "APP_JSON {\"kind\":\"trial\",\"trial\":%d,\"m\":%d,\"stride\":%d,"
+                    "\"wall_ms\":%.17g,\"device_ms\":%.17g,\"max_scaled_error\":%.17g,"
+                    "\"expected_records\":[",
+            trial, emit_count, stride, wall_ms, device_ms, max_scaled_error);
     bool first = true;
     if constexpr (APP_METHOD != 0) {
-      for (int i = 0; i < emit_count; ++i) {
+      for (int i = 0; i < emit_count * stride; i += stride) {
         app::State state{};
         for (int k = 0; k < app::input_count; ++k)
           state.v[k] = input[static_cast<size_t>(k)*n+i];

@@ -138,14 +138,7 @@ APP_UNROLL
   for (int k = 0; k < 18; ++k) s.v[k] = result.v[k];
 }
 
-APP_HD inline void emit_multi(const State &s, int i) {
-  APP_PRINT("APP id=%d u00r=%.6e u00i=%.6e u11r=%.6e\n",
-            "APP id={} u00r={:.6e} u00i={:.6e} u11r={:.6e}\n", i,
-            s.v[0], s.v[1], s.v[8]);
-}
-
-inline int expected_multi(char *dst, std::size_t cap, const State &s, int i) {
-  return std::snprintf(dst, cap,
-                       "APP id=%d u00r=%.6e u00i=%.6e u11r=%.6e\n", i,
-                       s.v[0], s.v[1], s.v[8]);
-}
+// The multi-field record M (formats.hpp): printf's format, ffmt's, the arguments.
+#define APP_MULTI(P, s, i) \
+  P("APP id=%d u00r=%.17g u00i=%.17g u11r=%.17g\n", \
+    "APP id={} u00r={} u00i={} u11r={}\n", i, (s).v[0], (s).v[1], (s).v[8])

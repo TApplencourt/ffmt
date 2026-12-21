@@ -223,7 +223,7 @@ ifdef FFMT_APPLICATION
 APP_KERNELS  := warpx_boris mfem_jacobi quda_gauge dftfe_density lammps_snap
 APP_SMOKE    := N MP MF
 APP_EMITS    := 0 1 32
-APP_VARIANTS := $(if $(filter application-full,$(MAKECMDGOALS)),$(APP_SMOKE) IP IF EP EF DF,$(APP_SMOKE))
+APP_VARIANTS := $(if $(filter application-full,$(MAKECMDGOALS)),$(APP_SMOKE) IP IF DP DF EP EF,$(APP_SMOKE))
 APP_NAMES    := $(foreach k,$(APP_KERNELS),$(foreach v,$(APP_VARIANTS),$(k)-$(v)))
 APP_DONE     := $(patsubst %,$(OUT)/application/%.build,$(APP_NAMES))
 # test/application/formats.hpp and driver.cpp: APP_KERNEL (its header),
@@ -233,9 +233,10 @@ APP_DEFS_MP := -DAPP_METHOD=1 -DAPP_FORMAT_CASE=3
 APP_DEFS_MF := -DAPP_METHOD=2 -DAPP_FORMAT_CASE=3
 APP_DEFS_IP := -DAPP_METHOD=1 -DAPP_FORMAT_CASE=0
 APP_DEFS_IF := -DAPP_METHOD=2 -DAPP_FORMAT_CASE=0
+APP_DEFS_DF := -DAPP_METHOD=2 -DAPP_FORMAT_CASE=1
+APP_DEFS_DP := -DAPP_METHOD=1 -DAPP_FORMAT_CASE=1
 APP_DEFS_EP := -DAPP_METHOD=1 -DAPP_FORMAT_CASE=2
 APP_DEFS_EF := -DAPP_METHOD=2 -DAPP_FORMAT_CASE=2
-APP_DEFS_DF := -DAPP_METHOD=2 -DAPP_FORMAT_CASE=1
 APP_SRCS    := $(wildcard test/application/*.cpp test/application/*.hpp test/application/kernels/*.hpp)
 
 # The compile's wall time goes to <name>.seconds, for run.py's builds.csv (bash's
@@ -250,6 +251,9 @@ $(OUT)/application/%.build: $(APP_SRCS) include/ffmt/base.hpp $(FMT_PIN) $(SETUP
 
 .PHONY: application
 application: config $(APP_DONE)
+	@# test/run_id.sh removed $(LOGS)/application; builds that are up to date
+	@# do not make it again.
+	@mkdir -p $(LOGS)/application
 	@cp $(APP_DONE:.build=.build.log) $(LOGS)/application/
 	@cat $(APP_DONE) | tee $(LOGS)/application.log
 

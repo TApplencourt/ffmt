@@ -13,6 +13,7 @@ sys.path.pop(0)
 # Shaped like what Makefile.id builds (APP_KERNELS, APP_EMITS).
 KERNELS = ("warpx_boris", "mfem_jacobi", "quda_gauge", "dftfe_density", "lammps_snap")
 COUNTS = (0, 1, 32)
+VARIANTS = ("N", "MP", "MF", "IP", "IF", "DP", "DF", "EP", "EF")
 
 
 class Applications(unittest.TestCase):
@@ -40,27 +41,27 @@ class Applications(unittest.TestCase):
             self.assertRegex(header.read_text(), r"https://github.com/[^ ]+/blob/[0-9a-f]{40}/")
             self.assertIn("SPDX-License-Identifier:", header.read_text())
 
-    def test_plan(self):
-        names = [
-            f"{k}-{v}" for k in KERNELS for v in ("N", "MP", "MF", "IP", "IF", "EP", "EF", "DF")
+    @staticmethod
+    def conditions(plan):
+        """The rows run.py makes of a plan: one per round and condition."""
+        return [
+            dict(**cell, round=r, m=m, stride=s, records_sha256="same")
+            for cell in plan
+            for r, m, s in app.runs(cell["variant"], COUNTS)
         ]
+
+    def test_plan(self):
+        names = [f"{k}-{v}" for k in KERNELS for v in VARIANTS]
         for ident in ("103", "201", "305"):
-            rows = app.schedule(ident, KERNELS, COUNTS)
-            self.assertEqual(len(rows), 550)
-            first = {}
-            for i, x in enumerate(rows):
-                x["records_sha256"] = "same"
-                v = x["variant"]
-                if v.endswith("P"):
-                    key = x["kernel"], v[0], x["m"]
-
-                    def matches(y, key=key):
-                        return (y["kernel"], y["variant"], y["m"]) == (key[0], key[1] + "F", key[2])
-
-                    before = i > 0 and matches(rows[i - 1])
-                    self.assertTrue(before or (i + 1 < len(rows) and matches(rows[i + 1])))
-                    first[key] = first.get(key, 0) + int(before)
-            self.assertTrue(all(n in (2, 3) for n in first.values()))
+            plan = app.schedule(ident, names)
+            # One process per program, each running all its conditions.
+            self.assertEqual(sorted(f"{x['kernel']}-{x['variant']}" for x in plan), sorted(names))
+            rows = self.conditions(plan)
+            self.assertEqual(len(rows), 825)
+            # The spread condition: 32 records, one per wavefront, P and F of each case.
+            spread = [x for x in rows if x["stride"] == app.SPREAD]
+            self.assertEqual(len(spread), 200)
+            self.assertTrue(all(x["m"] == 32 and x["variant"] != "N" for x in spread))
             app.coverage(rows, names, COUNTS)
             for invalid in (rows[:-1], rows + [rows[0]]):
                 with self.assertRaises(ValueError):
@@ -89,17 +90,31 @@ class Applications(unittest.TestCase):
         for r, (shortest, scientific) in enumerate(
             [(2, 1), (4, 2), (6, 6), (10, 100), (400, 200)], 1
         ):
-            for variant, duration in (("N", 1), ("EP", 1), ("EF", scientific), ("DF", shortest)):
-                got[r, "warpx_boris", variant, 0] = {"wall_ms": duration, "device_ms": duration}
+            for variant, duration in (
+                ("N", 1),
+                ("DP", 1),
+                ("EP", 1),
+                ("EF", scientific),
+                ("DF", shortest),
+            ):
+                got[r, "warpx_boris", variant, 0, 1] = {"wall_ms": duration, "device_ms": duration}
         ratios = [row for row in app.summarize(got) if row["measure"] == "DF/EF"]
         self.assertEqual(len(ratios), 2)
         for row in ratios:
             self.assertEqual((row["minimum"], row["median"], row["maximum"]), (0.1, 2, 2))
+        differences = [row for row in app.summarize(got) if row["measure"] == "DF-DP"]
+        self.assertEqual(len(differences), 2)
+        for row in differences:
+            self.assertEqual((row["minimum"], row["median"], row["maximum"]), (1, 5, 399))
 
     def test_output_disagreement(self):
-        rows = app.schedule("103", ["k"], COUNTS)
+        names = [f"k-{v}" for v in VARIANTS]
+        rows = self.conditions(app.schedule("103", names))
         for x in rows:
             x["records_sha256"] = x["variant"]
-        names = [f"k-{v}" for v in ("N", "MP", "MF", "IP", "IF", "EP", "EF", "DF")]
         with self.assertRaisesRegex(ValueError, "P/F record mismatch"):
             app.coverage(rows, names, COUNTS)
+        # D and M: printf's %.17g and ffmt's shortest differ by design.
+        for x in rows:
+            x["records_sha256"] = x["variant"] if x["variant"][0] in "DM" else "same"
+        app.coverage(rows, names, COUNTS)
