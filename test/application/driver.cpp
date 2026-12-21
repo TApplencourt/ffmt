@@ -98,10 +98,10 @@ static void json_string(const std::string& value) {
   fputc('"', stderr);
 }
 
-static int integer(const char* text, const char* name) {
+static int integer(const char* text, const char* name, long most = 1000) {
   char* end = nullptr;
   long value = std::strtol(text, &end, 10);
-  if (!*text || *end || value < 0 || value > 1000)
+  if (!*text || *end || value < 0 || value > most)
     throw std::runtime_error(std::string("Invalid ") + name);
   return static_cast<int>(value);
 }
@@ -132,14 +132,19 @@ static void write_host(const std::string& path, const std::vector<double>& input
     throw std::runtime_error("Cannot write " + path);
 }
 
-// test/application/README.md: the protocol's sizes.
-constexpr int n = 262144, block = 256;
+// test/application/README.md: the protocol's sizes. The smoke runs take
+// the default work items; run.py passes the full runs' grid, large enough to
+// fill the GPU, so that the registers a print adds can cost occupancy.
+constexpr int smoke_work_items = 262144, block = 256;
 
 int main(int argc, char** argv) try {
-  if (argc != 4 && argc != 5)
-    throw std::runtime_error("usage: <emit> <warmups> <repetitions> [host file]");
+  if (argc < 4 || argc > 6)
+    throw std::runtime_error(
+        "usage: <emit> <warmups> <repetitions> [<work items> [<host file>]]");
   const int emit_count = integer(argv[1], "emit"), warmups = integer(argv[2], "warmups"),
             repetitions = integer(argv[3], "repetitions");
+  const int n = argc > 4 ? integer(argv[4], "work items", 1L << 26) : smoke_work_items;
+  if (n == 0 || n % block) throw std::runtime_error("Work items must be a multiple of 256");
 
   std::vector<double> input(static_cast<size_t>(n) * app::input_count);
   std::vector<double> output(static_cast<size_t>(n) * app::output_count);
@@ -147,7 +152,7 @@ int main(int argc, char** argv) try {
   // The input and the host reference are the same for every variant of a
   // kernel: run.py passes one file per kernel, which the first process
   // writes and the others read, instead of computing them again.
-  const char* host_file = argc == 5 ? argv[4] : nullptr;
+  const char* host_file = argc == 6 ? argv[5] : nullptr;
   if (!host_file || !read_host(host_file, input, reference)) {
     for (int i = 0; i < n; ++i) {
       app::State state{};

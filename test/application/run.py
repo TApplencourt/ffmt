@@ -33,6 +33,9 @@ SEED = 42
 # No warm-up: a process's time is its fastest launch, the overhead without
 # the first launch's module load and JIT.
 WARMUPS, TIMED, ROUNDS = 0, 30, 5
+# 16x the smoke runs' 262144: at 262144 the MI300X grid (4096 waves) fills at
+# most ~42% of its 304 CUs x 32 wave slots, and occupancy could not matter.
+WORK_ITEMS = 4194304
 # Makefile.id's APP_FORMAT_CASE: I, D, E and M. printf and ffmt print the same
 # bytes for I and E; D and M compare printf's %.17g with ffmt's shortest {}.
 CASES, SAME_RECORDS = "IDEM", "IE"
@@ -107,6 +110,7 @@ def environment(ident, logs):
         "seed": SEED,
         "warmups": WARMUPS,
         "timed": TIMED,
+        "work_items": WORK_ITEMS,
     }
     return meta, names
 
@@ -227,6 +231,7 @@ def main(ident):
                         str(cell["m"]),
                         str(WARMUPS),
                         str(TIMED),
+                        str(WORK_ITEMS),
                         Path(host) / cell["kernel"],
                     ],
                     stdout=stdout,

@@ -39,7 +39,9 @@ regression thresholds; a missing or incorrect run fails the job.
 
 ## Protocol and columns
 
-Each kernel uses 262144 double-precision work items in groups of 256, C++20,
+Each kernel uses double-precision work items in groups of 256: 262144 in
+the smoke runs, 4194304 in the full runs, a grid that fills each GPU (at
+262144 the MI300X grid fills at most ~42% of its wave slots). C++20,
 -O2 -fno-fast-math and FFMT_BUFFER_SIZE=128. The no-print N control runs
 once per round. Each P (native) or F (ffmt) executable uses one runtime
 predicate for m=0,1,32 after computation and before stores. I prints the
