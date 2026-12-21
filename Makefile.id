@@ -251,6 +251,9 @@ $(OUT)/application/%.build: $(APP_SRCS) include/ffmt/base.hpp $(FMT_PIN) $(SETUP
 
 .PHONY: application
 application: config $(APP_DONE)
+	@# test/run_id.sh removed $(LOGS)/application; builds that are up to date
+	@# do not make it again.
+	@mkdir -p $(LOGS)/application
 	@cp $(APP_DONE:.build=.build.log) $(LOGS)/application/
 	@cat $(APP_DONE) | tee $(LOGS)/application.log
 
